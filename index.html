@@ -141,7 +141,8 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .lgrid{display:flex!important;overflow-x:auto;gap:10px!important;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .bincard{flex:0 0 108px!important}
 .rpanel{display:none!important}
-.tlsec.cmode .tlin{box-sizing:content-box!important;margin:0!important;border-left:50vw solid transparent;border-right:50vw solid transparent}.tlsec.cmode .tlin>div{touch-action:pan-x!important}.tlsec.cmode .phd{display:none!important}.cph{display:none}.tlsec.cmode .cph{display:block;position:fixed;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:1px;box-shadow:0 0 10px rgba(255,255,255,.55);pointer-events:none;z-index:9}.fsx{display:none}.pl.fs{position:fixed!important;inset:0;z-index:90;background:#000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important}.pl.fs .fsx{display:flex;position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(40,40,42,.85);color:#F5F5F7;align-items:center;justify-content:center;z-index:95;backdrop-filter:blur(14px)}.pl.fs [data-frame]{border-radius:0!important}.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
+.tlsec.cmode .tlin{box-sizing:content-box!important;margin:0!important;border-left:50vw solid transparent;border-right:50vw solid transparent}.tlsec.cmode .tlin>div{touch-action:pan-x!important}.tlsec.cmode .phd{display:none!important}.cph{display:none}.tlsec.cmode .cph{display:block;position:fixed;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:9}.rbk,.rx{display:none}.fsx{display:none}.pl.fs{position:fixed!important;inset:0;z-index:90;background:#000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important}.pl.fs .fsx{display:flex;position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(40,40,42,.85);color:#F5F5F7;align-items:center;justify-content:center;z-index:95;backdrop-filter:blur(14px)}.pl.fs [data-frame]{border-radius:0!important}.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
+@media (max-width:900px){.rbk{display:block;position:fixed;left:0;right:0;top:0;bottom:var(--tbh,96px);z-index:39;background:rgba(0,0,0,.4)}.rbk.rbk2{z-index:55;background:transparent}.rpanel.open{bottom:var(--tbh,calc(62px + env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - var(--tbh,96px) - 80px - env(safe-area-inset-top))!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}.rpanel .rx{display:flex;position:sticky;top:-8px;align-self:flex-end;margin:-10px -2px -36px 0;width:36px;height:36px;border-radius:50%;border:0;background:#2C2C2E;color:#C7C7CC;align-items:center;justify-content:center;z-index:3;flex-shrink:0}.tmk .tpop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:calc(var(--tbh,96px) + 132px)!important;display:flex;justify-content:center;transform:none!important;z-index:60}.tpin{max-width:calc(100vw - 20px);overflow-x:auto}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .tlsec{touch-action:pan-x;height:176px!important;padding:10px 0 calc(12px + env(safe-area-inset-bottom))!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .tlhead button,.tlhead span,.tlhead div{white-space:nowrap}.tlhead button{flex-shrink:0}.tlhead{position:sticky;left:14px;width:calc(100vw - 28px);flex-shrink:0;margin-left:14px;box-sizing:border-box;padding-right:14px;gap:10px!important}
@@ -327,7 +328,10 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{selBar}}" hint-placeholder-val="{{false}}"><div class="selbar" style="flex-shrink: 0; display: flex; justify-content: center; gap: 8px; animation: pop .2s ease-out"><button class="sbtn" onClick="{{selTrim}}">Trim</button><button class="sbtn" onClick="{{swap}}">Swap</button><button class="sbtn" onClick="{{dropShot}}">Delete</button><button class="sbtn dim" onClick="{{selDone}}" aria-label="Done">Done</button></div></sc-if>
 </main>
 
+<sc-if value="{{panelOpen}}" hint-placeholder-val="{{false}}"><div class="rbk" onClick="{{closePanel}}"></div></sc-if>
+<sc-if value="{{tpopOpen}}" hint-placeholder-val="{{false}}"><div class="rbk rbk2" onClick="{{closeTpop}}"></div></sc-if>
 <aside class="scroll rpanel {{panelCls}}" style="width: 320px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding-bottom: 40px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent)">
+<button class="rx" onClick="{{closePanel}}" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
 
 
@@ -564,11 +568,35 @@ class Component extends DCLogic {
     return CLIPS.map((c, i) => ({ name: c.name, meta: c.meta, src: '/_blob/' + V[i], th: 'th' + i, size: SAMPLE_SIZE[i], dur: 8, score: c.score, reason: c.reason, type: c.types[0], q: SAMPLE_Q[i], mo: SAMPLE_MO[i], ps: SAMPLE_PS[i], cand: SAMPLE_PS[i] * 0.8, rr: i / 7 }));
   }
   curTz() { const s = this.state, mx = s.dur >= 30 ? 2 : 1; return Math.min(s.tz === undefined ? (this.isMobile() ? 1 : 0) : s.tz, mx); }
+  cReset(el, host) { if (host) { host.style.transform = ''; host.style.willChange = ''; } if (el) { el.style.overflowX = ''; } this.cPlay = false; }
+  cEnd() {
+    if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
+    const x = Math.max(0, Math.min(host.clientWidth, (this.cT / total) * host.clientWidth)); this.cReset(el, host); this.lastSet = x; el.scrollLeft = x; this.lastSet = el.scrollLeft;
+  }
+  cFrame() {
+    this.cRaf = requestAnimationFrame(() => this.cFrame());
+    const root = this.rootEl, s = this.state; if (!root) return;
+    const tb = root.querySelector('.tbar');
+    if (tb) { const h = Math.round(document.documentElement.clientHeight - tb.getBoundingClientRect().top); if (h > 20 && h !== this.lastTbh) { this.lastTbh = h; document.documentElement.style.setProperty('--tbh', h + 'px'); } }
+    const el = root.querySelector('.tlsec.cmode'), host = el && el.querySelector('.tlin');
+    if (el !== this.cEl) { if (this.cEl && this.cEl !== el) this.cReset(this.cEl, this.cEl.querySelector('.tlin')); this.cEl = el; this.cPlay = false; }
+    if (!el || !host) return;
+    const total = this.curTotal || 0, W = host.clientWidth; if (!total || !W) return;
+    const now = performance.now();
+    const want = !!(s.playing && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
+    if (!want) { this.cEnd(); return; }
+    if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now }; this.cLast = s.t; host.style.willChange = 'transform'; el.style.overflowX = 'hidden'; }
+    if (s.t !== this.cLast) { const cur = this.cA.t + (now - this.cA.at) / 1000, e = s.t - cur; this.cLast = s.t; if (Math.abs(e) > 0.15) this.cA = { t: s.t, at: now }; else this.cA = { t: cur + e * 0.25, at: now }; }
+    this.cT = Math.min(total, this.cA.t + (now - this.cA.at) / 1000);
+    const x = (this.cT / total) * W;
+    host.style.transform = 'translate3d(' + (-(x - this.cS0)).toFixed(2) + 'px,0,0)';
+  }
   syncScroll() {
     const root = this.rootEl; if (!root) return;
     const el = root.querySelector('.tlsec.cmode'); if (!el) return;
     const host = el.querySelector('.tlin'), line = el.querySelector('.cph'), total = this.curTotal || 0;
     if (line) { const r = el.getBoundingClientRect(); line.style.top = (r.top + 4) + 'px'; line.style.height = Math.max(0, r.height - 12) + 'px'; }
+    if (this.cPlay) return;
     if (!host || !total || this.tdrag || performance.now() - (this.lastUserScroll || 0) < 180) return;
     const W = host.clientWidth, target = Math.max(0, Math.min(W, (this.state.t / total) * W));
     if (Math.abs(el.scrollLeft - target) > 0.5) { this.lastSet = target; el.scrollLeft = target; this.lastSet = el.scrollLeft; }
@@ -584,7 +612,7 @@ class Component extends DCLogic {
       const t = Math.max(0, Math.min(total - 0.05, (el.scrollLeft / host.clientWidth) * total));
       this.setState({ t, playing: false });
     }, true);
-    const st = e => { if (e.target.closest && e.target.closest('.tlsec.cmode')) { this.tdrag = true; if (this.state.playing) this.setState({ playing: false }); } };
+    const st = e => { if (e.target.closest && e.target.closest('.tlsec.cmode')) { this.cEnd(); this.tdrag = true; if (this.state.playing) this.setState({ playing: false }); } };
     const en = () => { this.tdrag = false; };
     root.addEventListener('touchstart', st, { passive: true }); root.addEventListener('touchend', en, { passive: true }); root.addEventListener('touchcancel', en, { passive: true });
   }
@@ -917,7 +945,7 @@ class Component extends DCLogic {
     if (this.lastPh !== s.phase) { if (s.phase === 'cut' && this.lastPh) this.joyUntil = Date.now() + 1800; this.lastPh = s.phase; }
     if (!this.mInit && this.rootEl) { this.mInit = true; window.addEventListener('pointermove', e => { const m = this.rootEl && this.rootEl.querySelector('.mascot'); if (!m) return; const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + 32), dy = e.clientY - (r.top + 32), d = Math.max(60, Math.hypot(dx, dy)); m.style.setProperty('--ex', (dx / d * 3.2).toFixed(2) + 'px'); m.style.setProperty('--ey', (dy / d * 3.2).toFixed(2) + 'px'); }, { passive: true }); }
     if (this.music && s.phase === 'cut') this.drawWave();
-    this.initCenter(); this.syncScroll();
+    this.initCenter(); if (!this.cRaf) this.cFrame(); this.syncScroll();
     if (n % 10 === 0 && s.step === 'edit' && !(this.pending > 0)) { const L = this.lib(); for (let q = 0; q < L.length; q++) this.wantFrames(q); }
     if (s.playing !== this.lastPl) { this.lastPl = s.playing; this.vids(); }
     if (n % 12 === 0) this.vids();
@@ -1986,6 +2014,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
       togglePlay: () => this.setState({ playing: !s.playing }),
+      panelOpen: !!s.panel, tpopOpen: s.tpop >= 0, closePanel: () => this.setState({ panel: false }), closeTpop: () => this.setState({ tpop: -1 }),
       fsOn: !!s.fs, fsCls: s.fs ? 'fs' : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fs: false }); },
       frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (s.fs) this.setState({ playing: !s.playing }); else this.setState({ fs: true }); },
       timeLabel: this.fmt(s.t) + ' / ' + this.fmt(total),
