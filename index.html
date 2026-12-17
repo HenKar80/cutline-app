@@ -142,7 +142,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .bincard{flex:0 0 108px!important}
 .rpanel{display:none!important}
 .tlsec.cmode .tlin{box-sizing:content-box!important;margin:0!important;border-left:50vw solid transparent;border-right:50vw solid transparent}.tlsec.cmode .tlin>div{touch-action:pan-x!important}.tlsec.cmode .phd{display:none!important}.cph{display:none}.cg{position:absolute;left:50%;width:52px;margin-left:-26px;pointer-events:auto;touch-action:none}.cg1{top:0;height:42px}.cg2{bottom:0;height:42px}.tlsec.tpo .cph{display:none!important}.tlsec.cmode .cph{display:block;position:fixed;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:9}.rbk,.rx{display:none}.tpin button span{display:none}.fsx{display:none}.pl.fs{position:fixed!important;inset:0;z-index:90;background:#000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important}.pl.fs .fsx{display:flex;position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(40,40,42,.85);color:#F5F5F7;align-items:center;justify-content:center;z-index:95;backdrop-filter:blur(14px)}.pl.fs [data-frame]{border-radius:0!important}.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
-@media (max-width:900px){.rbk{display:block;position:fixed;left:0;right:0;top:0;bottom:var(--tbh,96px);z-index:39;background:rgba(0,0,0,.4)}.rbk.rbk2{z-index:55;background:transparent}.rpanel.open{bottom:var(--tbh,calc(62px + env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - var(--tbh,96px) - 80px - env(safe-area-inset-top))!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}.rpanel .rx{display:flex;position:absolute;top:14px;right:14px;margin:0;width:36px;height:36px;border-radius:50%;border:0;background:#2C2C2E;color:#C7C7CC;align-items:center;justify-content:center;z-index:3;flex-shrink:0}.tmk .tpop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:var(--tbh,96px);display:flex;align-items:stretch;transform:none!important;z-index:60}.tpin{display:flex!important;width:100%;box-sizing:border-box;gap:2px!important;padding:8px 8px calc(6px + env(safe-area-inset-bottom))!important;border-radius:0!important;max-width:none!important;overflow:visible!important;background:#1C1C1E!important;border-top:1px solid rgba(255,255,255,.08);box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.tpin button{flex:1 1 0;min-width:0;width:auto!important;height:100%!important;border-radius:14px!important;flex-direction:column;gap:5px}.tpin button img{width:24px!important;height:24px!important}.tpin button span{display:block!important;font-size:11px;font-weight:600;color:#C7C7CC}.tpin button.on span{color:#111}.tlsec:not(.hasmus){height:124px!important}.tlsec.hasmus{height:176px!important}.tlsec{transition:height .25s cubic-bezier(.2,.8,.2,1)}.tpin{max-width:calc(100vw - 20px);overflow-x:auto}}
+@media (max-width:900px){.rbk{display:block;position:fixed;left:0;right:0;top:0;bottom:var(--tbh,96px);z-index:39;background:rgba(0,0,0,.4)}.rbk.rbk2{z-index:55;background:transparent}.rpanel.open{bottom:max(var(--tbh,96px),var(--kb,0px))!important;max-height:calc(100dvh - max(var(--tbh,96px),var(--kb,0px)) - 60px - env(safe-area-inset-top))!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}.rpanel .rx{display:flex;position:absolute;top:14px;right:14px;margin:0;width:36px;height:36px;border-radius:50%;border:0;background:#2C2C2E;color:#C7C7CC;align-items:center;justify-content:center;z-index:3;flex-shrink:0}.tmk .tpop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:var(--tbh,96px);display:flex;align-items:stretch;transform:none!important;z-index:60}.tpin{display:flex!important;width:100%;box-sizing:border-box;gap:2px!important;padding:8px 8px calc(6px + env(safe-area-inset-bottom))!important;border-radius:0!important;max-width:none!important;overflow:visible!important;background:#1C1C1E!important;border-top:1px solid rgba(255,255,255,.08);box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.tpin button{flex:1 1 0;min-width:0;width:auto!important;height:100%!important;border-radius:14px!important;flex-direction:column;gap:5px}.tpin button img{width:24px!important;height:24px!important}.tpin button span{display:block!important;font-size:11px;font-weight:600;color:#C7C7CC}.tpin button.on span{color:#111}.tlsec:not(.hasmus){height:124px!important}.tlsec.hasmus{height:176px!important}.tlsec{transition:height .25s cubic-bezier(.2,.8,.2,1)}.tpin{max-width:calc(100vw - 20px);overflow-x:auto}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .tlsec{touch-action:pan-x;height:176px!important;padding:10px 0 calc(12px + env(safe-area-inset-bottom))!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .tlhead button,.tlhead span,.tlhead div{white-space:nowrap}.tlhead button{flex-shrink:0}.tlhead{position:sticky;left:14px;width:calc(100vw - 28px);flex-shrink:0;margin-left:14px;box-sizing:border-box;padding-right:14px;gap:10px!important}
@@ -345,7 +345,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 </div>
 <div style="display: flex; align-items: center; gap: 8px">
 <label for="agent" style="position: absolute; left: -9999px">Tell Cutline what to change</label>
-<input id="agent" value="{{ask}}" onChange="{{typeAsk}}" onKeyDown="{{keyAsk}}" placeholder="{{askHint}}" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #F5F5F7; font-size: 17px; height: 44px">
+<input id="agent" value="{{ask}}" onChange="{{typeAsk}}" onInput="{{typeAsk}}" onKeyDown="{{keyAsk}}" placeholder="{{askHint}}" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #F5F5F7; font-size: 17px; height: 44px">
 <button onClick="{{sendAsk}}" aria-label="Send" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 0; background: #F5F5F7; color: #111; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
 </div>
 </div>
@@ -580,6 +580,7 @@ class Component extends DCLogic {
     if (tb) { const h = Math.round(document.documentElement.clientHeight - tb.getBoundingClientRect().top); if (h > 20 && h !== this.lastTbh) { this.lastTbh = h; document.documentElement.style.setProperty('--tbh', h + 'px'); } }
     { const ts = root.querySelector('.tlsec'); if (ts) { const h = Math.round(document.documentElement.clientHeight - ts.getBoundingClientRect().top); if (h > 40 && h !== this.lastTlt) { this.lastTlt = h; document.documentElement.style.setProperty('--tlt', h + 'px'); } } }
     { const ts = root.querySelector('.tlsec'); if (ts) { const b = Math.round(ts.getBoundingClientRect().bottom + 8); if (b !== this.lastTle) { this.lastTle = b; document.documentElement.style.setProperty('--tle', b + 'px'); } } }
+    { const vv = window.visualViewport; const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; if (kb !== this.lastKb) { this.lastKb = kb; document.documentElement.style.setProperty('--kb', kb + 'px'); } }
     const el = root.querySelector('.tlsec.cmode'), host = el && el.querySelector('.tlin');
     if (el !== this.cEl) { if (this.cEl && this.cEl !== el) this.cReset(this.cEl, this.cEl.querySelector('.tlin')); this.cEl = el; this.cPlay = false; }
     if (!el || !host) return;
@@ -1589,8 +1590,34 @@ class Component extends DCLogic {
   fmt2(t) { t = Math.max(0, t); const m = Math.floor(t / 60); const sec = t - m * 60; return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1); }
   fmt(t) { const m = Math.floor(t / 60); const sec = Math.floor(t - m * 60); return m + ':' + (sec < 10 ? '0' : '') + sec; }
   startCut(d) { this.lastCur = -1; this.setState({ phase: 'analyzing', prog: 0, dur: this.fitDur(d || this.state.dur), trans: null, sel: -1, playing: false, swaps: {}, drops: [], trims: {}, trim: null, plan: null, zones: [] }); }
+  ruleEdit(q) {
+    const segs = this.build(), lib = this.lib(), n = segs.length; let m;
+    if ((m = q.match(/\b(?:remove|delete|drop)\b\s+(?:the\s+)?(?:(last|first)\s+(?:shot|clip)|(?:shot|clip)\s*#?(\d+))/))) {
+      const k = m[1] === 'last' ? n : m[1] === 'first' ? 1 : Number(m[2]);
+      if (k < 1 || k > n) return 'There is no shot ' + k + '. Your film has ' + n + ' shots.';
+      if (n <= 3) return 'I keep at least 3 shots in a film.';
+      return this.applyActions([{ op: 'remove', shot: k }]) ? 'Removed shot ' + k + '.' : 'I could not remove shot ' + k + '.';
+    }
+    if (/\b(shorter|shorten|trim it down)\b/.test(q) || /\b(longer|lengthen|extend)\b/.test(q)) {
+      const short = /shorter|shorten|trim it down/.test(q), o = this.lenOpts(), cur = this.fitDur(this.state.dur), i = o.indexOf(cur), nd = short ? o[i - 1] : o[i + 1];
+      if (nd === undefined) return short ? 'It is already the shortest option (' + cur + ' s).' : cur + ' s is the longest your footage allows without repeating clips.';
+      this.lastCur = -1; this.setState({ dur: nd, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); return 'Re-cut to ' + nd + ' s.';
+    }
+    if (/\b(open|start|begin)\b.*\b(wide|outside|establishing|far|exterior)\b/.test(q) || /\b(wide|outside|establishing)\b.*\b(first|opening|open|start)\b/.test(q)) {
+      let best = -1; lib.forEach((c, i) => { if (best < 0 || (c.size || 0) < (lib[best].size || 0)) best = i; });
+      if (best < 0 || segs[0].clip === best) return 'It already opens on your widest shot.';
+      return this.applyActions([{ op: 'replace', shot: 1, clip: best }]) ? 'Now opens on your widest shot.' : 'I could not change the opening shot.';
+    }
+    if (/\b(end|finish)\b.*\b(close|detail|tight)\b/.test(q)) {
+      let best = -1; lib.forEach((c, i) => { if (best < 0 || (c.size || 0) > (lib[best].size || 0)) best = i; });
+      if (best < 0 || segs[n - 1].clip === best) return 'It already ends on your closest shot.';
+      return this.applyActions([{ op: 'replace', shot: n, clip: best }]) ? 'Now ends on your closest shot.' : 'I could not change the last shot.';
+    }
+    return null;
+  }
   runText(raw) {
     const q = (raw || '').toLowerCase();
+    if (this.state.phase === 'cut') { const r0 = this.ruleEdit(q); if (r0) return r0; }
     const up = {};
     const said = [];
     const m = q.match(/(15|30|60)/);
@@ -1606,9 +1633,7 @@ class Component extends DCLogic {
     if (/extreme|macro|ecu|tiny|toy/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 2); said.push('pushed the cut toward extreme close-ups'); }
     else if (/close|detail|emotion|face/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 1); said.push('moved every shot one step closer'); }
     if (/wider|wide|establish|context/.test(q) && !/extreme|close/.test(q)) { up.bias = Math.max(-3, (this.state.bias || 0) - 1); said.push('opened up the framing'); }
-    if (/intro|start|open/.test(q)) said.push('opened on the widest shot');
-    if (/music|beat|sync/.test(q)) said.push('re-synced every cut to the 120 BPM beat');
-    if (!said.length && !/cut|edit|rough|again/.test(q)) return 'I can change length, format, pacing, style, transitions and shots. Try “punchier, 15 seconds” or “more close-ups”.';
+    if (!said.length && !/cut|edit|rough|again/.test(q)) return 'I only understand simple commands in this app for now: “calmer”, “punchier”, “shorter”, “longer”, “more close-ups”, “wider”, “no transitions”, “whip pans”, “remove shot 3”, “open on a wide shot”, “end on a close-up”, “vertical”.';
     this.setState(up);
     if (up.bias !== undefined) up.trans = null;
     if (this.state.phase !== 'cut' || /again|recut|re-cut|start over/.test(q)) { this.startCut(up.dur); return 'On it. Re-cutting' + (said.length ? ': ' + said.join(', ') : '') + '.'; }
@@ -1634,7 +1659,7 @@ class Component extends DCLogic {
       const code = out && out.err && out.err.code;
       if (code === 'not_granted') { this.say('Allow Claude access to let me edit with AI'); return; }
       const why = out && out.err ? ((out.err.code || '') + ' ' + (out.err.message || out.err)).slice(0, 90) : 'AI not available here';
-      const reply = this.runText(text); this.setState({ lastA: reply }); this.say('(' + why + ') ' + reply, 7000); return;
+      const reply = this.runText(text); const note = this.aiNoted ? '' : 'Smart AI editing isn’t connected in this app yet, so I follow simple commands only. '; this.aiNoted = true; console.warn('[cutline-ai] ' + why); this.setState({ lastA: note + reply }); this.say(reply, 5000); return;
     }
     this.chat = (this.chat || []).concat([{ u: text, a: out.reply }]).slice(-6);
     const changed = this.applyActions(out.actions || []);
