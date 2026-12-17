@@ -156,7 +156,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .rpanel{display:flex!important;position:fixed!important;left:0;right:0;bottom:max(var(--tbh,96px),var(--kb,0px))!important;width:auto!important;max-height:calc(100dvh - max(var(--tbh,96px),var(--kb,0px)) - 60px - env(safe-area-inset-top))!important;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;overflow-y:auto!important;transform:translateY(105%);visibility:hidden;pointer-events:none;animation:none!important;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s linear .34s}
 .rpanel.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s}
 .tmk .tpop{display:none!important}
-.tpbar{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,96px) + 12px);z-index:50;display:flex;gap:4px;box-sizing:border-box;padding:8px;border-radius:26px;background:#1C1C1E;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 20px 60px rgba(0,0,0,.55);transform:translateY(calc(100% + var(--tbh,96px) + 24px));visibility:hidden;pointer-events:none;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s linear .34s}
+.tpbar{position:fixed;left:12px;right:12px;top:var(--tpt,50dvh);z-index:56;display:flex;gap:4px;box-sizing:border-box;padding:8px;border-radius:26px;background:#1C1C1E;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 20px 60px rgba(0,0,0,.55);transform:translateY(100dvh);visibility:hidden;pointer-events:none;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s linear .34s}
 .tpbar.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s}
 .tpbar button{flex:1 1 0;min-width:0;height:auto!important;width:auto!important;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 0 10px!important;background:transparent}.tpbar button img{width:24px!important;height:24px!important}.tpbar button span{font-size:11px;font-weight:600;color:#C7C7CC}.tpbar button.on span{color:#111}
 .pl.fs [data-frame]{animation:fsIn .32s cubic-bezier(.32,.72,0,1)}.pl.fs.out [data-frame]{animation:fsOut .26s cubic-bezier(.4,0,.6,1) forwards}.pl.fs{animation:fsBg .32s ease}.pl.fs.out{animation:fsBgOut .26s ease forwards}
@@ -167,7 +167,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .swhd{display:flex;align-items:flex-start;gap:12px;padding:0 4px 16px}.swt{font-size:22px;font-weight:700;letter-spacing:-.02em;color:#F5F5F7}.swsub{font-size:14px;color:#8E8E93;margin-top:4px;line-height:1.35}.swx{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#2C2C2E;color:#C7C7CC;display:flex;align-items:center;justify-content:center}
 .swgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 4px 8px;flex:1;min-height:0}.swgrid::-webkit-scrollbar{width:0;height:0}.swgrid{scrollbar-width:none}.swc{border:0;background:transparent;padding:0;text-align:left;color:inherit;min-width:0;transition:transform .15s}.swc:active{transform:scale(.97)}.swc .th{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.swc.cur .th{box-shadow:0 0 0 2.5px #F5F5F7}.swn{display:flex;align-items:baseline;gap:8px;margin-top:8px;font-size:13px;font-weight:600;color:#F5F5F7}.swn b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.swn i{font-style:normal;font-weight:500;color:#8E8E93;font-variant-numeric:tabular-nums}.swtag{position:absolute;left:8px;top:8px;height:22px;padding:0 9px;border-radius:11px;background:rgba(0,0,0,.62);color:#F5F5F7;font-size:11px;font-weight:700;display:flex;align-items:center}.swtag.new{background:#F5F5F7;color:#111}
 @media (min-width:901px){.swsh{left:50%;right:auto;width:600px;margin-left:-300px;bottom:32px;border-radius:28px;transform:translateY(calc(100% + 60px))}.swbk{bottom:0}.swgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:900px){.tlsec{transition:height .25s cubic-bezier(.2,.8,.2,1),margin-bottom .34s cubic-bezier(.32,.72,0,1)!important}.tlsec.tpo{margin-bottom:104px}}
+@media (max-width:900px){.tlsec{transition:height .25s cubic-bezier(.2,.8,.2,1),margin-bottom .34s cubic-bezier(.32,.72,0,1)!important}.tlsec.tpo{margin-bottom:var(--tpm,0px)}}
 @media (min-width:901px){.tpbar{display:none}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .tlsec{touch-action:pan-x;height:176px!important;padding:10px 0 calc(12px + env(safe-area-inset-bottom))!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
@@ -702,6 +702,15 @@ class Component extends DCLogic {
     return L;
   }
   _segNear(t) { const segs = this.build(); for (let k = 0; k < segs.length; k++) { const d = t - segs[k].start; if (d > -0.35 && d < 0.55) return true; } return false; }
+  placePicker() {
+    const root = this.rootEl, de = document.documentElement; if (!root) return;
+    const pk = root.querySelector('.tpbar'), ts = root.querySelector('.tlsec'), tb = root.querySelector('.tbar'); if (!pk || !ts || !tb) return;
+    const ph = pk.offsetHeight; if (!ph) return;
+    const cm = parseFloat(getComputedStyle(ts).marginBottom) || 0, r = ts.getBoundingClientRect(), tbt = tb.getBoundingClientRect().top;
+    const gap0 = tbt - r.bottom - cm, need = ph + 24, m = Math.max(0, Math.round(need - gap0));
+    if (m !== this.lastTpm) { this.lastTpm = m; de.style.setProperty('--tpm', m + 'px'); }
+    const top = Math.round(tbt - gap0 - m + 10); if (top !== this.lastTpt) { this.lastTpt = top; de.style.setProperty('--tpt', top + 'px'); }
+  }
   cEnd() {
     if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
     const x = Math.max(0, Math.min(host.clientWidth, (this.cT / total) * host.clientWidth)); this.cReset(el, host); this.lastSet = x; el.scrollLeft = x; this.lastSet = el.scrollLeft;
@@ -1075,6 +1084,7 @@ class Component extends DCLogic {
   }
   tick() {
     const s = this.state;
+    if (s.tpop >= 0) this.placePicker();
     { const hl = (this.hist || []).length; if (this.hl !== undefined && hl > this.hl) this.redoS = []; this.hl = hl; }
     const n = s.n + 1;
     if (this.asrc && (s.trim || !s.playing || s.phase !== 'cut' || s.exp >= 0 || s.step !== 'edit')) this.audioStop();
