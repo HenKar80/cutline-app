@@ -162,6 +162,11 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .pl.fs [data-frame]{animation:fsIn .32s cubic-bezier(.32,.72,0,1)}.pl.fs.out [data-frame]{animation:fsOut .26s cubic-bezier(.4,0,.6,1) forwards}.pl.fs{animation:fsBg .32s ease}.pl.fs.out{animation:fsBgOut .26s ease forwards}
 @keyframes fsIn{from{transform:scale(.9);opacity:.2}to{transform:none;opacity:1}}@keyframes fsOut{to{transform:scale(.92);opacity:0}}@keyframes fsBg{from{background:rgba(0,0,0,0)}to{background:#000}}@keyframes fsBgOut{to{background:rgba(0,0,0,0)}}
 }
+.swbk{position:fixed;left:0;right:0;top:0;bottom:var(--tbh,0px);z-index:44;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}.swbk.on{opacity:1;visibility:visible;transition:opacity .3s ease,visibility 0s}
+.swsh{position:fixed;left:0;right:0;bottom:var(--tbh,0px);z-index:45;box-sizing:border-box;display:flex;flex-direction:column;max-height:min(80dvh,calc(100dvh - var(--tbh,0px) - 56px));background:#1C1C1E;border-radius:28px 28px 0 0;padding:22px 16px 18px;box-shadow:0 -24px 60px rgba(0,0,0,.55);transform:translateY(calc(100% + var(--tbh,0px) + 24px));visibility:hidden;pointer-events:none;transition:transform .36s cubic-bezier(.32,.72,0,1),visibility 0s linear .36s}.swsh.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .36s cubic-bezier(.32,.72,0,1),visibility 0s}
+.swhd{display:flex;align-items:flex-start;gap:12px;padding:0 4px 16px}.swt{font-size:22px;font-weight:700;letter-spacing:-.02em;color:#F5F5F7}.swsub{font-size:14px;color:#8E8E93;margin-top:4px;line-height:1.35}.swx{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#2C2C2E;color:#C7C7CC;display:flex;align-items:center;justify-content:center}
+.swgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 4px 8px;flex:1;min-height:0}.swgrid::-webkit-scrollbar{width:0;height:0}.swgrid{scrollbar-width:none}.swc{border:0;background:transparent;padding:0;text-align:left;color:inherit;min-width:0;transition:transform .15s}.swc:active{transform:scale(.97)}.swc .th{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.swc.cur .th{box-shadow:0 0 0 2.5px #F5F5F7}.swn{display:flex;align-items:baseline;gap:8px;margin-top:8px;font-size:13px;font-weight:600;color:#F5F5F7}.swn b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.swn i{font-style:normal;font-weight:500;color:#8E8E93;font-variant-numeric:tabular-nums}.swtag{position:absolute;left:8px;top:8px;height:22px;padding:0 9px;border-radius:11px;background:rgba(0,0,0,.62);color:#F5F5F7;font-size:11px;font-weight:700;display:flex;align-items:center}.swtag.new{background:#F5F5F7;color:#111}
+@media (min-width:901px){.swsh{left:50%;right:auto;width:600px;margin-left:-300px;bottom:32px;border-radius:28px;transform:translateY(calc(100% + 60px))}.swbk{bottom:0}.swgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.tlsec{transition:height .25s cubic-bezier(.2,.8,.2,1),margin-bottom .34s cubic-bezier(.32,.72,0,1)!important}.tlsec.tpo{margin-bottom:104px}}
 @media (min-width:901px){.tpbar{display:none}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -353,6 +358,9 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <div class="rbk {{rbkOn}}" onClick="{{closePanel}}"></div>
 <div class="rbk rbk2 {{rbk2On}}" onClick="{{closeTpop}}"></div>
 <div class="tpbar {{tpbarOn}}"><sc-for list="{{openOpts}}" as="o" hint-placeholder-count="7"><button class="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.name}}" style="{{o.style}}"><img src="{{o.icon}}" alt="" draggable="false" style="width: 18px; height: 18px; display: block; pointer-events: none"><span>{{o.short}}</span></button></sc-for></div>
+<div class="swbk {{swOn}}" onClick="{{swClose}}"></div>
+<div class="swsh {{swOn}}" role="dialog" aria-label="Replace shot"><div class="swhd"><div><div class="swt">{{swTitle}}</div><div class="swsub">Pick the clip you want. The length and transition stay.</div></div><button class="swx" onClick="{{swClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+<div class="swgrid"><sc-for list="{{swClips}}" as="c" hint-placeholder-count="6"><button class="swc {{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.name}}"><div class="th {{c.th}}"><sc-if value="{{c.tag}}" hint-placeholder-val="{{false}}"><span class="swtag {{c.tagCls}}">{{c.tag}}</span></sc-if></div><div class="swn"><b>{{c.name}}</b><i>{{c.dur}}</i></div></button></sc-for></div></div>
 <aside class="scroll rpanel {{panelCls}}" style="width: 320px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding-bottom: 40px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent)">
 <button class="rx" onClick="{{closePanel}}" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
@@ -2202,6 +2210,24 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const up = () => { this.tdrag = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
+      swOn: s.swp ? 'on' : '', swClose: () => this.setState({ swp: false }),
+      swTitle: 'Replace shot ' + ((s.swp && shotSeg ? (this._swK = Math.max(0, segs.findIndex(g => g.slot === shotSeg.slot)) + 1) : this._swK) || 1),
+      get swClips() {
+        const curC = shotSeg ? shotSeg.clip : -1, cnt = {}; segs.forEach(g => { cnt[g.clip] = (cnt[g.clip] || 0) + 1; });
+        const L = lib.map((c, i) => ({ c, i })).sort((x, y) => { const r = q => cnt[q.i] ? (q.i === curC ? 1 : 2) : 0; return (r(x) - r(y)) || (x.i - y.i); });
+        return L.map(({ c, i }) => ({
+          name: c.name, th: c.th, dur: self_.fmt(c.dur || 8), cls: i === curC ? 'cur' : '',
+          tag: i === curC ? 'Current' : cnt[i] ? 'In film' : 'New', tagCls: cnt[i] || i === curC ? '' : 'new',
+          pick: () => {
+            const g = shotSeg; if (!g) { self_.setState({ swp: false }); return; }
+            if (i === g.clip) { self_.setState({ swp: false }); return; }
+            self_.hist = (self_.hist || []).concat([self_.snap()]).slice(-10);
+            const sw = Object.assign({}, s.swaps); sw[g.slot] = i; const tr = Object.assign({}, s.trims || {}); delete tr[g.slot];
+            const k = Math.max(0, segs.findIndex(x => x.slot === g.slot));
+            self_.lastCur = -1; self_.setState({ swaps: sw, trims: tr, swp: false, dropK: -1, flash: g.slot, sel: k, t: g.start, playing: true }); self_.say('Shot ' + (k + 1) + ' is now “' + c.name + '”. Tap undo to go back.');
+          }
+        }));
+      },
       rbkOn: s.panel ? 'on' : '', rbk2On: s.tpop >= 0 ? 'on' : '', tpbarOn: s.tpop >= 0 ? 'on' : '', get openOpts() { return self_._oo || []; },
       projs: this.projList().map(p => ({ name: p.name, sub: new Date(p.updated).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' + p.n + (p.n === 1 ? ' clip' : ' clips'), thumb: p.thumb || '', hasThumb: !!p.thumb, open: () => this.projOpen(p.id), more: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ pm: { id: p.id, name: p.name, del: false } }); } })),
       hasProjs: this.projList().length > 0 && s.step === 'name',
@@ -2237,7 +2263,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       shotBody: shotSeg ? lib[shotSeg.clip].name + '. ' + lib[shotSeg.clip].reason : asm && placed ? lib[segs[placed - 1].clip].reason : 'Cutline is reading every frame: faces, action, light and shot type. Then it builds the story for you.',
       hasShot: !!shotSeg,
       shot: shotSeg ? { score: lib[shotSeg.clip].score, len: shotSeg.len.toFixed(1), num: shotNum + '/' + n } : { score: '', len: '', num: '' },
-      swap: () => { if (!shotSeg) return; this.hist = (this.hist || []).concat([this.snap()]).slice(-10); const sw = Object.assign({}, s.swaps); const alt = this.alt(shotSeg.clip, used); sw[shotSeg.slot] = alt; this.lastCur = -1; this.setState({ swaps: sw, t: shotSeg.start, playing: true }); this.say('Swapped in “' + this.nm(alt) + '”'); },
+      swap: () => { if (!shotSeg) return; this.setState({ swp: true, panel: false, tpop: -1, playing: false }); },
       dropShot: () => { if (!shotSeg || n <= 3) return; this.hist = (this.hist || []).concat([this.snap()]).slice(-10); this.setState({ drops: s.drops.concat([shotSeg.slot]), sel: -1, trans: null }); this.say('Shot removed, cut re-timed to the beat'); },
       kitHint: cut ? 'Before shot ' + (target + 1) : 'After the cut',
       scopeAll: s.scope !== 'one', scopeBtns: [['all', 'Every cut'], ['one', cut ? 'Before shot ' + (target + 1) : 'One cut']].map(b => ({ label: b[1], style: seg2((s.scope || 'all') === b[0], 34).replace('padding: 0 20px', 'padding: 0 14px') + ' flex: 1; font-size: 13px;', pick: () => this.setState({ scope: b[0] }) })),
