@@ -13,6 +13,7 @@ window.CutlineFX = (function () {
   const DEF = {
     ramp: { dur: 0.5, zoom: 'Medium', blur: 70, speed: 'Dynamic', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
+    mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
     flash: { dur: 0.3, style: 'Single', treat: 'B&W Negative', timing: 'Fast', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
   };
@@ -21,7 +22,7 @@ window.CutlineFX = (function () {
   const cfg = cfgs.ramp; // kept for older callers
   const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2] };
+  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
@@ -29,6 +30,7 @@ window.CutlineFX = (function () {
     t.dur = clamp(Number(t.dur) || d.dur, LIM[type][0], LIM[type][1]); t.blur = clamp(Number(t.blur), 0, 100); if (isNaN(t.blur)) t.blur = d.blur;
     if (!(t.speed in SPEED)) t.speed = d.speed;
     if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; }
+    if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
     if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
     if (type === 'whip') { if (!(t.intensity in DIST)) t.intensity = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; }
@@ -54,6 +56,12 @@ window.CutlineFX = (function () {
     if (type === 'ramp') {
       const c = cfgs.ramp, T = tl(rel, sp, c.speed), Z = ZOOM[c.zoom];
       p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + Z * T.s }]; p.k = 1 + Z * T.s; p.zb = (c.blur / 100) * Z * 0.9 * T.vel;
+    } else if (type === 'mask') {
+      const c = cfgs.mask, T = tl(rel, sp, c.speed), sc = SPEED[c.speed], u = T.u, X = sc.f(u), horiz = c.dir === 'Left' || c.dir === 'Right', sg = (c.dir === 'Left' || c.dir === 'Up') ? 1 : -1, B = 1.3;
+      const cen = sg * (1 + B / 2) * (1 - 2 * X);
+      p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
+      p.mask = { horiz, lead: cen - B / 2, trail: cen + B / 2, shape: c.shape, soft: c.soft / 100, seed: ci || 0, u };
+      p.mb = (c.blur / 100) * 0.22 * T.vel * (sg > 0 ? 1 : -1) * (horiz ? 1 : 1);
     } else if (type === 'slide') {
       const c = cfgs.slide, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), sc = SPEED[c.speed], X = sc.f(u), e = 0.01;
       const vel = clamp((sc.f(clamp(u + e, 0, 1)) - sc.f(clamp(u - e, 0, 1))) / (2 * e) / sc.slope, 0, 1.2);
@@ -80,27 +88,53 @@ window.CutlineFX = (function () {
   }
   // render passes: motion blur = several copies spread along the blur vector / zoom range, averaged with alpha 1/(i+1)
   function passList(p, N) {
-    const blur = (p.zb > 0.004) || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002; if (!blur) return [{ z: 0, u: 0, a: 1 }];
+    const blur = (p.zb > 0.004) || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002 || Math.abs(p.mb || 0) > 0.002; if (!blur) return [{ z: 0, u: 0, a: 1 }];
     const o = []; for (let i = 0; i < N; i++) o.push({ z: i / (N - 1), u: i / (N - 1) - 0.5, a: 1 / (i + 1) }); return o;
+  }
+  // the foreground "object": a dark moving shape that covers the lens. Organic = wavy living edge, Geometric = a clean slightly angled panel, Full Frame = a straight edge-to-edge wipe.
+  function maskDraw(cx, W, H, m, off, alpha) {
+    const N = 30, hz = m.horiz, A = hz ? W : H, Bd = hz ? H : W;
+    const wob = (v, side) => {
+      if (m.shape === 'Full Frame') return 0;
+      if (m.shape === 'Geometric') return 0.22 * (v - 0.5);
+      const ph = m.seed * 1.7 + side * 2.1 + m.u * 2.4; return 0.075 * (0.55 * Math.sin(v * 6.3 + ph) + 0.3 * Math.sin(v * 13.1 + ph * 1.7) + 0.15 * Math.sin(v * 3.1 + ph * 0.6));
+    };
+    const pt = (a, v) => (hz ? [W / 2 + (a + off) * A, v * Bd] : [v * Bd, H / 2 + (a + off) * A]);
+    const path = g => { cx.beginPath(); for (let i = 0; i <= N; i++) { const v = i / N, q = pt(m.lead - g + wob(v, 0), v); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); } for (let i = N; i >= 0; i--) { const v = i / N, q = pt(m.trail + g + wob(v, 1) * 0.6, v); cx.lineTo(q[0], q[1]); } cx.closePath(); };
+    const soft = m.soft * 0.12 * Math.min(W, H) / A, K = soft > 0.002 ? 7 : 1;
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0);
+    const gr = hz ? cx.createLinearGradient(0, 0, 0, H) : cx.createLinearGradient(0, 0, W, 0);
+    gr.addColorStop(0, '#16161a'); gr.addColorStop(0.5, '#08080a'); gr.addColorStop(1, '#101014');
+    cx.fillStyle = gr;
+    // feathered edge: stacked copies from wide/faint to tight/solid, cumulative opacity ramps linearly to 1
+    for (let t = 0; t < K; t++) { cx.globalAlpha = alpha * (K === 1 ? 1 : 1 / (K - t)); path(K === 1 ? 0 : soft * (1 - (t + 0.5) / K) * 2 - soft * 0.0); cx.fill(); }
+    cx.restore();
   }
   // paint: srcs = { out: {draw(cx)}, in: {draw(cx)} } ; draw(cx) paints the frame centred on (0,0), cover-fitted to W x H
   function paint(cx, W, H, p, srcs, N, div) {
+    const main = cx, needTmp = !!p.mask || p.L.some(l => l.a !== undefined && l.a < 0.999);
+    let tmp = null; if (needTmp) { tmp = paint._t || (paint._t = document.createElement('canvas')); if (tmp.width !== W || tmp.height !== H) { tmp.width = W; tmp.height = H; } }
     cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.restore();
-    const spread = Math.max(Math.abs(p.bx || 0) * W, Math.abs(p.by || 0) * H, (p.zb || 0) * Math.max(W, H) * 0.35), nmax = N || 12;
+    const spread = Math.max(Math.abs(p.bx || 0) * W, Math.abs(p.by || 0) * H, Math.abs(p.mb || 0) * Math.max(W, H), (p.zb || 0) * Math.max(W, H) * 0.35), nmax = N || 12;
     const ps = passList(p, Math.max(6, Math.min(nmax, Math.ceil(spread / (div || 3.5)))));
     for (let i = 0; i < ps.length; i++) {
+      const pa = needTmp ? 1 : ps[i].a;
+      if (needTmp) { cx = tmp.getContext('2d', { alpha: false }); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.restore(); }
       for (let li = 0; li < p.L.length; li++) {
         const L = p.L[li], src = srcs[L.w] || srcs.out || srcs.in; if (!src) continue;
         const k = L.k * (1 + (p.zb || 0) * ps[i].z), ox = (L.tx + (p.bx || 0) * ps[i].u) * W, oy = (L.ty + (p.by || 0) * ps[i].u) * H;
-        const tile = (dx, dy, mx, my) => { cx.save(); cx.globalAlpha = ps[i].a * (L.a === undefined ? 1 : L.a); cx.translate(W / 2 + ox + dx, H / 2 + oy + dy); cx.scale(k * mx, k * my); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); };
+        const tile = (dx, dy, mx, my) => { cx.save(); cx.globalAlpha = pa * (L.a === undefined ? 1 : L.a); cx.translate(W / 2 + ox + dx, H / 2 + oy + dy); cx.scale(k * mx, k * my); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); };
         tile(0, 0, 1, 1);
         if (p.mir) { // mirrored neighbours fill the area uncovered by the shift (no black edges)
           const sx = ox >= 0 ? -1 : 1, sy = oy >= 0 ? -1 : 1;
-          if (Math.abs(ox) > 0.5) { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2 + ox + sx * W * k, H / 2 + oy); cx.scale(-k, k); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); }
-          if (Math.abs(oy) > 0.5) { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2 + ox, H / 2 + oy + sy * H * k); cx.scale(k, -k); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); }
+          if (Math.abs(ox) > 0.5) { cx.save(); cx.globalAlpha = pa; cx.translate(W / 2 + ox + sx * W * k, H / 2 + oy); cx.scale(-k, k); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); }
+          if (Math.abs(oy) > 0.5) { cx.save(); cx.globalAlpha = pa; cx.translate(W / 2 + ox, H / 2 + oy + sy * H * k); cx.scale(k, -k); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); }
         }
       }
+      if (p.mask) maskDraw(cx, W, H, p.mask, (p.mb || 0) * ps[i].u, 1);
+      if (needTmp) { main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = ps[i].a; main.drawImage(tmp, 0, 0); main.restore(); }
     }
+    cx = main;
     if (p.neg || p.bw || p.contrast || p.flash || p.expo) grade(cx, W, H, p);
   }
   // photographic-negative treatment, built from blend modes so it behaves the same in every browser
@@ -122,8 +156,16 @@ window.CutlineFX = (function () {
     if (cur > 0) { const s0 = spec(trans[cur]); if (s0) { const f = fit(cur, s0), sp = spec(trans[cur], f); if (t - segs[cur].start < sp.post) return params(trans[cur], t - segs[cur].start, f, cur); } }
     return ZERO();
   }
+  // time window [t0,t1] of the transition into shot ci
+  function win(segs, trans, ci) {
+    if (!(ci > 0 && ci < segs.length)) return null;
+    const s0 = spec(trans[ci]); if (!s0) return null;
+    const lo = segs[ci - 1].len, li = segs[ci].len;
+    const f = Math.min(1, 0.45 * lo / Math.max(1e-6, s0.pre), 0.45 * li / Math.max(1e-6, s0.post));
+    const sp = spec(trans[ci], f); return { t0: segs[ci].start - sp.pre, t1: segs[ci].start + sp.post };
+  }
   // CSS fallbacks (only used when a transition does not need the compositor canvas)
   function filter(p, H) { return 'none'; }
   function css(p, H) { return 'filter: none; transform: none;'; }
-  return { at, params, filter, css, paint, passList, spec, setCfg, cfg, cfgs, RAMP_DEF, DEF, SPEC: {} };
+  return { at, win, params, filter, css, paint, passList, spec, setCfg, cfg, cfgs, RAMP_DEF, DEF, SPEC: {} };
 })();

@@ -36,6 +36,14 @@ window.CutlineExport = (function () {
   const raf = () => new Promise(r => requestAnimationFrame(() => r()));
 
   // ---------- demux + WebCodecs decode (fast, frame accurate, works on 4K HEVC/H.264) ----------
+  // reads byte ranges of a cutline:// clip without pulling the whole 4K file into memory
+  async function rangeBlob(url) {
+    const r = await fetch(url, { headers: { Range: 'bytes=0-0' } });
+    const cr = r.headers.get('Content-Range'); const m = cr && /\/(\d+)$/.exec(cr);
+    if (!m) throw new Error('no range');
+    await r.arrayBuffer();
+    return { size: Number(m[1]), slice: (a, b) => ({ arrayBuffer: async () => { const q = await fetch(url, { headers: { Range: 'bytes=' + a + '-' + (b - 1) } }); return q.arrayBuffer(); } }) };
+  }
   const rd = async (blob, a, b) => new Uint8Array(await blob.slice(a, b).arrayBuffer());
   async function openClip(blob) {
     if (!window.MP4Box || !window.VideoDecoder) throw new Error('no demux');
@@ -114,7 +122,8 @@ window.CutlineExport = (function () {
   async function render(opts) {
     if (!window.VideoEncoder || !window.VideoFrame || !window.Mp4Muxer) throw new Error('unsupported');
     const FP = opts.fps || FPS;
-    const cfg = await pickConfig(opts.vertical, opts.maxEdge || 1920, FP);
+    const SINK = typeof opts.sink === 'function';
+    const cfg = SINK ? { width: opts.W, height: opts.H } : await pickConfig(opts.vertical, opts.maxEdge || 1920, FP);
     if (!cfg) throw new Error('no encoder');
     const W = cfg.width, H = cfg.height;
     const segs = opts.segs, total = segs[segs.length - 1].start + segs[segs.length - 1].len;
@@ -138,20 +147,21 @@ window.CutlineExport = (function () {
         }
       } catch (e) { aud = null; pcm = null; }
     }
-    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: 'avc', width: W, height: H }, ...(aud ? { audio: { codec: 'aac', numberOfChannels: 2, sampleRate: SR } } : {}), fastStart: 'in-memory' });
+    const muxer = SINK ? null : new Mp4Muxer.Muxer({ target, video: { codec: 'avc', width: W, height: H }, ...(aud ? { audio: { codec: 'aac', numberOfChannels: 2, sampleRate: SR } } : {}), fastStart: 'in-memory' });
     let err = null;
-    const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { err = e; } });
-    enc.configure(cfg);
+    const enc = SINK ? null : new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { err = e; } });
+    if (enc) enc.configure(Object.assign({}, cfg, { latencyMode: 'realtime' }));
     const stats = { decoded: 0, seeked: 0, stale: 0, stuck: 0 };
     const smc = document.createElement('canvas'); smc.width = 48; smc.height = 27; const sm = smc.getContext('2d', { willReadFrequently: true });
     const clips = {}, vids = {};
     const getClip = async idx => {
       if (clips[idx] !== undefined) return clips[idx];
       let c = null;
-      try { let b = opts.blobs && opts.blobs[idx]; if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
+      try { let b = opts.blobs && opts.blobs[idx]; if (!b && /^cutline:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
       return (clips[idx] = c);
     };
     const encodeNow = async (j) => {
+      if (SINK) { opts.sink(j, cv); if (j % 4 === 0) await nap(0); if (opts.isCancelled && opts.isCancelled()) throw new Error('cancelled'); return; }
       const vf = new VideoFrame(cv, { timestamp: Math.round(j * 1e6 / FP), duration: Math.round(1e6 / FP) });
       enc.encode(vf, { keyFrame: j % (FP * 2) === 0 }); vf.close();
       while (enc.encodeQueueSize > 6) await nap(3);
@@ -187,13 +197,14 @@ window.CutlineExport = (function () {
     };
     for (let si = 0; si < segs.length; si++) {
       const g = segs[si];
-      const fa = Math.round(g.start * FP), fb = si === segs.length - 1 ? frames : Math.min(frames, Math.round((g.start + g.len) * FP));
+      let fa = Math.round(g.start * FP), fb = si === segs.length - 1 ? frames : Math.min(frames, Math.round((g.start + g.len) * FP));
+      if (opts.range) { fa = Math.max(fa, Math.round(opts.range[0] * FP)); fb = Math.min(fb, Math.round(opts.range[1] * FP)); }
       if (fb <= fa) continue;
-      if (isDual(si + 1)) await grabFirst(si + 1);
+      if (isDual(si + 1) && (!opts.range || Math.round(opts.range[1] * FP) > fb - 1)) await grabFirst(si + 1);
       const needOut = isDual(si + 1);
       const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       const c = await getClip(g.clip);
-      let j = fa, useSeek = !c;
+      let j = fa, useSeek = !c || !!opts.forceSeek;
       if (c) {
         const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start)));
         let prev = null;
@@ -242,6 +253,7 @@ window.CutlineExport = (function () {
         }
       }
     }
+    if (SINK) { Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); }); return { stats }; }
     await enc.flush(); enc.close();
     if (aud && pcm) {
       try {
@@ -264,5 +276,5 @@ window.CutlineExport = (function () {
     Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
     return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, seeked: stats.seeked, audio: !!aud };
   }
-  return { render, probe, pickFps, FPS };
+  return { render, probe, pickFps, FPS, rangeBlob };
 })();
