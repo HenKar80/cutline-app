@@ -141,7 +141,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .lgrid{display:flex!important;overflow-x:auto;gap:10px!important;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .bincard{flex:0 0 108px!important}
 .rpanel{display:none!important}
-.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
+.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .tlsec{touch-action:pan-x;height:176px!important;padding:10px 0 calc(12px + env(safe-area-inset-bottom))!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .tlhead button,.tlhead span,.tlhead div{white-space:nowrap}.tlhead button{flex-shrink:0}.tlhead{position:sticky;left:14px;width:calc(100vw - 28px);flex-shrink:0;margin-left:14px;box-sizing:border-box;padding-right:14px;gap:10px!important}
@@ -214,9 +214,9 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 
 <div class="in2" style="margin-top: 12px; width: 100%; max-width: 640px">
 <label for="title" style="position: absolute; left: -9999px">Project name</label>
-<input id="title" class="ti" autofocus value="{{name}}" onChange="{{typeName}}" onKeyDown="{{keyName}}" placeholder="Untitled film" style="width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 2px solid #2C2C2E; outline: none; color: #F5F5F7; font-size: 44px; font-weight: 600; letter-spacing: -0.01em; padding: 8px 0 16px; text-align: center">
+<input id="title" class="ti" autofocus value="{{name}}" onChange="{{typeName}}" onInput="{{typeName}}" onKeyDown="{{keyName}}" placeholder="Untitled film" style="width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 2px solid #2C2C2E; outline: none; color: #F5F5F7; font-size: 44px; font-weight: 600; letter-spacing: -0.01em; padding: 8px 0 16px; text-align: center">
 </div>
-<div class="in3" style="margin-top: 20px"><button class="primary" onClick="{{toClips}}">Continue<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+<div class="in3" style="margin-top: 20px"><button class="primary" onClick="{{toClips}}" style="{{contStyle}}">Continue<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
 </div>
 </sc-if>
 
@@ -343,7 +343,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <button onClick="{{sendAsk}}" aria-label="Send" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 0; background: #F5F5F7; color: #111; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
 </div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="trblock" style="display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; align-items: baseline; justify-content: space-between"><span class="lbl">Transition</span></div>
 <div style="display: flex; background: #1C1C1E; border-radius: 20px; padding: 3px; gap: 2px"><sc-for list="{{scopeBtns}}" as="b" hint-placeholder-count="2"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></sc-for></div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
@@ -398,7 +398,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 </sc-if>
 <div class="tbar">
 <sc-if value="{{selBar}}" hint-placeholder-val="{{false}}"><div class="tbi"><button class="tb" onClick="{{selTrim}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18M3 8h4M17 16h4"/></svg><span>Trim</span></button><button class="tb" onClick="{{swap}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Swap</span></button><button class="tb" onClick="{{dropShot}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Delete</span></button><button class="tb" onClick="{{selDone}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Done</span></button></div></sc-if>
-<sc-if value="{{noSel}}" hint-placeholder-val="{{true}}"><div class="tbi"><button class="tb" onClick="{{openAI}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>AI</span></button><button class="tb" onClick="{{openAI}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="8" height="12" rx="2"/><rect x="13" y="6" width="8" height="12" rx="2"/><path d="M11.5 12h1"/></svg><span>Transition</span></button><button class="tb" onClick="{{musicClick}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button class="tb" onClick="{{cycleDur}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg><span>{{durLabel}}</span></button><button class="tb" onClick="{{tzToggle}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5"/></svg><span>{{tzLabel}}</span></button></div></sc-if>
+<sc-if value="{{noSel}}" hint-placeholder-val="{{true}}"><div class="tbi"><button class="tb" onClick="{{openAI}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>AI</span></button><button class="tb" onClick="{{openTr}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="8" height="12" rx="2"/><rect x="13" y="6" width="8" height="12" rx="2"/><path d="M11.5 12h1"/></svg><span>Transition</span></button><button class="tb" onClick="{{musicClick}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button class="tb" onClick="{{cycleDur}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg><span>{{durLabel}}</span></button><button class="tb" onClick="{{tzToggle}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5"/></svg><span>{{tzLabel}}</span></button></div></sc-if>
 </div>
 
 <sc-if value="{{asm}}" hint-placeholder-val="{{false}}">
@@ -560,6 +560,9 @@ class Component extends DCLogic {
     if (u && u.length) return u.map((c, i) => { const z = c.size === undefined ? 3 : c.size; return { name: c.name, meta: c.meta, src: c.src, th: 'u' + i, asp: c.asp || 1.78, size: z, dur: c.dur || 8, score: c.score || 80, file: c.file, pfps: c.pfps, q: c.q === undefined ? 0.7 : c.q, mo: c.mo === undefined ? 0.5 : c.mo, ps: c.ps || 0, cand: c.cand || 0, rr: c.rr === undefined ? 0.5 : c.rr, reason: c.reason || 'Measuring this clip…', type: SIZES[z] }; });
     return CLIPS.map((c, i) => ({ name: c.name, meta: c.meta, src: '/_blob/' + V[i], th: 'th' + i, size: SAMPLE_SIZE[i], dur: 8, score: c.score, reason: c.reason, type: c.types[0], q: SAMPLE_Q[i], mo: SAMPLE_MO[i], ps: SAMPLE_PS[i], cand: SAMPLE_PS[i] * 0.8, rr: i / 7 }));
   }
+  lenOpts() { const total = this.lib().reduce((a, c) => a + (c.dur || 8), 0); const o = [15, 30, 60].filter(x => x <= total + 0.5); return o.length ? o : [Math.max(5, Math.floor(total))]; }
+  fitDur(d) { const o = this.lenOpts(); if (o.indexOf(d) >= 0) return d; const lo = o.filter(x => x <= d); return lo.length ? lo[lo.length - 1] : o[0]; }
+  autoAspect() { if (this.aspTouched || this.state.phase !== 'empty') return; const k = (this.state.user || []).filter(c => c.asp && c.dur); if (!k.length) return; const p = k.filter(c => c.asp < 1).length; const w = p * 2 > k.length ? 'v' : 'h'; if (w !== this.state.aspect) this.setState({ aspect: w }); }
   src(i) { const l = this.lib()[i]; return l ? l.src : ''; }
   th(i) { const l = this.lib()[i]; return l ? l.th : ''; }
   nm(i) { const l = this.lib()[i]; return l ? l.name : ''; }
@@ -644,6 +647,10 @@ class Component extends DCLogic {
   async saveFile() {
     const f = this.file; if (!f) return;
     let msg = '';
+    if (window.CutlineNative && window.CutlineNative.save) {
+      try { this.setState({ ready: { note: 'Opening the save sheet…' } }); await window.CutlineNative.save(f.blob, f.name); this.setState({ ready: null }); this.say('Choose Save Video in the sheet'); return; }
+      catch (e0) { msg = 'native: ' + (e0 && e0.message ? e0.message : e0); }
+    }
     try {
       const cl = this.cl();
       const d = cl ? (typeof cl.use === 'function' ? await cl.use('downloads') : cl.downloads) : null;
@@ -729,7 +736,7 @@ class Component extends DCLogic {
       const res = h >= 2000 ? '4K' : h >= 1000 ? 'HD' : h ? h + 'p' : '';
       const m = Math.floor(d / 60), sec = Math.round(d % 60);
       const user = this.state.user.slice();
-      if (g === this.gen && user[i]) { user[i] = Object.assign({}, user[i], { asp: v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 1.78, dur: d, meta: (res ? res + ' · ' : '') + m + ':' + (sec < 10 ? '0' : '') + sec }); this.setState({ user }); }
+      if (g === this.gen && user[i]) { user[i] = Object.assign({}, user[i], { asp: v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 1.78, dur: d, meta: (res ? res + ' · ' : '') + m + ':' + (sec < 10 ? '0' : '') + sec }); this.setState({ user }); this.autoAspect(); }
       this.analyze(v, d, i, g);
     }, { once: true });
   }
@@ -1510,7 +1517,7 @@ class Component extends DCLogic {
   cutTotal() { const b = this.build(); return b.length ? b[b.length - 1].start + b[b.length - 1].len : this.state.dur; }
   fmt2(t) { t = Math.max(0, t); const m = Math.floor(t / 60); const sec = t - m * 60; return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1); }
   fmt(t) { const m = Math.floor(t / 60); const sec = Math.floor(t - m * 60); return m + ':' + (sec < 10 ? '0' : '') + sec; }
-  startCut(d) { this.lastCur = -1; this.setState({ phase: 'analyzing', prog: 0, dur: d || this.state.dur, trans: null, sel: -1, playing: false, swaps: {}, drops: [], trims: {}, trim: null, plan: null, zones: [] }); }
+  startCut(d) { this.lastCur = -1; this.setState({ phase: 'analyzing', prog: 0, dur: this.fitDur(d || this.state.dur), trans: null, sel: -1, playing: false, swaps: {}, drops: [], trims: {}, trim: null, plan: null, zones: [] }); }
   runText(raw) {
     const q = (raw || '').toLowerCase();
     const up = {};
@@ -1828,9 +1835,10 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       })),
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
-      keyName: e => { if (e.key === 'Enter') go('clips'); },
+      keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
+      contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
-      toClips: () => go('clips'),
+      toClips: () => { if ((s.name || '').trim()) go('clips'); },
       back: () => go('name'),
       noneAdded: s.added === 0 && !s.importing, someAdded: s.added > 0 || s.importing,
       importClips: () => { this.gen = (this.gen || 0) + 1; this.pending = 0; this.setState({ user: [], added: 8, importing: false }); },
@@ -1842,7 +1850,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       clipsNextStyle: s.added >= 1 ? '' : 'opacity: 0.3; pointer-events: none;',
       toCook: () => { if (s.added >= 1) go('cook'); },
       cookSub: '“' + nm + '” · ' + lib.length + ' clips. Pick a length and a style, then Cutline watches everything and edits it for you.',
-      cookCount: lib.length + (lib.length === 1 ? ' clip' : ' clips') + (portrait ? ' · ' + portrait + ' vertical' : ''),
+      cookCount: lib.length + (lib.length === 1 ? ' clip' : ' clips') + ' · ' + (() => { const t = Math.round(lib.reduce((a, c) => a + (c.dur || 8), 0)); return Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60); })() + ' of footage' + (portrait ? (portrait * 2 > lib.length ? ' · mostly vertical' : ' · ' + portrait + ' vertical') : '') + (this.lenOpts().length < 3 ? ' · length fits your footage' : ''),
       bgStyleOld: 'opacity: ' + (s.added >= 1 ? (s.cooking ? 0 : 1) : 0) + ';' + (s.cooking ? ' transform: scale(1.12);' : ''),
       bgCls: colsMode ? 'cols' : 'rows',
       bgLanes: (() => {
@@ -1858,8 +1866,8 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       paneA: 'transition-delay: 0s; ' + (s.added >= 1 ? 'opacity: 0; transform: translateX(-12vw); pointer-events: none;' : ''),
       paneB: s.added >= 1 ? (s.cooking ? 'opacity: 0; transform: scale(1.06);' : 'transition-delay: .15s;') : 'opacity: 0; transform: translateX(12vw); pointer-events: none;',
       cook0: this.src(0), cook1: this.src(Math.min(4, lib.length - 1)), cook2: this.src(Math.min(7, lib.length - 1)), cook3: this.src(Math.min(1, lib.length - 1)), cook4: this.src(Math.min(6, lib.length - 1)),
-      cDurs: [15, 30, 60].map(d => ({ label: d + ' s', style: cbtn(s.dur === d), pick: () => this.setState({ dur: d }) })),
-      cFmts: [['h', '16:9'], ['v', '9:16']].map(f => ({ label: f[1], aria: f[0] === 'h' ? 'Horizontal 16:9' : 'Vertical 9:16', icon: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + (s.aspect === f[0] ? '#111111' : '#C7C7CC') + '" stroke-width="1.8" stroke-linejoin="round">' + (f[0] === 'h' ? '<rect x="2.5" y="6.5" width="19" height="11" rx="3"/>' : '<rect x="6.5" y="2.5" width="11" height="19" rx="3"/>') + '</svg>'), style: cbtn(s.aspect === f[0]), pick: () => this.setState({ aspect: f[0] }) })),
+      cDurs: this.lenOpts().map(d => ({ label: d + ' s', style: cbtn(this.fitDur(s.dur) === d), pick: () => this.setState({ dur: d }) })),
+      cFmts: [['h', '16:9'], ['v', '9:16']].map(f => ({ label: f[1], aria: f[0] === 'h' ? 'Horizontal 16:9' : 'Vertical 9:16', icon: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + (s.aspect === f[0] ? '#111111' : '#C7C7CC') + '" stroke-width="1.8" stroke-linejoin="round">' + (f[0] === 'h' ? '<rect x="2.5" y="6.5" width="19" height="11" rx="3"/>' : '<rect x="6.5" y="2.5" width="11" height="19" rx="3"/>') + '</svg>'), style: cbtn(s.aspect === f[0]), pick: () => { this.aspTouched = true; this.setState({ aspect: f[0] }); } })),
       cVibes: Object.keys(VIBES).map(v => ({ label: v, style: cbtn(s.vibe === v), pick: () => this.setState({ vibe: v }) })),
       cook: () => { if (s.cooking) return; this.setState({ cooking: true }); setTimeout(() => { this.setState({ cooking: false });  this.cookGo(nm, lib.length); }, 200); },
       asm, cursorPos, dragging, pressStyle, ghostTh, cursorTag,
@@ -1870,14 +1878,14 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       asmFast: () => this.setState({ speed: s.speed > 1 ? 1 : 3 }),
       undoOp: (this.hist || []).length ? 1 : 0.35, redoOp: (this.redoS || []).length ? 1 : 0.35, undo: () => this.undoStep(), redo: () => this.redoStep(),
       selBar: !!selSeg && !s.trim, selTrim: () => { if (selSeg) this.openTrim(selSeg, s.sel); }, selDone: () => this.setState({ sel: -1 }),
-      noSel: !(selSeg && !s.trim), openAI: () => this.setState({ panel: !s.panel }), durLabel: s.dur + ' s', cycleDur: () => { const o = [15, 30, 60], d = o[(o.indexOf(s.dur) + 1) % 3]; if (cut) { this.lastCur = -1; this.setState({ dur: d, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); },
+      noSel: !(selSeg && !s.trim), openAI: () => this.setState(s.panel && s.ptab !== 'tr' ? { panel: false } : { panel: true, ptab: 'ai' }), openTr: () => this.setState(s.panel && s.ptab === 'tr' ? { panel: false } : { panel: true, ptab: 'tr' }), durLabel: s.dur + ' s', cycleDur: () => { const o = this.lenOpts(), d = o[(o.indexOf(this.fitDur(s.dur)) + 1) % o.length]; if (cut) { this.lastCur = -1; this.setState({ dur: d, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); },
       tzCls: (tzv ? 'tzon tz' + tzv : '') + (s.dur < 30 ? ' tzs' : ''), tzLabel: tzv >= tzMax ? 'Fit' : 'Zoom', tzToggle: () => this.setState({ tz: tzv >= tzMax ? 0 : tzv + 1 }),
       asmSkip: () => this.finish(),
       isH: s.aspect === 'h', isV: s.aspect === 'v',
       hBtn: seg2(s.aspect === 'h'), vBtn: seg2(s.aspect === 'v'),
       setH: () => { this.setState({ aspect: 'h' });  },
       setV: () => { this.setState({ aspect: 'v' });  },
-      aspCls: s.aspect === 'v' ? 'plv' : 'plh', panelCls: s.panel ? 'open' : '', panelBtn: s.panel ? 'Done' : 'Edit', togglePanel: () => this.setState({ panel: !s.panel }),
+      aspCls: s.aspect === 'v' ? 'plv' : 'plh', panelCls: s.panel ? 'open p-' + (s.ptab === 'tr' ? 'tr' : 'ai') : '', panelBtn: s.panel ? 'Done' : 'Edit', togglePanel: () => this.setState({ panel: !s.panel }),
       toggleTl: () => this.setState({ tl: !s.tl }), tlBtn: s.tl ? 'Hide timeline' : 'Show timeline',
       readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
       exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%  ·  keep this tab open',
@@ -1997,7 +2005,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       types: ALL_TYPES.map(t => { const on = cut && segs.some(g => g.type === t); const cu = cut && n && segs[cur].type === t; return { name: t, style: 'font-size: 13px; padding: 7px 12px; border-radius: 16px; white-space: nowrap; ' + (cu ? 'background: #F5F5F7; color: #111; font-weight: 600;' : on ? 'background: #3A3A3C; color: #F5F5F7;' : 'background: #1C1C1E; color: #6E6E73;') }; }),
       tl: s.tl,
       tlMeta: cut ? n + ' shots · ' + s.dur + ' s · ' + s.vibe : asm ? 'Assembling · ' + placed + ' of ' + n : 'Waiting for the AI',
-      durs: [15, 30, 60].map(d => ({ label: d + ' s', style: seg2(s.dur === d, 34).replace('font-size: 15px', 'font-size: 14px') + (s.dur === d ? '' : ' background: transparent;'), pick: () => { if (cut) { this.lastCur = -1; this.setState({ dur: d, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); } })),
+      durs: this.lenOpts().map(d => ({ label: d + ' s', style: seg2(s.dur === d, 34).replace('font-size: 15px', 'font-size: 14px') + (s.dur === d ? '' : ' background: transparent;'), pick: () => { if (cut) { this.lastCur = -1; this.setState({ dur: d, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); } })),
       seek: e => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ t: Math.max(0, Math.min(total - 0.05, ((e.clientX - r.left) / r.width) * total)) }); },
       beats, wave,
       musicPick: e => { const f = e.target.files && e.target.files[0]; if (f) this.loadMusic(f); e.target.value = ''; },
