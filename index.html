@@ -229,6 +229,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <label for="title" style="position: absolute; left: -9999px">Project name</label>
 <input id="title" class="ti" autofocus value="{{name}}" onChange="{{typeName}}" onInput="{{typeName}}" onKeyDown="{{keyName}}" placeholder="Untitled film" style="width: 100%; box-sizing: border-box; background: transparent; border: 0; border-bottom: 2px solid #2C2C2E; outline: none; color: #F5F5F7; font-size: 44px; font-weight: 600; letter-spacing: -0.01em; padding: 8px 0 16px; text-align: center">
 </div>
+<sc-if value="{{hasProjs}}" hint-placeholder-val="{{false}}"><div class="plist" style="order: 9; width: 100%; max-width: 460px; margin-top: 8px; text-align: left"><div class="lbl" style="margin-bottom: 10px; text-align: center">Projects</div><div style="max-height: 232px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch"><sc-for list="{{projs}}" as="p" hint-placeholder-count="2"><div onClick="{{p.open}}" style="display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 8px; border-radius: 18px; background: #1C1C1E; cursor: pointer"><div style="width: 56px; height: 36px; border-radius: 9px; background: #2C2C2E; overflow: hidden; flex-shrink: 0"><sc-if value="{{p.hasThumb}}" hint-placeholder-val="{{false}}"><img src="{{p.thumb}}" alt="" draggable="false" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if></div><div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</div><div style="font-size: 13px; color: #8E8E93; margin-top: 2px">{{p.sub}}</div></div><button onClick="{{p.more}}" aria-label="Project options" style="width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: #8E8E93; font-size: 22px; line-height: 1">···</button></div></sc-for></div></div></sc-if>
 <div class="in3" style="margin-top: 20px"><button class="primary" onClick="{{toClips}}" style="{{contStyle}}">Continue<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
 <div style="position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; font-size: 11px; color: #48484A; letter-spacing: 0.02em">{{verLabel}}</div>
 </div>
@@ -462,10 +463,29 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 </div>
 </sc-if>
 
+<sc-if value="{{reopenOpen}}" hint-placeholder-val="{{false}}">
+<div onClick="{{reopenCancel}}" style="position: fixed; inset: 0; z-index: 120; background: rgba(10,10,12,0.7); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; animation: pop .22s ease-out">
+<div onClick="{{stopEv}}" style="width: 360px; max-width: calc(100% - 48px); background: #1C1C1E; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+<div><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Open “{{reopenName}}”</div><div style="font-size: 15px; color: #8E8E93; margin-top: 8px; line-height: 1.4">Pick the same {{reopenN}} clips again. Your cut, trims and transitions come back as they were.</div></div>
+<div style="display: flex; gap: 10px"><button onClick="{{reopenCancel}}" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #2C2C2E; color: #F5F5F7; font-size: 16px; font-weight: 600">Cancel</button><input id="files2" type="file" accept="video/quicktime,video/mp4,video/x-m4v,.mov,.mp4,.m4v" multiple onChange="{{pickFiles}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none"><label for="files2" style="flex: 1; height: 52px; border-radius: 26px; background: #F5F5F7; color: #111; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer">Choose clips</label></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{pmOpen}}" hint-placeholder-val="{{false}}">
+<div onClick="{{pmClose}}" style="position: fixed; inset: 0; z-index: 120; background: rgba(10,10,12,0.7); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; animation: pop .22s ease-out">
+<div onClick="{{stopEv}}" style="width: 360px; max-width: calc(100% - 48px); background: #1C1C1E; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<input value="{{pmName}}" onInput="{{pmType}}" onChange="{{pmType}}" aria-label="Project name" style="background: #2C2C2E; border: 0; outline: none; color: #F5F5F7; font-size: 18px; font-weight: 600; height: 52px; border-radius: 16px; padding: 0 16px">
+<div style="display: flex; gap: 10px"><button onClick="{{pmRename}}" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #F5F5F7; color: #111; font-size: 16px; font-weight: 600">Rename</button><button onClick="{{pmDelete}}" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #2C2C2E; color: #FF6B6B; font-size: 16px; font-weight: 600">{{pmDelLabel}}</button></div>
+<button onClick="{{pmClose}}" style="height: 44px; border: 0; background: transparent; color: #8E8E93; font-size: 16px; font-weight: 600">Close</button>
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{newOpen}}" hint-placeholder-val="{{false}}">
 <div onClick="{{newCancel}}" style="position: fixed; inset: 0; z-index: 120; background: rgba(10,10,12,0.7); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; animation: pop .22s ease-out">
 <div onClick="{{stopEv}}" style="width: 360px; max-width: calc(100% - 48px); background: #1C1C1E; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 40px 100px rgba(0,0,0,0.6)">
-<div><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Start a new project?</div><div style="font-size: 15px; color: #8E8E93; margin-top: 8px; line-height: 1.4">Your current film will be closed. This can’t be undone.</div></div>
+<div><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Start a new project?</div><div style="font-size: 15px; color: #8E8E93; margin-top: 8px; line-height: 1.4">{{newMsg}}</div></div>
 <div style="display: flex; gap: 10px"><button onClick="{{newCancel}}" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #2C2C2E; color: #F5F5F7; font-size: 16px; font-weight: 600">Cancel</button><button onClick="{{newGo}}" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #F5F5F7; color: #111; font-size: 16px; font-weight: 600">New project</button></div>
 </div>
 </div>
@@ -592,7 +612,61 @@ class Component extends DCLogic {
   }
   curTz() { const s = this.state, mx = s.dur >= 30 ? 2 : 1; return Math.min(s.tz === undefined ? (this.isMobile() ? 1 : 0) : s.tz, mx); }
   cReset(el, host) { if (host) { host.style.transform = ''; host.style.willChange = ''; } if (el) { el.style.overflowX = ''; } this.cPlay = false; }
+  projList() { try { return JSON.parse(localStorage.getItem('cutline.projects') || '[]'); } catch (e) { return []; } }
+  projPut(l) { try { localStorage.setItem('cutline.projects', JSON.stringify(l)); } catch (e) {} }
+  projPayload() {
+    const s = this.state;
+    return { v: 1, id: s.pid, name: s.name, snap: this.snap(), hadMusic: !!s.mus, user: (s.user || []).map(c => ({ name: c.name, meta: c.meta, asp: c.asp, size: c.size, dur: c.dur, score: c.score, q: c.q, mo: c.mo, ps: c.ps, cand: c.cand, rr: c.rr, reason: c.reason, pfps: c.pfps, prot: c.prot, pw: c.pw, ph: c.ph, pcodec: c.pcodec, fn: c.fn, t: c.t, fsize: c.file ? c.file.size : (c.fsize || 0), asset: c.asset || null, broken: !!c.broken })) };
+  }
+  projThumb(pid) {
+    this.thumbs = this.thumbs || {}; if (this.thumbs[pid] !== undefined) return this.thumbs[pid];
+    const segs = this.build(); if (!segs.length) return ''; const F = this.framesOf(segs[0].clip); if (!F || !F.urls.length) return '';
+    this.thumbs[pid] = ''; const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = 112; c.height = 70; c.getContext('2d').drawImage(im, 0, 0, 112, 70); this.thumbs[pid] = c.toDataURL('image/jpeg', 0.6); } catch (e) {} }; im.src = F.urls[Math.floor(F.urls.length / 2)];
+    return '';
+  }
+  projSave(force) {
+    const s = this.state; if (s.phase !== 'cut' || s.step !== 'edit' || !(s.user && s.user.length) || s.exp >= 0) return;
+    if (!s.pid) { this.setState({ pid: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36) }); return; }
+    const p = this.projPayload(), th = this.projThumb(s.pid), sig = JSON.stringify(p) + '|' + (th ? 1 : 0);
+    if (!force && sig === this.lastSig) return; this.lastSig = sig;
+    try { localStorage.setItem('cutline.p.' + s.pid, JSON.stringify(p)); } catch (e) { return; }
+    const l = this.projList().filter(x => x.id !== s.pid); l.unshift({ id: s.pid, name: (s.name || '').trim() || 'Untitled film', updated: Date.now(), n: p.user.length, thumb: th || ((this.projList().find(x => x.id === s.pid) || {}).thumb || '') });
+    this.projPut(l.slice(0, 40));
+  }
+  async projOpen(id) {
+    let p = null; try { p = JSON.parse(localStorage.getItem('cutline.p.' + id)); } catch (e) {} if (!p) { this.say('That project could not be found'); return; }
+    this.openP = p;
+    const NN = window.CutlineNative;
+    if (NN && NN.resolve && p.user.length && p.user.every(c => c.asset)) {
+      this.say('Opening “' + (p.name || 'project') + '”…', 2500);
+      try { const files = await NN.resolve(p.user.map(c => c.asset)); if (files && files.length) { this.projRestore(files); return; } } catch (e) {}
+    }
+    this.setState({ reopen: { id, name: p.name || 'Untitled film', n: p.user.length } });
+  }
+  projRestore(list) {
+    const p = this.openP; if (!p) return; const files = Array.from(list || []), used = {};
+    const base = f => f.name.replace(/\.[^.]+$/, '').toLowerCase();
+    const user = p.user.map(c => {
+      const ak = x => x.__asset || (window.__assetByKey && window.__assetByKey[x.name + '|' + x.size]) || null;
+      let f = c.asset ? files.find((x, i) => !used[i] && ak(x) === c.asset) : null;
+      if (!f && c.fn) f = files.find((x, i) => !used[i] && x.name.toLowerCase() === c.fn.toLowerCase());
+      if (!f && c.fn) f = files.find((x, i) => !used[i] && base(x) === c.fn.replace(/\.[^.]+$/, '').toLowerCase());
+      if (!f && c.fsize) f = files.find((x, i) => !used[i] && x.size === c.fsize);
+      if (f) { used[files.indexOf(f)] = 1; return Object.assign({}, c, { file: f, src: URL.createObjectURL(f), asset: f.__asset || (window.__assetByKey && window.__assetByKey[f.name + '|' + f.size]) || c.asset }); }
+      return Object.assign({}, c, { file: null, src: '', broken: true, missing: true });
+    });
+    const miss = user.filter(u => u.missing).map(u => u.name);
+    (this.state.user || []).forEach(u => { try { URL.revokeObjectURL(u.src); } catch (e) {} });
+    if (user.every(u => u.missing)) { this.say('None of those clips matched this project. Pick the same clips you used before.'); return; }
+    this.gen = (this.gen || 0) + 1; this.stats = {}; this.pending = 0; this.active = 0; this.queue = []; this.fmap = {}; this.fq = []; this.qmap = {}; this.hist = []; this.redoS = []; this.lastCur = -1; this.stillOk = {}; this.lastSig = null;
+    this.setState(Object.assign({}, p.snap, { user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: true, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: null, musBusy: false }));
+    this.music = null;
+    this.probeLater = null;
+    const msg = (miss.length ? miss.length + ' clip' + (miss.length > 1 ? 's' : '') + ' not found and skipped: ' + miss.slice(0, 3).join(', ') + (miss.length > 3 ? '…' : '') + '. ' : '') + (p.hadMusic ? 'Music was not saved, add it again.' : '');
+    if (msg) this.say(msg, 7000);
+  }
   newProject() {
+    this.projSave(true);
     this.audioStop && this.audioStop(); this.gen = (this.gen || 0) + 1; this.music = null; this.fmap = {}; this.fq = []; this.qmap = {}; this.smap = {}; this.sq = []; this.hist = []; this.redoS = []; this.stats = {}; this.pending = 0; this.active = 0; this.queue = []; this.chat = []; this.file = null; this.estQ = []; this.esq = {}; this.stillOk = {}; this.aiScore = null; this.lastCur = -1;
     this.setState(Object.assign({}, JSON.parse(JSON.stringify(this.init0)), { n: this.state.n, newAsk: false }));
   }
@@ -773,10 +847,11 @@ class Component extends DCLogic {
   }
   isMobile() { if (this._mob === undefined) { const ua = navigator.userAgent || ''; this._mob = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)) || (window.matchMedia && matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900); } return this._mob; }
   addFiles(list) {
+    if (this.state.reopen && this.openP) { this.projRestore(list); return; }
     const fs = Array.from(list || []).filter(f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name)).slice(0, 24);
     if (!fs.length) { this.say('Those were not video files. Try .mov or .mp4'); return; }
     (this.state.user || []).forEach(u => { try { URL.revokeObjectURL(u.src); } catch (e) {} });
-    const user = fs.map(f => ({ name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40), src: URL.createObjectURL(f), file: f, t: f.lastModified || 0, fn: f.name, meta: (f.size / 1048576 > 1024 ? (f.size / 1073741824).toFixed(1) + ' GB' : Math.round(f.size / 1048576) + ' MB') }));
+    const user = fs.map(f => ({ name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40), src: URL.createObjectURL(f), file: f, t: f.lastModified || 0, fn: f.name, asset: f.__asset || (window.__assetByKey && window.__assetByKey[f.name + '|' + f.size]) || null, meta: (f.size / 1048576 > 1024 ? (f.size / 1073741824).toFixed(1) + ' GB' : Math.round(f.size / 1048576) + ' MB') }));
     const st = this.state.step;
     this.gen = (this.gen || 0) + 1; this.stats = {}; this.pending = user.length; this.active = 0; this.queue = user.map((u, i) => [u, i]);
     this.setState({ user, added: user.length, importing: false, step: st === 'name' ? 'clips' : st });
@@ -999,6 +1074,7 @@ class Component extends DCLogic {
     if (!this.mInit && this.rootEl) { this.mInit = true; window.addEventListener('pointermove', e => { const m = this.rootEl && this.rootEl.querySelector('.mascot'); if (!m) return; const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + 32), dy = e.clientY - (r.top + 32), d = Math.max(60, Math.hypot(dx, dy)); m.style.setProperty('--ex', (dx / d * 3.2).toFixed(2) + 'px'); m.style.setProperty('--ey', (dy / d * 3.2).toFixed(2) + 'px'); }, { passive: true }); }
     if (this.music && s.phase === 'cut') this.drawWave();
     this.initCenter(); if (!this.cRaf) this.cFrame(); this.syncScroll();
+    if (n % 40 === 0) this.projSave(false);
     if (n % 10 === 0 && s.step === 'edit' && !(this.pending > 0)) { const L = this.lib(); for (let q = 0; q < L.length; q++) this.wantFrames(q); }
     if (s.playing !== this.lastPl) { this.lastPl = s.playing; this.vids(); }
     if (n % 12 === 0) this.vids();
@@ -1988,7 +2064,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       back: () => go('name'),
       noneAdded: s.added === 0 && !s.importing, someAdded: s.added > 0 || s.importing,
       importClips: () => { this.gen = (this.gen || 0) + 1; this.pending = 0; this.setState({ user: [], added: 8, importing: false }); },
-      pickFiles: e => this.addFiles(e.target.files),
+      pickFiles: e => { const fl = Array.from(e.target.files || []); try { e.target.value = ''; } catch (x) {} this.addFiles(fl); },
       overAll: !!s.over, dropTitle: s.over ? 'Release to add' : 'Drop your clips here',
       dropStyle: 'flex: 0 0 auto; height: min(46vh, 440px); min-height: 280px; border-radius: 48px; box-sizing: border-box; border: 1.5px solid ' + (s.over ? 'rgba(245,245,247,0.7)' : 'rgba(255,255,255,0.12)') + '; background: ' + (s.over ? 'rgba(255,255,255,0.05)' : 'transparent') + '; color: #F5F5F7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; position: relative; transition: background .3s, border-color .3s',
       addedClips: lib.slice(0, s.added).map((c, i) => ({ i, th: c.th, name: c.name, meta: c.meta, src: c.src, delay: Math.min(i * 40, 600) + 'ms' })),
@@ -2111,6 +2187,14 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
       rbkOn: s.panel ? 'on' : '', rbk2On: s.tpop >= 0 ? 'on' : '', tpbarOn: s.tpop >= 0 ? 'on' : '', get openOpts() { return self_._oo || []; },
+      projs: this.projList().map(p => ({ name: p.name, sub: new Date(p.updated).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' + p.n + (p.n === 1 ? ' clip' : ' clips'), thumb: p.thumb || '', hasThumb: !!p.thumb, open: () => this.projOpen(p.id), more: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ pm: { id: p.id, name: p.name, del: false } }); } })),
+      hasProjs: this.projList().length > 0 && s.step === 'name',
+      reopenOpen: !!s.reopen, reopenName: s.reopen ? s.reopen.name : '', reopenN: s.reopen ? s.reopen.n : 0, reopenCancel: () => { this.openP = null; this.setState({ reopen: null }); },
+      pmOpen: !!s.pm, pmName: s.pm ? s.pm.name : '', pmDelLabel: s.pm && s.pm.del ? 'Tap again to delete' : 'Delete', pmClose: () => this.setState({ pm: null }),
+      pmType: e => { if (s.pm) this.setState({ pm: Object.assign({}, s.pm, { name: e.target.value }) }); },
+      pmRename: () => { const nm = (s.pm.name || '').trim(); if (!nm) return; const l = this.projList().map(x => x.id === s.pm.id ? Object.assign({}, x, { name: nm }) : x); this.projPut(l); try { const k = 'cutline.p.' + s.pm.id, d = JSON.parse(localStorage.getItem(k)); d.name = nm; localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} if (s.pid === s.pm.id) this.setState({ name: nm }); this.setState({ pm: null }); },
+      pmDelete: () => { if (!s.pm.del) { this.setState({ pm: Object.assign({}, s.pm, { del: true }) }); return; } this.projPut(this.projList().filter(x => x.id !== s.pm.id)); try { localStorage.removeItem('cutline.p.' + s.pm.id); } catch (e) {} this.setState({ pm: null }); },
+      newMsg: s.pid ? 'Your film is saved in Projects. Start a new one?' : 'Your current film will be closed.',
       logoTap: () => { if (s.step === 'name' && !(s.user && s.user.length) && !(s.name || '').trim()) return; this.setState({ newAsk: true }); },
       newOpen: !!s.newAsk, newCancel: () => this.setState({ newAsk: false }), newGo: () => this.newProject(), stopEv: e => { if (e && e.stopPropagation) e.stopPropagation(); },
       panelOpen: !!s.panel, tpopOpen: s.tpop >= 0, closePanel: () => this.setState({ panel: false }), closeTpop: () => this.setState({ tpop: -1 }),
