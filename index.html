@@ -8,6 +8,7 @@
 <script src="./mux.js"></script>
 <script src="./mp4box.js"></script>
 <script src="./fx.js"></script>
+<script src="./gl.js"></script>
 <script src="./brain.js"></script>
 <script src="./music.js"></script>
 <script src="./export.js"></script>
@@ -324,7 +325,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{fsOn}}" hint-placeholder-val="{{false}}"><button class="fsx" onClick="{{fsClose}}" aria-label="Close fullscreen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
 <div style="position: absolute; inset: 0; {{fx}}">
 <sc-for list="{{vids}}" as="v" hint-placeholder-count="8"><video data-v="{{v.i}}" class="fill" src="{{v.src}}" autoplay muted loop playsinline style="{{v.style}}"></video></sc-for>
-<canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
+<canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas><canvas class="zbg" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
 </div>
 <sc-if value="{{exporting}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; pointer-events: none; background: rgba(18,18,20,0.35)"></div>
@@ -745,6 +746,7 @@ class Component extends DCLogic {
   pcStart(segs, tr, ci) {
     const FX = window.CutlineFX, EX = window.CutlineExport; this._pcm = this._pcm || {};
     const ty = tr[ci]; if (!FX || !EX || !EX.render || !ty || ty === 'cut' || ty === 'none' || !window.VideoDecoder) return Promise.resolve(null);
+    if (!this._glOff && window.CutlineGL && CutlineGL.TYPES[ty] && CutlineGL.supported()) return Promise.resolve(null);
     const key = this.pcKey(segs, tr, ci); if (!key) return Promise.resolve(null);
     const have = this._pcm[key]; if (have) return have.pr;
     const w = FX.win(segs, tr, ci); if (!w) return Promise.resolve(null);
@@ -763,7 +765,8 @@ class Component extends DCLogic {
     this.zbRaf = requestAnimationFrame(() => this.zbFrame());
     const root = this.rootEl, s = this.state, FX = window.CutlineFX; if (!root || !FX) return;
     const cv = root.querySelector('canvas.zbc'); if (!cv) return;
-    const hide = () => { if (cv.style.display !== 'none') cv.style.display = 'none'; };
+    const gcv = root.querySelector('canvas.zbg');
+    const hide = () => { if (cv.style.display !== 'none') cv.style.display = 'none'; if (gcv && gcv.style.display !== 'none') gcv.style.display = 'none'; };
     if (s.phase !== 'cut' || s.step !== 'edit' || s.trim || s.exp >= 0) return hide();
     const segs = this.build(), n = segs.length; if (n < 2) return hide();
     const tr = this.transList(n); if (!tr.some(x => x && x !== 'cut' && x !== 'none')) return hide();
@@ -774,12 +777,27 @@ class Component extends DCLogic {
       if (!s.playing && !s.dragging && !this._pcBusy) {
         const w = this._pcw = this._pcw || { at: performance.now(), t }; if (Math.abs(w.t - t) > 0.02) { w.t = t; w.at = performance.now(); }
         if (performance.now() - w.at > 500) {
-          const cand = []; for (let k = 1; k < segs.length; k++) { if (tr[k] && tr[k] !== 'cut' && tr[k] !== 'none') { const key = this.pcKey(segs, tr, k); if (key && !(this._pcm && this._pcm[key])) cand.push([Math.abs(segs[k].start - t), k]); } }
+          const cand = []; for (let k = 1; k < segs.length; k++) { if (tr[k] && tr[k] !== 'cut' && tr[k] !== 'none' && !(!this._glOff && window.CutlineGL && CutlineGL.TYPES[tr[k]] && CutlineGL.supported())) { const key = this.pcKey(segs, tr, k); if (key && !(this._pcm && this._pcm[key])) cand.push([Math.abs(segs[k].start - t), k]); } }
           cand.sort((a, b) => a[0] - b[0]);
           if (cand.length) { this._pcBusy = true; const done = () => { this._pcBusy = false; this._pcw.at = performance.now() - 300; }; this.pcStart(segs, tr, cand[0][1]).then(done, done); }
         }
       }
       return hide();
+    }
+    // GPU path (Zoom Flow, Whip Pan): live multi-tap blur on the GPU, no frame cache needed
+    if (gcv && !this._glOff && window.CutlineGL && CutlineGL.TYPES[p.ty] && p.L.length === 1 && !p.dual && CutlineGL.supported()) {
+      try {
+        const vv = root.querySelector('video[data-v="' + (segs[p.L[0].w === 'out' ? p.ci - 1 : p.ci] || {}).clip + '"]');
+        if (vv && vv.readyState >= 2 && vv.videoWidth) {
+          if (!this._g || this._g.canvas !== gcv) this._g = CutlineGL.create(gcv);
+          const dpr2 = Math.min(2, window.devicePixelRatio || 1), cw2 = gcv.parentElement.clientWidth, ch2 = gcv.parentElement.clientHeight;
+          if (this._g && cw2 && ch2) {
+            const W2 = Math.round(cw2 * dpr2), H2 = Math.round(ch2 * dpr2);
+            this._g.set(p.L[0].w, vv, vv.videoWidth, vv.videoHeight, 0);
+            if (this._g.draw(p, W2, H2, 24, 1, true)) { if (gcv.style.display !== 'block') gcv.style.display = 'block'; if (cv.style.display !== 'none') cv.style.display = 'none'; this._pcOnAt = performance.now(); return; }
+          }
+        }
+      } catch (e) { this._glOff = true; this._glErr = String(e && e.message || e); }
     }
     { const key = this.pcKey(segs, tr, p.ci), ent = this._pcm && this._pcm[key];
       if (ent && ent.done) { const idx = Math.max(0, Math.min(ent.fr.length - 1, Math.round((t - ent.t0) * 30))); if (cv.width !== ent.W || cv.height !== ent.H) { cv.width = ent.W; cv.height = ent.H; } cv.getContext('2d', { alpha: false }).drawImage(ent.fr[idx], 0, 0); this._pcOnAt = performance.now(); if (cv.style.display !== 'block') cv.style.display = 'block'; return; }

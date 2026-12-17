@@ -55,7 +55,7 @@ window.CutlineFX = (function () {
     p.ci = ci; p.rel = rel;
     if (type === 'ramp') {
       const c = cfgs.ramp, T = tl(rel, sp, c.speed), Z = ZOOM[c.zoom];
-      p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + Z * T.s }]; p.k = 1 + Z * T.s; p.zb = (c.blur / 100) * Z * 0.9 * T.vel;
+      p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + Z * T.s }]; p.k = 1 + Z * T.s; p.zb = (c.blur / 100) * Z * 0.9 * T.vel; p.ty = 'ramp'; p.vel = T.vel; p.disp = 0.02 * (c.blur / 100) * T.vel;
     } else if (type === 'mask') {
       const c = cfgs.mask, T = tl(rel, sp, c.speed), sc = SPEED[c.speed], u = T.u, X = sc.f(u), horiz = c.dir === 'Left' || c.dir === 'Right', sg = (c.dir === 'Left' || c.dir === 'Up') ? 1 : -1, B = 1.3;
       const cen = sg * (1 + B / 2) * (1 - 2 * X);
@@ -83,6 +83,7 @@ window.CutlineFX = (function () {
       const off = T.out ? sg * d * T.s : -sg * d * T.s, bl = sg * (T.out ? 1 : -1) * 0 + (c.blur / 100) * d * T.vel * 1.1;
       p.zc = 1; p.mir = true; p.L = [{ w: T.out ? 'out' : 'in', tx: horiz ? off : 0, ty: horiz ? 0 : off, k: 1 }];
       if (horiz) p.bx = bl; else p.by = bl;
+      p.ty = 'whip'; p.vel = T.vel; p.disp = 0.035 * (c.blur / 100) * T.vel;
     }
     return p;
   }

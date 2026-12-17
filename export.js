@@ -187,7 +187,21 @@ window.CutlineExport = (function () {
     const edges = {};
     const mkSrc = (draw, dw, dh, rot) => { const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh; const sc = Math.max(W / rw, H / rh); return { draw: c2 => { c2.save(); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } }; };
     const edgeSrc = ed => ed && mkSrc((c2, x, y, w, h) => c2.drawImage(ed.bmp, x, y, w, h), ed.dw, ed.dh, ed.rot);
-    const paintSrc = (draw, dw, dh, rot, eff) => {
+    // GPU path for Zoom Flow and Whip Pan: multi-tap blur on the GPU with sub-frame accumulation (a 180 degree shutter), drawn into the export canvas
+    let glx;
+    const glPaint = (src, dw, dh, rot, eff, j) => {
+      if (glx === undefined) { glx = null; try { if (window.CutlineGL && CutlineGL.supported()) { const gc = document.createElement('canvas'); gc.width = W; gc.height = H; glx = CutlineGL.create(gc); } } catch (e) { glx = null; } }
+      if (!glx) return false;
+      glx.set('out', src, dw, dh, rot);
+      const M = (eff.vel || 0) > 0.03 ? 4 : 1; let n = 0;
+      for (let m = 0; m < M; m++) {
+        let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length === 1 && !q.dual && q.ty === eff.ty) pe = q; }
+        if (!glx.draw(pe, W, H, 32, 1 / (n + 1), n === 0)) return false; n++;
+      }
+      cx.drawImage(glx.canvas, 0, 0); return true;
+    };
+    const paintSrc = (draw, dw, dh, rot, eff, gsrc, gj) => {
+      if (gsrc && !opts.noGL && eff.zc && eff.L && eff.L.length === 1 && !eff.dual && !eff.mask && window.CutlineGL && CutlineGL.TYPES[eff.ty] && glPaint(gsrc, dw, dh, rot, eff, gj)) return;
       const one = mkSrc(draw, dw, dh, rot);
       if (!window.CutlineFX || !eff.zc || !eff.L) { cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.translate(W / 2, H / 2); one.draw(cx); cx.restore(); return; }
       let so = one, si_ = one;
@@ -226,7 +240,7 @@ window.CutlineExport = (function () {
         let prev = null;
         const emitTo = async lim => {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
-            const f = prev; paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j));
+            const f = prev; paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j), f, j);
             if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(f), dw: f.displayWidth, dh: f.displayHeight, rot: c.rot } }); } catch (e3) {} }
             await encodeNow(j); j++; stats.decoded++;
           }
@@ -256,7 +270,7 @@ window.CutlineExport = (function () {
         for (; j < fb; j++) {
           const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start)));
           await seek(v, srcT);
-          const paint = () => { paintSrc((c2, x, y, w, h) => c2.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j)); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
+          const paint = () => { paintSrc((c2, x, y, w, h) => c2.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j), v, j); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
           let px = paint();
           if (prevPx && Math.abs(srcT - prevSrc) > 0.02) {
             const same = () => { let d = 0; for (let q = 0; q < px.length; q += 4) d += Math.abs(px[q] - prevPx[q]) + Math.abs(px[q + 1] - prevPx[q + 1]); return d / (px.length / 4) < 0.15; };
