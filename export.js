@@ -1,0 +1,233 @@
+// Cutline offline renderer: fixed 30 fps timeline, exact seeks, WebCodecs H.264 + MP4 mux.
+window.CutlineExport = (function () {
+  const FPS = 30;
+  function effect(tr, into) {
+    const hit = into < (tr === 'flash' ? 0.09 : 0.2) ? tr : '';
+    let k = 1, f = 'none';
+    if (hit === 'flash') f = 'invert(1) contrast(1.2)';
+    else if (hit === 'punch') k = 1.22;
+    else if (hit === 'whip') { f = 'blur(10px)'; k = 1.1; }
+    else if (hit === 'glitch') f = 'hue-rotate(140deg) saturate(3)';
+    else if (hit === 'leak') f = 'brightness(1.7) sepia(0.6)';
+    else if (hit === 'ramp') { f = 'blur(2px)'; k = 1.08; }
+    return { k, f };
+  }
+  function loadVideo(src) {
+    return new Promise((res, rej) => {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+      let done = false; const ok = () => { if (!done) { done = true; res(v); } };
+      v.addEventListener('loadeddata', ok, { once: true });
+      v.addEventListener('error', () => { if (!done) { done = true; rej(new Error('clip failed to load')); } }, { once: true });
+      setTimeout(ok, 10000);
+      v.src = src;
+    });
+  }
+  function seek(v, t) {
+    return new Promise(res => {
+      let fin = false; const done = () => { if (fin) return; fin = true; v.removeEventListener('seeked', done); res(); };
+      if (Math.abs(v.currentTime - t) < 0.0005 && v.readyState >= 2) return res();
+      v.addEventListener('seeked', done);
+      try { v.currentTime = t; } catch (e) { done(); }
+      setTimeout(done, 3500);
+    });
+  }
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  const raf = () => new Promise(r => requestAnimationFrame(() => r()));
+
+  // ---------- demux + WebCodecs decode (fast, frame accurate, works on 4K HEVC/H.264) ----------
+  const rd = async (blob, a, b) => new Uint8Array(await blob.slice(a, b).arrayBuffer());
+  async function openClip(blob) {
+    if (!window.MP4Box || !window.VideoDecoder) throw new Error('no demux');
+    const size = blob.size; let pos = 0, ftyp = null, moov = null;
+    while (pos < size && !(ftyp && moov)) {
+      const h = await rd(blob, pos, pos + 16); const dv = new DataView(h.buffer);
+      let sz = dv.getUint32(0); const type = String.fromCharCode(h[4], h[5], h[6], h[7]);
+      if (sz === 1) sz = Number(dv.getBigUint64(8)); else if (sz === 0) sz = size - pos;
+      if (sz < 8) break;
+      if (type === 'ftyp') ftyp = await rd(blob, pos, pos + sz);
+      else if (type === 'moov') moov = await rd(blob, pos, pos + sz);
+      pos += sz;
+    }
+    if (!moov) throw new Error('no moov');
+    const head = new Uint8Array((ftyp ? ftyp.length : 0) + moov.length);
+    if (ftyp) head.set(ftyp, 0); head.set(moov, ftyp ? ftyp.length : 0);
+    const mp4 = MP4Box.createFile(); let ready = null; mp4.onError = e => { throw new Error('mp4 ' + e); }; mp4.onReady = i => { ready = i; };
+    const ab = head.buffer; ab.fileStart = 0; mp4.appendBuffer(ab); mp4.flush();
+    if (!ready) throw new Error('mp4 not ready');
+    const vt = ready.videoTracks && ready.videoTracks[0]; if (!vt) throw new Error('no video track');
+    const trak = mp4.getTrackById(vt.id); const samples = trak.samples;
+    let desc = null;
+    for (const e of trak.mdia.minf.stbl.stsd.entries) { const bx = e.avcC || e.hvcC || e.vpcC || e.av1C; if (bx) { const st = new MP4DataStream(undefined, 0, 1); bx.write(st); desc = new Uint8Array(st.buffer, 8, st.position - 8); break; } }
+    const m = trak.tkhd.matrix || [65536, 0, 0, 0, 65536, 0, 0, 0, 1 << 30];
+    let rot = Math.round(Math.atan2(m[1], m[0]) * 180 / Math.PI); rot = ((rot % 360) + 360) % 360;
+    const ts = trak.mdia.mdhd.timescale, n = samples.length;
+    const dur = n ? (samples[n - 1].cts + samples[n - 1].duration) / ts : 0;
+    return { blob, samples, desc, rot, ts, codec: vt.codec, w: vt.video.width, h: vt.video.height, dur, fps: dur ? n / dur : 30, n };
+  }
+  const decCfg = c => ({ codec: c.codec, codedWidth: c.w, codedHeight: c.h, description: c.desc || undefined });
+  async function canDecode(c) { try { const r = await VideoDecoder.isConfigSupported(decCfg(c)); return !!(r && r.supported); } catch (e) { return false; } }
+  // decode source frames covering [t0, t1]; calls onFrame(frame, tsSeconds) in presentation order; the callee must close frames
+  async function decodeRange(c, t0, t1, onFrame) {
+    const S = c.samples, ts = c.ts;
+    let want = 0; for (let i = 0; i < S.length; i++) { if (S[i].cts / ts <= t0 + 1e-4) { if (S[i].cts > S[want].cts || S[want].cts / ts > t0) want = i; } }
+    if (S[want].cts / ts > t0) { want = 0; for (let i = 1; i < S.length; i++) if (S[i].cts < S[want].cts) want = i; }
+    let s0 = want; while (s0 > 0 && !S[s0].is_sync) s0--;
+    let e = want; while (e < S.length - 1 && S[e].cts / ts < t1 + 0.2) e++;
+    let top = e; for (let i = want; i < Math.min(S.length, e + 8); i++) if (S[i].cts / ts <= t1 + 0.2 && i > top) top = i;
+    e = Math.min(S.length - 1, Math.max(e, top) + 2);
+    const queue = []; let err = null;
+    const dec = new VideoDecoder({ output: f => queue.push(f), error: x => { err = x; } });
+    dec.configure(decCfg(c));
+    const flushQ = async () => { while (queue.length) { const f = queue.shift(); await onFrame(f, f.timestamp / 1e6); } };
+    for (let i = s0; i <= e; i++) {
+      if (err) throw err;
+      const sm = S[i]; const data = await rd(c.blob, sm.offset, sm.offset + sm.size);
+      dec.decode(new EncodedVideoChunk({ type: sm.is_sync ? 'key' : 'delta', timestamp: Math.round(sm.cts / ts * 1e6), duration: Math.round(sm.duration / ts * 1e6), data }));
+      while (dec.decodeQueueSize > 8 && !err) await nap(2);
+      await flushQ();
+    }
+    await dec.flush(); await flushQ(); dec.close();
+    if (err) throw err;
+  }
+  async function probe(blob) { const c = await openClip(blob); return { w: c.w, h: c.h, rot: c.rot, fps: c.fps, dur: c.dur, codec: c.codec, n: c.n }; }
+  function pickFps(list) {
+    const snap = f => { const c = [24, 25, 30, 50, 60]; let b = 30, d = 1e9; c.forEach(x => { const e = Math.abs(f - x * (x === 24 || x === 30 || x === 60 ? 1 : 1)); if (e < d) { d = e; b = x; } }); return Math.abs(f - b) < 1.2 ? b : (f > 45 ? 60 : f > 27 ? 30 : 24); };
+    const w = {}; list.forEach(x => { if (!x || !x.fps) return; const k = snap(x.fps); w[k] = (w[k] || 0) + (x.dur || 1); });
+    let best = 30, bw = -1; Object.keys(w).forEach(k => { if (w[k] > bw || (w[k] === bw && Number(k) > best)) { bw = w[k]; best = Number(k); } });
+    return best;
+  }
+  async function pickConfig(vertical, maxEdge, fr) {
+    const sizes = maxEdge >= 3840 ? [[3840, 2160], [1920, 1080], [1280, 720]] : maxEdge >= 1920 ? [[1920, 1080], [1280, 720]] : [[1280, 720]];
+    for (const [a, b] of sizes) {
+      const W = vertical ? b : a, H = vertical ? a : b;
+      const big = W * H > 2200000, mid = W * H > 1000000;
+      const codecs = (big ? ['avc1.640033', 'avc1.640032'] : fr > 30 && mid ? ['avc1.64002a', 'avc1.640032'] : []).concat(['avc1.640028', 'avc1.4d0028', 'avc1.42001f']);
+      for (const codec of codecs) {
+        const cfg = { codec, width: W, height: H, bitrate: big ? 55e6 : mid ? 18e6 : 10e6, framerate: fr || FPS, latencyMode: 'quality' };
+        try { const r = await VideoEncoder.isConfigSupported(cfg); if (r && r.supported) return cfg; } catch (e) {}
+      }
+    }
+    return null;
+  }
+  // opts: segs [{clip,start,len,off}], trans [], srcs [url per clip], blobs [Blob|File per clip], fps, vertical, onProgress(0..1), isCancelled()
+  async function render(opts) {
+    if (!window.VideoEncoder || !window.VideoFrame || !window.Mp4Muxer) throw new Error('unsupported');
+    const FP = opts.fps || FPS;
+    const cfg = await pickConfig(opts.vertical, opts.maxEdge || 1920, FP);
+    if (!cfg) throw new Error('no encoder');
+    const W = cfg.width, H = cfg.height;
+    const segs = opts.segs, total = segs[segs.length - 1].start + segs[segs.length - 1].len;
+    const frames = Math.max(1, Math.round(total * FP));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { alpha: false });
+    const target = new Mp4Muxer.ArrayBufferTarget();
+    // optional music track: AAC through WebCodecs, only when this browser can encode it
+    let aud = null, pcm = null; const SR = 48000;
+    if (opts.audio && opts.audio.buffer && window.AudioEncoder && window.AudioData) {
+      try {
+        const sup = await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
+        if (sup && sup.supported) {
+          const oc = new OfflineAudioContext(2, Math.ceil(total * SR), SR);
+          const bs = oc.createBufferSource(); bs.buffer = opts.audio.buffer; bs.connect(oc.destination);
+          bs.start(0, Math.max(0, Math.min(opts.audio.offset || 0, opts.audio.buffer.duration - 0.05)));
+          pcm = await oc.startRendering();
+          const fo = Math.min(Math.floor(0.9 * SR), pcm.length), fi = Math.floor(0.02 * SR);
+          for (let c = 0; c < 2; c++) { const d = pcm.getChannelData(c); for (let i = 0; i < fi && i < d.length; i++) d[i] *= i / fi; for (let i = 0; i < fo; i++) d[d.length - 1 - i] *= i / fo; }
+          aud = true;
+        }
+      } catch (e) { aud = null; pcm = null; }
+    }
+    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: 'avc', width: W, height: H }, ...(aud ? { audio: { codec: 'aac', numberOfChannels: 2, sampleRate: SR } } : {}), fastStart: 'in-memory' });
+    let err = null;
+    const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { err = e; } });
+    enc.configure(cfg);
+    const stats = { decoded: 0, seeked: 0, stale: 0, stuck: 0 };
+    const smc = document.createElement('canvas'); smc.width = 48; smc.height = 27; const sm = smc.getContext('2d', { willReadFrequently: true });
+    const clips = {}, vids = {};
+    const getClip = async idx => {
+      if (clips[idx] !== undefined) return clips[idx];
+      let c = null;
+      try { let b = opts.blobs && opts.blobs[idx]; if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
+      return (clips[idx] = c);
+    };
+    const encodeNow = async (j) => {
+      const vf = new VideoFrame(cv, { timestamp: Math.round(j * 1e6 / FP), duration: Math.round(1e6 / FP) });
+      enc.encode(vf, { keyFrame: j % (FP * 2) === 0 }); vf.close();
+      while (enc.encodeQueueSize > 6) await nap(3);
+      if (err) throw err;
+      if (opts.onProgress && j % 3 === 0) { opts.onProgress((j + 1) / frames); await nap(0); }
+      if (opts.isCancelled && opts.isCancelled()) { try { enc.close(); } catch (e) {} throw new Error('cancelled'); }
+    };
+    const paintSrc = (draw, dw, dh, rot, eff) => {
+      cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+      cx.filter = window.CutlineFX ? CutlineFX.filter(eff, H) : 'none'; cx.translate(W / 2 + eff.tx * W, H / 2); cx.scale(eff.k, eff.k);
+      const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh;
+      const sc = Math.max(W / rw, H / rh); cx.rotate(rot * Math.PI / 180);
+      draw(-dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc);
+      cx.restore();
+    };
+    for (let si = 0; si < segs.length; si++) {
+      const g = segs[si];
+      const fa = Math.round(g.start * FP), fb = si === segs.length - 1 ? frames : Math.min(frames, Math.round((g.start + g.len) * FP));
+      if (fb <= fa) continue;
+      const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1 });
+      const c = await getClip(g.clip);
+      if (c) {
+        const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start)));
+        let j = fa, prev = null;
+        const emitTo = async lim => {
+          while (j < fb && (lim === Infinity || sj(j) < lim)) {
+            const f = prev; paintSrc((x, y, w, h) => cx.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j));
+            await encodeNow(j); j++; stats.decoded++;
+          }
+        };
+        await decodeRange(c, sj(fa), sj(fb - 1), async (f, tsec) => {
+          if (!prev) { prev = f; return; }
+          await emitTo(tsec); prev.close(); prev = f;
+        });
+        if (prev) { await emitTo(Infinity); prev.close(); prev = null; }
+        else throw new Error('decoder produced no frames');
+      } else {
+        // fallback: per-frame seeking on a <video> element (slow, used only if WebCodecs cannot decode this file)
+        if (!vids[g.clip]) vids[g.clip] = await loadVideo(opts.srcs[g.clip]);
+        const v = vids[g.clip]; let prevPx = null, prevSrc = -1;
+        for (let j = fa; j < fb; j++) {
+          const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start)));
+          await seek(v, srcT);
+          const paint = () => { paintSrc((x, y, w, h) => cx.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j)); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
+          let px = paint();
+          if (prevPx && Math.abs(srcT - prevSrc) > 0.02) {
+            const same = () => { let d = 0; for (let q = 0; q < px.length; q += 4) d += Math.abs(px[q] - prevPx[q]) + Math.abs(px[q + 1] - prevPx[q + 1]); return d / (px.length / 4) < 0.15; };
+            let tries = 0; while (same() && tries < 4) { tries++; await raf(); await nap(25 * tries); px = paint(); }
+            if (tries) { stats.stale++; if (same()) stats.stuck++; }
+          }
+          prevPx = new Uint8ClampedArray(px); prevSrc = srcT; stats.seeked++;
+          await encodeNow(j);
+        }
+      }
+    }
+    await enc.flush(); enc.close();
+    if (aud && pcm) {
+      try {
+        let aerr = null;
+        const ae = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => { aerr = e; } });
+        ae.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
+        const L = pcm.getChannelData(0), R = pcm.getChannelData(1), step = 4096;
+        for (let i = 0; i < pcm.length && !aerr; i += step) {
+          const n = Math.min(step, pcm.length - i); const buf = new Float32Array(n * 2);
+          buf.set(L.subarray(i, i + n), 0); buf.set(R.subarray(i, i + n), n);
+          const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data: buf });
+          ae.encode(ad); ad.close();
+          if (ae.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 0));
+        }
+        await ae.flush(); ae.close();
+        if (aerr) throw aerr;
+      } catch (e) { aud = null; throw new Error('audio: ' + ((e && e.message) || 'failed')); }
+    }
+    muxer.finalize();
+    Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, seeked: stats.seeked, audio: !!aud };
+  }
+  return { render, probe, pickFps, FPS };
+})();
