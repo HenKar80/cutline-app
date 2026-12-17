@@ -141,7 +141,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .lgrid{display:flex!important;overflow-x:auto;gap:10px!important;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .bincard{flex:0 0 108px!important}
 .rpanel{display:none!important}
-.fsx{display:none}.pl.fs{position:fixed!important;inset:0;z-index:90;background:#000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important}.pl.fs .fsx{display:flex;position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(40,40,42,.85);color:#F5F5F7;align-items:center;justify-content:center;z-index:95;backdrop-filter:blur(14px)}.pl.fs [data-frame]{border-radius:0!important}.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
+.tlsec.cmode .tlin{box-sizing:content-box!important;margin:0!important;border-left:50vw solid transparent;border-right:50vw solid transparent}.tlsec.cmode .tlin>div{touch-action:pan-x!important}.tlsec.cmode .phd{display:none!important}.cph{display:none}.tlsec.cmode .cph{display:block;position:fixed;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:1px;box-shadow:0 0 10px rgba(255,255,255,.55);pointer-events:none;z-index:9}.fsx{display:none}.pl.fs{position:fixed!important;inset:0;z-index:90;background:#000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important}.pl.fs .fsx{display:flex;position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(40,40,42,.85);color:#F5F5F7;align-items:center;justify-content:center;z-index:95;backdrop-filter:blur(14px)}.pl.fs [data-frame]{border-radius:0!important}.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .tlsec{touch-action:pan-x;height:176px!important;padding:10px 0 calc(12px + env(safe-area-inset-bottom))!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .tlhead button,.tlhead span,.tlhead div{white-space:nowrap}.tlhead button{flex-shrink:0}.tlhead{position:sticky;left:14px;width:calc(100vw - 28px);flex-shrink:0;margin-left:14px;box-sizing:border-box;padding-right:14px;gap:10px!important}
@@ -369,6 +369,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <button class="zbtn" onClick="{{tzToggle}}" aria-label="Zoom timeline" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 0; background: #2C2C2E; color: #E5E5EA; font-size: 14px; font-weight: 600">{{tzLabel}}</button>
 <sc-for list="{{durs}}" as="d" hint-placeholder-count="3"><button onClick="{{d.pick}}" style="{{d.style}}">{{d.label}}</button></sc-for>
 </div>
+<div class="cph"></div>
 <div class="tlin" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px">
 <div onPointerDown="{{headDown}}" style="position: relative; height: 22px; cursor: pointer; touch-action: none">
 <sc-for list="{{beats}}" as="b" hint-placeholder-count="20"><span style="position: absolute; bottom: 0; width: 1px; background: {{b.color}}; height: {{b.h}}; left: {{b.left}}"></span></sc-for>
@@ -561,6 +562,31 @@ class Component extends DCLogic {
     const u = this.state.user;
     if (u && u.length) return u.map((c, i) => { const z = c.size === undefined ? 3 : c.size; return { name: c.name, meta: c.meta, src: c.src, th: 'u' + i, asp: c.asp || 1.78, size: z, dur: c.dur || 8, score: c.score || 80, file: c.file, pfps: c.pfps, q: c.q === undefined ? 0.7 : c.q, mo: c.mo === undefined ? 0.5 : c.mo, ps: c.ps || 0, cand: c.cand || 0, rr: c.rr === undefined ? 0.5 : c.rr, reason: c.reason || 'Measuring this clip…', type: SIZES[z] }; });
     return CLIPS.map((c, i) => ({ name: c.name, meta: c.meta, src: '/_blob/' + V[i], th: 'th' + i, size: SAMPLE_SIZE[i], dur: 8, score: c.score, reason: c.reason, type: c.types[0], q: SAMPLE_Q[i], mo: SAMPLE_MO[i], ps: SAMPLE_PS[i], cand: SAMPLE_PS[i] * 0.8, rr: i / 7 }));
+  }
+  curTz() { const s = this.state, mx = s.dur >= 30 ? 2 : 1; return Math.min(s.tz === undefined ? (this.isMobile() ? 1 : 0) : s.tz, mx); }
+  syncScroll() {
+    const root = this.rootEl; if (!root) return;
+    const el = root.querySelector('.tlsec.cmode'); if (!el) return;
+    const host = el.querySelector('.tlin'), line = el.querySelector('.cph'), total = this.curTotal || 0;
+    if (line) { const r = el.getBoundingClientRect(); line.style.top = (r.top + 4) + 'px'; line.style.height = Math.max(0, r.height - 12) + 'px'; }
+    if (!host || !total || this.tdrag || performance.now() - (this.lastUserScroll || 0) < 180) return;
+    const W = host.clientWidth, target = Math.max(0, Math.min(W, (this.state.t / total) * W));
+    if (Math.abs(el.scrollLeft - target) > 0.5) { this.lastSet = target; el.scrollLeft = target; this.lastSet = el.scrollLeft; }
+  }
+  initCenter() {
+    if (this.cInit || !this.rootEl) return; this.cInit = true;
+    const root = this.rootEl, on = e => e.target && e.target.classList && e.target.classList.contains('tlsec') && e.target.classList.contains('cmode');
+    root.addEventListener('scroll', e => {
+      if (!on(e)) return; const el = e.target;
+      if (Math.abs(el.scrollLeft - (this.lastSet === undefined ? -99 : this.lastSet)) < 1.5) return;
+      const host = el.querySelector('.tlin'), total = this.curTotal || 0; if (!host || !total) return;
+      this.lastUserScroll = performance.now();
+      const t = Math.max(0, Math.min(total - 0.05, (el.scrollLeft / host.clientWidth) * total));
+      this.setState({ t, playing: false });
+    }, true);
+    const st = e => { if (e.target.closest && e.target.closest('.tlsec.cmode')) { this.tdrag = true; if (this.state.playing) this.setState({ playing: false }); } };
+    const en = () => { this.tdrag = false; };
+    root.addEventListener('touchstart', st, { passive: true }); root.addEventListener('touchend', en, { passive: true }); root.addEventListener('touchcancel', en, { passive: true });
   }
   lenOpts() { const total = this.lib().reduce((a, c) => a + (c.dur || 8), 0); const o = [15, 30, 60].filter(x => x <= total + 0.5); return o.length ? o : [Math.max(5, Math.floor(total))]; }
   fitDur(d) { const o = this.lenOpts(); if (o.indexOf(d) >= 0) return d; const lo = o.filter(x => x <= d); return lo.length ? lo[lo.length - 1] : o[0]; }
@@ -841,7 +867,7 @@ class Component extends DCLogic {
     window.addEventListener('keydown', this.onKey);
     { let d0 = 0, done = false; const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), inTl = e => e.target && e.target.closest && e.target.closest('.tlsec');
       this.tS = e => { if (e.touches.length === 2 && inTl(e)) { d0 = dist(e.touches); done = false; } };
-      this.tM = e => { if (e.touches.length === 2 && d0 && !done && inTl(e)) { const r = dist(e.touches) / d0; if (r > 1.18) { done = true; const mx = this.state.dur >= 30 ? 2 : 1, c = Math.min(this.state.tz || 0, mx); if (c < mx) this.setState({ tz: c + 1 }); } else if (r < 0.85) { done = true; const c = Math.min(this.state.tz || 0, this.state.dur >= 30 ? 2 : 1); if (c > 0) this.setState({ tz: c - 1 }); } } };
+      this.tM = e => { if (e.touches.length === 2 && d0 && !done && inTl(e)) { const r = dist(e.touches) / d0; if (r > 1.18) { done = true; const mx = this.state.dur >= 30 ? 2 : 1, c = this.curTz(); if (c < mx) this.setState({ tz: c + 1 }); } else if (r < 0.85) { done = true; const c = this.curTz(); if (c > 0) this.setState({ tz: c - 1 }); } } };
       this.tE = e => { if (e.touches.length < 2) d0 = 0; };
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
@@ -891,6 +917,7 @@ class Component extends DCLogic {
     if (this.lastPh !== s.phase) { if (s.phase === 'cut' && this.lastPh) this.joyUntil = Date.now() + 1800; this.lastPh = s.phase; }
     if (!this.mInit && this.rootEl) { this.mInit = true; window.addEventListener('pointermove', e => { const m = this.rootEl && this.rootEl.querySelector('.mascot'); if (!m) return; const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + 32), dy = e.clientY - (r.top + 32), d = Math.max(60, Math.hypot(dx, dy)); m.style.setProperty('--ex', (dx / d * 3.2).toFixed(2) + 'px'); m.style.setProperty('--ey', (dy / d * 3.2).toFixed(2) + 'px'); }, { passive: true }); }
     if (this.music && s.phase === 'cut') this.drawWave();
+    this.initCenter(); this.syncScroll();
     if (n % 10 === 0 && s.step === 'edit' && !(this.pending > 0)) { const L = this.lib(); for (let q = 0; q < L.length; q++) this.wantFrames(q); }
     if (s.playing !== this.lastPl) { this.lastPl = s.playing; this.vids(); }
     if (n % 12 === 0) this.vids();
@@ -1794,7 +1821,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
     const cbtn = on => 'height: 40px; padding: 0 18px; border-radius: 20px; font-size: 16px; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; border: 0; ' + (on ? 'background: #F5F5F7; color: #111;' : 'background: transparent; color: #A1A1A6;');
     const big = on => 'height: 52px; padding: 0 24px; border-radius: 26px; font-size: 17px; font-weight: 600; border: 0; ' + (on ? 'background: #F5F5F7; color: #111;' : 'background: #1E1E20; color: #C7C7CC;');
     const frameW = s.aspect === 'h' ? 'width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9;' : 'width: min(100cqw, calc(100cqh * 9 / 16)); aspect-ratio: 9 / 16;';
-    const tzMax = s.dur >= 30 ? 2 : 1, tzv = Math.min(s.tz || 0, tzMax);
+    const tzMax = s.dur >= 30 ? 2 : 1, tzv = this.curTz();
     const selSeg = cut && s.sel >= 0 && s.sel < n ? segs[s.sel] : null;
     const shotSeg = selSeg || (cut && n ? segs[cur] : null);
     const shotNum = selSeg ? s.sel + 1 : cur + 1;
@@ -1882,7 +1909,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       undoOp: (this.hist || []).length ? 1 : 0.35, redoOp: (this.redoS || []).length ? 1 : 0.35, undo: () => this.undoStep(), redo: () => this.redoStep(),
       selBar: !!selSeg && !s.trim, selTrim: () => { if (selSeg) this.openTrim(selSeg, s.sel); }, selDone: () => this.setState({ sel: -1 }),
       noSel: !(selSeg && !s.trim), openAI: () => this.setState(s.panel && s.ptab !== 'tr' ? { panel: false } : { panel: true, ptab: 'ai' }), openTr: () => this.setState(s.panel && s.ptab === 'tr' ? { panel: false } : { panel: true, ptab: 'tr' }), durLabel: s.dur + ' s', cycleDur: () => { const o = this.lenOpts(), d = o[(o.indexOf(this.fitDur(s.dur)) + 1) % o.length]; if (cut) { this.lastCur = -1; this.setState({ dur: d, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); },
-      tzCls: (tzv ? 'tzon tz' + tzv : '') + (s.dur < 30 ? ' tzs' : ''), tzLabel: tzv >= tzMax ? 'Fit' : 'Zoom', tzToggle: () => this.setState({ tz: tzv >= tzMax ? 0 : tzv + 1 }),
+      tzCls: (tzv ? 'tzon tz' + tzv : '') + (s.dur < 30 ? ' tzs' : '') + (this.isMobile() && tzv >= 1 ? ' cmode' : ''), tzLabel: tzv >= tzMax ? 'Fit' : 'Zoom', tzToggle: () => this.setState({ tz: tzv >= tzMax ? 0 : tzv + 1 }),
       asmSkip: () => this.finish(),
       isH: s.aspect === 'h', isV: s.aspect === 'v',
       hBtn: seg2(s.aspect === 'h'), vBtn: seg2(s.aspect === 'v'),
@@ -1951,6 +1978,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       progPct: s.prog + '%',
       playing: s.playing, paused: !s.playing,
       headDown: e => {
+        if (this.rootEl && this.rootEl.querySelector('.tlsec.cmode')) return;
         const host = this.rootEl && this.rootEl.querySelector('.tlin'); if (!host) return; e.preventDefault();
         const was = this.state.playing; const move = ev => { const r = host.getBoundingClientRect(); this.setState({ t: Math.max(0, Math.min(total - 0.05, ((ev.clientX - r.left) / r.width) * total)), playing: false }); };
         this.rootEl.classList.add('tgrab'); move(e);
