@@ -642,7 +642,7 @@ class Component extends DCLogic {
   }
   lib() {
     const u = this.state.user;
-    if (u && u.length) return u.map((c, i) => { const z = c.size === undefined ? 3 : c.size; return { name: c.name, meta: c.meta, src: c.src, th: 'u' + i, asp: c.asp || 1.78, size: z, dur: c.dur || 8, score: c.score || 80, file: c.file, pfps: c.pfps, q: c.q === undefined ? 0.7 : c.q, mo: c.mo === undefined ? 0.5 : c.mo, ps: c.ps || 0, cand: c.cand || 0, rr: c.rr === undefined ? 0.5 : c.rr, reason: c.reason || 'Measuring this clip…', type: SIZES[z], broken: !!c.broken }; });
+    if (u && u.length) return u.map((c, i) => { const z = c.size === undefined ? 3 : c.size; return { name: c.name, meta: c.meta, src: c.src, th: 'u' + i, asp: c.asp || 1.78, size: z, dur: c.dur || 8, score: c.score || 80, file: c.file, orig: c.orig || "", pfps: c.pfps, q: c.q === undefined ? 0.7 : c.q, mo: c.mo === undefined ? 0.5 : c.mo, ps: c.ps || 0, cand: c.cand || 0, rr: c.rr === undefined ? 0.5 : c.rr, reason: c.reason || 'Measuring this clip…', type: SIZES[z], broken: !!c.broken }; });
     return CLIPS.map((c, i) => ({ name: c.name, meta: c.meta, src: '/_blob/' + V[i], th: 'th' + i, size: SAMPLE_SIZE[i], dur: 8, score: c.score, reason: c.reason, type: c.types[0], q: SAMPLE_Q[i], mo: SAMPLE_MO[i], ps: SAMPLE_PS[i], cand: SAMPLE_PS[i] * 0.8, rr: i / 7 }));
   }
   curTz() { const s = this.state, mx = s.dur >= 30 ? 2 : 1; return Math.min(s.tz === undefined ? (this.isMobile() ? 1 : 0) : s.tz, mx); }
@@ -687,7 +687,7 @@ class Component extends DCLogic {
       if (!f && c.fn) f = files.find((x, i) => !used[i] && x.name.toLowerCase() === c.fn.toLowerCase());
       if (!f && c.fn) f = files.find((x, i) => !used[i] && base(x) === c.fn.replace(/\.[^.]+$/, '').toLowerCase());
       if (!f && c.fsize) f = files.find((x, i) => !used[i] && x.size === c.fsize);
-      if (f) { used[files.indexOf(f)] = 1; return Object.assign({}, c, { file: f, src: URL.createObjectURL(f), asset: f.__asset || (window.__assetByKey && window.__assetByKey[f.name + '|' + f.size]) || c.asset }); }
+      if (f) { used[files.indexOf(f)] = 1; return Object.assign({}, c, { file: f, orig: f.__orig || '', src: URL.createObjectURL(f), asset: f.__asset || (window.__assetByKey && window.__assetByKey[f.name + '|' + f.size]) || c.asset }); }
       return Object.assign({}, c, { file: null, src: '', broken: true, missing: true });
     });
     const miss = user.filter(u => u.missing).map(u => u.name);
@@ -863,7 +863,7 @@ class Component extends DCLogic {
     if ((s.exp >= 0 && !opts0.forceSeek) || !this.rootEl) return;
     if (!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer && window.CutlineExport)) { this.startExportLive(); return; }
     const segs = this.build(); if (!segs.length) return;
-    const lib = this.lib(); const srcs = lib.map(c => c.src); const blobs = lib.map(c => c.file || null);
+    const lib = this.lib(); const srcs = lib.map(c => c.orig || c.src); const blobs = lib.map(c => c.orig ? null : (c.file || null));
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
     this.expCancel = false; this.lastCur = -1;
     this.expLive = false; this.setState({ exp: 0, playing: false });
@@ -974,7 +974,7 @@ class Component extends DCLogic {
     const fs = Array.from(list || []).filter(f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name)).slice(0, 24);
     if (!fs.length) { this.say('Those were not video files. Try .mov or .mp4'); return; }
     (this.state.user || []).forEach(u => { try { URL.revokeObjectURL(u.src); } catch (e) {} });
-    const user = fs.map(f => ({ name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40), src: URL.createObjectURL(f), file: f, t: f.lastModified || 0, fn: f.name, asset: f.__asset || (window.__assetByKey && window.__assetByKey[f.name + '|' + f.size]) || null, meta: (f.size / 1048576 > 1024 ? (f.size / 1073741824).toFixed(1) + ' GB' : Math.round(f.size / 1048576) + ' MB') }));
+    const user = fs.map(f => ({ name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40), src: URL.createObjectURL(f), file: f, orig: f.__orig || '', pfps: f.__fps || undefined, t: f.lastModified || 0, fn: f.name, asset: f.__asset || (window.__assetByKey && window.__assetByKey[f.name + '|' + f.size]) || null, meta: (f.size / 1048576 > 1024 ? (f.size / 1073741824).toFixed(1) + ' GB' : Math.round(f.size / 1048576) + ' MB') }));
     const st = this.state.step;
     this.gen = (this.gen || 0) + 1; this.stats = {}; this.pending = user.length; this.active = 0; this.queue = user.map((u, i) => [u, i]);
     this.setState({ user, added: user.length, importing: false, step: st === 'name' ? 'clips' : st });
@@ -984,7 +984,7 @@ class Component extends DCLogic {
     const probeAll = () => { if (window.CutlineExport) user.forEach((u, i) => {
       window.CutlineExport.probe(u.file).then(p => {
         if (gg !== this.gen) return; const us = this.state.user.slice(); if (!us[i]) return;
-        us[i] = Object.assign({}, us[i], { pfps: p.fps, prot: p.rot, pw: p.w, ph: p.h, pcodec: p.codec }); this.setState({ user: us });
+        us[i] = Object.assign({}, us[i], { pfps: us[i].orig && us[i].pfps ? us[i].pfps : p.fps, prot: p.rot, pw: p.w, ph: p.h, pcodec: p.codec }); this.setState({ user: us });
       }).catch(() => {});
     }); };
     if (this.isMobile()) this.probeLater = probeAll; else probeAll();

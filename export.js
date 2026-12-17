@@ -41,8 +41,13 @@ window.CutlineExport = (function () {
     const r = await fetch(url, { headers: { Range: 'bytes=0-0' } });
     const cr = r.headers.get('Content-Range'); const m = cr && /\/(\d+)$/.exec(cr);
     if (!m) throw new Error('no range');
-    await r.arrayBuffer();
-    return { size: Number(m[1]), slice: (a, b) => ({ arrayBuffer: async () => { const q = await fetch(url, { headers: { Range: 'bytes=' + a + '-' + (b - 1) } }); return q.arrayBuffer(); } }) };
+    await r.arrayBuffer(); let win = null;
+    return { size: Number(m[1]), slice: (a, b) => ({ arrayBuffer: async () => {
+      // read 4 MB windows so decoding a clip is a few requests, not one per frame
+      if (b - a > 4194304 || a < 0) { const q = await fetch(url, { headers: { Range: 'bytes=' + a + '-' + (b - 1) } }); return q.arrayBuffer(); }
+      if (!(win && a >= win.a && b <= win.b)) { const e = Math.min(Number(m[1]), Math.max(b, a + 4194304)); const q = await fetch(url, { headers: { Range: 'bytes=' + a + '-' + (e - 1) } }); win = { a, b: a + (await q.clone().arrayBuffer()).byteLength, buf: await q.arrayBuffer() }; }
+      return win.buf.slice(a - win.a, b - win.a);
+    } }) };
   }
   const rd = async (blob, a, b) => new Uint8Array(await blob.slice(a, b).arrayBuffer());
   async function openClip(blob) {
@@ -157,7 +162,7 @@ window.CutlineExport = (function () {
     const getClip = async idx => {
       if (clips[idx] !== undefined) return clips[idx];
       let c = null;
-      try { let b = opts.blobs && opts.blobs[idx]; if (!b && /^cutline:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
+      try { let b = opts.blobs && opts.blobs[idx]; if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
       return (clips[idx] = c);
     };
     const encodeNow = async (j) => {
