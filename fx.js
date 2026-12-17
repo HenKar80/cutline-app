@@ -61,13 +61,13 @@ window.CutlineFX = (function () {
       const cen = sg * (1 + B / 2) * (1 - 2 * X);
       p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
       p.mask = { horiz, lead: cen - B / 2, trail: cen + B / 2, shape: c.shape, soft: c.soft / 100, seed: ci || 0, u };
-      p.mb = (c.blur / 100) * 0.22 * T.vel * (sg > 0 ? 1 : -1) * (horiz ? 1 : 1);
+      p.mb = (c.blur / 100) * 0.22 * T.vel * (sg > 0 ? 1 : -1) * (horiz ? 1 : 1); p.ty = 'mask';
     } else if (type === 'slide') {
       const c = cfgs.slide, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), sc = SPEED[c.speed], X = sc.f(u), e = 0.01;
       const vel = clamp((sc.f(clamp(u + e, 0, 1)) - sc.f(clamp(u - e, 0, 1))) / (2 * e) / sc.slope, 0, 1.2);
       const D = SLIDE_D[c.dist], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';
       const k = c.edge === 'Fit' ? 1 - 0.1 * Math.sin(Math.PI * X) : 1, oo = sg * D * X, io = -sg * D * (1 - X), ia = D >= 1 ? 1 : clamp(X / 0.55, 0, 1);
-      p.zc = 1; p.dual = 1; p.L = [{ w: 'out', tx: horiz ? oo : 0, ty: horiz ? 0 : oo, k, a: 1 }, { w: 'in', tx: horiz ? io : 0, ty: horiz ? 0 : io, k, a: ia }];
+      p.zc = 1; p.dual = 1; p.L = [{ w: 'out', tx: horiz ? oo : 0, ty: horiz ? 0 : oo, k, a: 1, full: c.edge !== 'Fit' }, { w: 'in', tx: horiz ? io : 0, ty: horiz ? 0 : io, k, a: ia, full: false }]; p.ty = 'slide'; p.vel = vel; p.bloom = 0.1 * vel; p.disp = 0.02 * (c.blur / 100) * vel;
       const bl = (c.blur / 100) * D * vel * 0.55; if (horiz) p.bx = bl; else p.by = bl;
     } else if (type === 'flash') {
       const c = cfgs.flash, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
@@ -76,7 +76,7 @@ window.CutlineFX = (function () {
       // the settle after the cut is a touch longer than the build, so the incoming shot is revealed smoothly
       if (u > uc) env = Math.max(env * 0, 1 * Math.exp(-Math.pow((u - uc) / (w * 1.35), 2) * 1.6)) * 1;
       env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
-      p.zc = 1; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
+      p.zc = 1; p.ty = 'flash'; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
       p.neg = (c.negStr / 100) * env; p.bw = bw ? Math.pow(env, 0.6) : 0; p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
     } else if (type === 'whip') {
       const c = cfgs.whip, T = tl(rel, sp, c.speed), d = DIST[c.intensity], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';

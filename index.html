@@ -597,12 +597,11 @@ const KIT = [
   { key: 'ramp', name: 'Cinematic Zoom Flow', short: 'Zoom', sub: 'A push-in with motion blur that speeds up through the cut and settles.', cls: 'p-ramp' },
   { key: 'whip', name: 'Whip Pan', short: 'Whip', sub: 'A fast camera whip with directional motion blur into the next shot.', cls: 'p-whip' },
   { key: 'slide', name: 'Dynamic Motion Slide', short: 'Slide', sub: 'The scene slides away with motion blur while the next one arrives in the same move.', cls: 'p-whip' },
-  { key: 'mask', name: 'Object Mask Wipe', short: 'Mask', sub: 'A dark foreground shape sweeps across the lens and uncovers the next scene.', cls: 'p-whip' },
   { key: 'flash', name: 'Inverted Flash', short: 'Flash', sub: 'A sharp black-and-white negative flash that hides the cut.', cls: 'p-flash' },
   { key: 'auto', name: 'Auto mix', short: 'Mix', sub: 'Varies the transition from cut to cut.', cls: '' }
 ];
 // removed transitions map to their closest professional replacement, so old projects still open
-const LEGACY_T = { punch: 'ramp', glitch: 'ramp', leak: 'cut' };
+const LEGACY_T = { punch: 'ramp', glitch: 'ramp', leak: 'cut', mask: 'slide' };   // Object Mask Wipe is parked until it is redesigned (code kept in fx.js / gl.js)
 const NT = k => (LEGACY_T[k] !== undefined ? LEGACY_T[k] : k);
 // settings sheet per transition (rows: o = options, r = [min, max, step])
 const TCTL = {
@@ -623,7 +622,7 @@ const TI = {
 const tiMemo = {};
 const tiUri = (k, c) => tiMemo[k + c] || (tiMemo[k + c] = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">' + (TI[k] ? TI[k](c) : '') + '</svg>'));
 const STYLE_LOOK = { Hype: 'auto', Cinematic: 'auto', Clean: 'cut' };
-const VIBES = { Hype: ['whip', 'ramp', 'slide', 'cut', 'flash', 'ramp', 'whip', 'mask'], Cinematic: ['ramp', 'cut', 'slide', 'cut', 'mask', 'cut'], Clean: ['cut'] };
+const VIBES = { Hype: ['whip', 'ramp', 'slide', 'cut', 'flash', 'ramp', 'whip', 'slide'], Cinematic: ['ramp', 'cut', 'slide', 'cut', 'ramp', 'cut'], Clean: ['cut'] };
 const FX = {
   flash: 'filter: invert(1) contrast(1.2);',
   punch: 'transform: scale(1.22);',
@@ -784,17 +783,20 @@ class Component extends DCLogic {
       }
       return hide();
     }
-    // GPU path (Zoom Flow, Whip Pan): live multi-tap blur on the GPU, no frame cache needed
-    if (gcv && !this._glOff && window.CutlineGL && CutlineGL.TYPES[p.ty] && p.L.length === 1 && !p.dual && CutlineGL.supported()) {
+    // GPU path: live multi-tap blur on the GPU for every shader transition, no frame cache needed
+    if (gcv && !this._glOff && window.CutlineGL && CutlineGL.TYPES[p.ty] && p.L.length <= 2 && CutlineGL.supported()) {
       try {
-        const vv = root.querySelector('video[data-v="' + (segs[p.L[0].w === 'out' ? p.ci - 1 : p.ci] || {}).clip + '"]');
-        if (vv && vv.readyState >= 2 && vv.videoWidth) {
+        const vv2 = w => root.querySelector('video[data-v="' + (segs[w === 'out' ? p.ci - 1 : p.ci] || {}).clip + '"]');
+        const need = []; p.L.forEach(l => { if (need.indexOf(l.w) < 0) need.push(l.w); });
+        const vids2 = need.map(w => [w, vv2(w)]); const ready = vids2.every(x => x[1] && x[1].readyState >= 2 && x[1].videoWidth);
+        if (ready) {
           if (!this._g || this._g.canvas !== gcv) this._g = CutlineGL.create(gcv);
           const dpr2 = Math.min(2, window.devicePixelRatio || 1), cw2 = gcv.parentElement.clientWidth, ch2 = gcv.parentElement.clientHeight;
           if (this._g && cw2 && ch2) {
             const W2 = Math.round(cw2 * dpr2), H2 = Math.round(ch2 * dpr2);
-            this._g.set(p.L[0].w, vv, vv.videoWidth, vv.videoHeight, 0);
-            if (this._g.draw(p, W2, H2, 24, 1, true)) { if (gcv.style.display !== 'block') gcv.style.display = 'block'; if (cv.style.display !== 'none') cv.style.display = 'none'; this._pcOnAt = performance.now(); return; }
+            this._g.clear('out'); this._g.clear('in');
+            vids2.forEach(x => this._g.set(x[0], x[1], x[1].videoWidth, x[1].videoHeight, 0));
+            if (this._g.draw(p, W2, H2, p.L.length > 1 ? 28 : 24, 1, true)) { if (gcv.style.display !== 'block') gcv.style.display = 'block'; if (cv.style.display !== 'none') cv.style.display = 'none'; this._pcOnAt = performance.now(); return; }
           }
         }
       } catch (e) { this._glOff = true; this._glErr = String(e && e.message || e); }

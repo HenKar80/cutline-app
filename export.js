@@ -193,10 +193,14 @@ window.CutlineExport = (function () {
       if (glx === undefined) { glx = null; try { if (window.CutlineGL && CutlineGL.supported()) { const gc = document.createElement('canvas'); gc.width = W; gc.height = H; glx = CutlineGL.create(gc); } } catch (e) { glx = null; } }
       if (!glx) return false;
       const t0g = performance.now();
-      glx.set('out', src, dw, dh, rot);
+      glx.clear('out'); glx.clear('in');
+      if (eff.dual) {
+        const E = edges[eff.ci] || {}, cur = eff.rel < 0 ? 'out' : 'in', oth = eff.rel < 0 ? 'in' : 'out';
+        glx.set(cur, src, dw, dh, rot); const e2 = E[oth]; if (e2) glx.set(oth, e2.bmp, e2.dw, e2.dh, e2.rot);
+      } else glx.set('out', src, dw, dh, rot);
       const big = W * H > 2.5e6, M = (eff.vel || 0) > 0.03 ? (big ? 3 : 4) : 1; let n = 0;
       for (let m = 0; m < M; m++) {
-        let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length === 1 && !q.dual && q.ty === eff.ty) pe = q; }
+        let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length <= 2 && q.ty === eff.ty) pe = q; }
         if (!glx.draw(pe, W, H, big ? 20 : 28, 1 / (n + 1), n === 0)) return false; n++;
       }
       // speed guard: if the GPU path is slow on this device, hand the rest of the export to the 2D renderer
@@ -205,7 +209,7 @@ window.CutlineExport = (function () {
       cx.drawImage(glx.canvas, 0, 0); return true;
     };
     const paintSrc = (draw, dw, dh, rot, eff, gsrc, gj) => {
-      if (gsrc && !opts.noGL && eff.zc && eff.L && eff.L.length === 1 && !eff.dual && !eff.mask && window.CutlineGL && CutlineGL.TYPES[eff.ty] && glPaint(gsrc, dw, dh, rot, eff, gj)) return;
+      if (gsrc && !opts.noGL && eff.zc && eff.L && eff.L.length <= 2 && window.CutlineGL && CutlineGL.TYPES[eff.ty] && glPaint(gsrc, dw, dh, rot, eff, gj)) return;
       const one = mkSrc(draw, dw, dh, rot);
       if (!window.CutlineFX || !eff.zc || !eff.L) { cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.translate(W / 2, H / 2); one.draw(cx); cx.restore(); return; }
       let so = one, si_ = one;

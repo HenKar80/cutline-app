@@ -1,34 +1,37 @@
-// Cutline GPU transitions (WebGL2): true multi-tap directional and radial motion blur, mirrored edges, chromatic dispersion and highlight bloom.
-// Used by the live preview and by the export, driven by the same CutlineFX.params() description as the 2D renderer.
+// Cutline GPU transitions (WebGL2). One shader draws every transition from the CutlineFX.params() description:
+// up to two layers (outgoing / incoming clip) with their own scale, offset and alpha, true multi-tap velocity blur (directional and radial),
+// mirrored edges, chromatic dispersion, highlight bloom, an optional moving mask shape and a photographic grade (negative, B&W, contrast, exposure in stops, flash).
+// Used by the live preview and by the export, so both match.
 window.CutlineGL = (function () {
   const VS = `#version 300 es
 in vec2 a; out vec2 v; void main(){ v = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }`;
   const FS = `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
-uniform sampler2D T;
-uniform vec2 R;        // output size in pixels
-uniform vec2 S;        // source size in pixels (as stored)
-uniform mat2 M;        // inverse source rotation
-uniform float C;       // cover scale: output pixels per source pixel
-uniform float K;       // layer scale
-uniform vec2 O;        // layer offset (fraction of W,H)
-uniform vec2 B;        // directional blur vector (fraction of W,H)
-uniform float Z;       // zoom blur spread
-uniform float N;       // taps
-uniform float D;       // chromatic dispersion
-uniform float G;       // bloom
-uniform float X;       // exposure lift
-uniform float A;       // output alpha (temporal accumulation)
-vec3 tap(vec2 c, float t, float z, float ch){
-  float k = K * (1.0 + Z * z);
-  vec2 off = O + B * t;
-  vec2 cc = c;
-  if (D > 0.0) { vec2 dir = (length(B) > 0.0005) ? normalize(B) * 0.5 : c; cc = c + dir * D * ch; }
-  vec2 s = (cc - off) / k;                 // frame space, centred, fraction of W,H
-  vec2 d = s * R;                          // centred pixels
-  vec2 q = (M * d) / C + S * 0.5;          // source pixels
-  return texture(T, q / S).rgb;
+uniform sampler2D T0; uniform sampler2D T1;
+uniform vec2 R;
+uniform vec2 TS[2]; uniform mat2 TM[2]; uniform float TC[2];
+uniform int NL; uniform int LT[2]; uniform int LF[2]; uniform float LK[2]; uniform vec2 LO[2]; uniform float LA[2];
+uniform vec2 B; uniform float Z; uniform float N; uniform float D; uniform float G; uniform float X; uniform float A;
+uniform int MON; uniform int MH; uniform float ML; uniform float MT; uniform float MS; uniform int MK; uniform float MP; uniform float MB;
+uniform vec4 GR;   // neg, bw, contrast, flash
+uniform float GE;  // exposure in stops
+vec4 layer(int li, vec2 cc, float t, float z){
+  float k = LK[li] * (1.0 + Z * z);
+  vec2 s = (cc - LO[li] - B * t) / k;
+  float cov = 1.0;
+  if (LF[li] == 0) { vec2 a2 = abs(s); cov = (a2.x <= 0.5 && a2.y <= 0.5) ? 1.0 : 0.0; }
+  vec2 d = s * R;
+  int ti = LT[li];
+  vec2 q = (TM[ti] * d) / TC[ti] + TS[ti] * 0.5;
+  vec3 c = (ti == 0) ? texture(T0, q / TS[0]).rgb : texture(T1, q / TS[1]).rgb;
+  return vec4(c, cov);
+}
+float wob(float vv, float side){
+  if (MK == 0) return 0.0;
+  if (MK == 2) return 0.22 * (vv - 0.5);
+  float ph = MP + side * 2.1;
+  return 0.075 * (0.55 * sin(vv * 6.3 + ph) + 0.3 * sin(vv * 13.1 + ph * 1.7) + 0.15 * sin(vv * 3.1 + ph * 0.6));
 }
 void main(){
   vec2 c = vec2(v.x, 1.0 - v.y) - 0.5;
@@ -39,15 +42,36 @@ void main(){
     float f = (n > 1) ? float(i) / float(n - 1) : 0.5;
     float t = f - 0.5;
     float w = 1.0 - 0.55 * abs(2.0 * t);
-    vec3 col;
-    if (D > 0.0) col = vec3(tap(c, t, f, 1.0).r, tap(c, t, f, 0.0).g, tap(c, t, f, -1.0).b);
-    else col = tap(c, t, f, 0.0);
+    vec3 col = vec3(0.0);
+    for (int li = 0; li < 2; li++) {
+      if (li >= NL) break;
+      vec4 s;
+      if (D > 0.0) {
+        vec2 dir = (length(B) > 0.0005) ? normalize(B) * 0.5 : c;
+        vec4 r = layer(li, c + dir * D, t, f), g = layer(li, c, t, f), b = layer(li, c - dir * D, t, f);
+        s = vec4(r.r, g.g, b.b, g.a);
+      } else s = layer(li, c, t, f);
+      col = mix(col, s.rgb, LA[li] * s.a);
+    }
+    if (MON == 1) {
+      float a = (MH == 1 ? c.x : c.y) - MB * t, vv = (MH == 1 ? c.y : c.x) + 0.5;
+      float dl = a - (ML + wob(vv, 0.0)), dt = (MT + wob(vv, 1.0) * 0.6) - a, d = min(dl, dt);
+      float cov = MS > 0.002 ? clamp((d + 2.0 * MS) / (2.0 * MS), 0.0, 1.0) : step(0.0, d);
+      vec3 mc = vv < 0.5 ? mix(vec3(0.086, 0.086, 0.102), vec3(0.031, 0.031, 0.039), vv * 2.0) : mix(vec3(0.031, 0.031, 0.039), vec3(0.063, 0.063, 0.078), (vv - 0.5) * 2.0);
+      col = mix(col, mc, cov);
+    }
     acc += col * w; ws += w;
   }
   vec3 col = acc / ws;
-  col += max(col - 0.62, 0.0) * G;         // highlights bloom into the streaks
+  col += max(col - 0.62, 0.0) * G;
   col *= X;
-  o = vec4(col, A);
+  // photographic grade
+  if (GR.x > 0.003) col = mix(col, vec3(1.0) - col, GR.x);
+  if (GR.y > 0.003) col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))), GR.y);
+  if (GR.z > 0.003) { vec3 cc2 = (col - 0.5) * (1.0 + 1.6 * GR.z) + 0.5; vec3 sc = col * col * (3.0 - 2.0 * col); col = mix(col, mix(cc2, sc, 0.5), min(1.0, 0.4 + GR.z)); }
+  if (abs(GE) > 0.003) { col *= exp2(GE); col = mix(col, vec3(0.8) + 0.2 * tanh((col - 0.8) / 0.2), step(vec3(0.8), col)); }   // exposure in stops with a soft shoulder
+  if (GR.w > 0.003) col = vec3(1.0) - (vec3(1.0) - col) * (1.0 - clamp(GR.w, 0.0, 1.0));
+  o = vec4(clamp(col, 0.0, 1.0), A);
 }`;
   function sh(gl, type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   function create(canvas) {
@@ -58,33 +82,48 @@ void main(){
     gl.useProgram(pr);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['T', 'R', 'S', 'M', 'C', 'K', 'O', 'B', 'Z', 'N', 'D', 'G', 'X', 'A'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
-    const mk = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
-    const tex = { out: mk(), in: mk() }, info = { out: null, in: null };
-    gl.uniform1i(U.T, 0);
+    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    const mk = unit => { gl.activeTexture(gl.TEXTURE0 + unit); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
+    const tex = [mk(0), mk(1)], IDX = { out: 0, in: 1 }, info = [null, null];
+    gl.uniform1i(U.T0, 0); gl.uniform1i(U.T1, 1);
     return {
       gl, canvas,
       // upload a frame (video element, VideoFrame, ImageBitmap or canvas) of size w x h, stored rotated by rot degrees
       set(which, source, w, h, rot) {
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[which]);
+        const i = IDX[which]; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-        info[which] = { w, h, rot: rot || 0 };
+        info[i] = { w, h, rot: rot || 0 };
       },
-      has(which) { return !!info[which]; },
+      clear(which) { info[IDX[which]] = null; },
+      has(which) { return !!info[IDX[which]]; },
       // one pass; alpha < 1 blends over what is already drawn (sub-frame accumulation)
       draw(p, W, H, taps, alpha, first) {
-        const L = p.L[0], which = info[L.w] ? L.w : (info.out ? 'out' : 'in'), I = info[which]; if (!I) return false;
+        const ls = p.L.slice(0, 2); if (!ls.length || (!info[0] && !info[1])) return false;
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         gl.viewport(0, 0, W, H);
-        gl.bindTexture(gl.TEXTURE_2D, tex[which]);
-        const q = I.rot === 90 || I.rot === 270, rw = q ? I.h : I.w, rh = q ? I.w : I.h, C = Math.max(W / rw, H / rh), th = I.rot * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
-        gl.uniform2f(U.R, W, H); gl.uniform2f(U.S, I.w, I.h);
-        gl.uniformMatrix2fv(U.M, false, new Float32Array([c, -s, s, c]));   // column-major: (x,y) -> (x c + y s, -x s + y c)
-        gl.uniform1f(U.C, C); gl.uniform1f(U.K, L.k); gl.uniform2f(U.O, L.tx || 0, L.ty || 0); gl.uniform2f(U.B, p.bx || 0, p.by || 0);
-        const blurred = (p.zb || 0) > 0.004 || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002;
+        gl.uniform2f(U.R, W, H);
+        const TS = new Float32Array(4), TM = new Float32Array(8), TC = new Float32Array(2);
+        for (let i = 0; i < 2; i++) {
+          const I = info[i] || info[1 - i]; const q = I.rot === 90 || I.rot === 270, rw = q ? I.h : I.w, rh = q ? I.w : I.h, th = I.rot * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+          TS[i * 2] = I.w; TS[i * 2 + 1] = I.h; TC[i] = Math.max(W / rw, H / rh); TM.set([c, -s, s, c], i * 4);
+        }
+        gl.uniform2fv(U.TS, TS); gl.uniformMatrix2fv(U.TM, false, TM); gl.uniform1fv(U.TC, TC);
+        const LT = [0, 0], LF = [1, 1], LK = [1, 1], LO = [0, 0, 0, 0], LA = [1, 1];
+        ls.forEach((L, i) => { let ti = IDX[L.w] === undefined ? 0 : IDX[L.w]; if (!info[ti]) ti = 1 - ti; LT[i] = ti; LF[i] = L.full === false ? 0 : 1; LK[i] = L.k; LO[i * 2] = L.tx || 0; LO[i * 2 + 1] = L.ty || 0; LA[i] = L.a === undefined ? 1 : L.a; });
+        // texture 1 must exist for the shader even when only one frame was uploaded (it then mirrors the other one)
+        gl.uniform1i(U.NL, ls.length); gl.uniform1iv(U.LT, LT); gl.uniform1iv(U.LF, LF); gl.uniform1fv(U.LK, LK); gl.uniform2fv(U.LO, LO); gl.uniform1fv(U.LA, LA);
+        gl.uniform2f(U.B, p.bx || 0, p.by || 0);
+        const m = p.mask, blurred = (p.zb || 0) > 0.004 || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002 || (m && Math.abs(p.mb || 0) > 0.002);
         gl.uniform1f(U.Z, p.zb || 0); gl.uniform1f(U.N, blurred ? taps : 1);
-        const vel = p.vel || 0; gl.uniform1f(U.D, blurred ? (p.disp || 0) : 0); gl.uniform1f(U.G, 0.28 * vel); gl.uniform1f(U.X, 1 + 0.08 * vel);
+        const vel = p.vel || 0; gl.uniform1f(U.D, blurred ? (p.disp || 0) : 0); gl.uniform1f(U.G, p.bloom !== undefined ? p.bloom : 0.28 * vel); gl.uniform1f(U.X, 1 + 0.08 * vel);
         gl.uniform1f(U.A, alpha);
+        gl.uniform1i(U.MON, m ? 1 : 0);
+        if (m) {
+          const A = m.horiz ? W : H;
+          gl.uniform1i(U.MH, m.horiz ? 1 : 0); gl.uniform1f(U.ML, m.lead); gl.uniform1f(U.MT, m.trail); gl.uniform1f(U.MS, m.soft * 0.12 * Math.min(W, H) / A);
+          gl.uniform1i(U.MK, m.shape === 'Full Frame' ? 0 : m.shape === 'Geometric' ? 2 : 1); gl.uniform1f(U.MP, m.seed * 1.7 + m.u * 2.4); gl.uniform1f(U.MB, p.mb || 0);
+        }
+        gl.uniform4f(U.GR, p.neg || 0, p.bw || 0, p.contrast || 0, p.flash || 0); gl.uniform1f(U.GE, p.expo || 0);
         if (first) gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true;
       }
@@ -92,5 +131,5 @@ void main(){
   }
   let ok = null;
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
-  return { create, supported, TYPES: { ramp: 1, whip: 1 } };
+  return { create, supported, TYPES: { ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1 } };
 })();
