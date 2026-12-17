@@ -94,7 +94,7 @@ window.CutlineExport = (function () {
     const queue = []; let err = null, lastOut = Date.now();
     const dec = new VideoDecoder({ output: f => { lastOut = Date.now(); queue.push(f); }, error: x => { err = x; } });
     dec.configure(decCfg(c));
-    const flushQ = async () => { while (queue.length) { const f = queue.shift(); await onFrame(f, f.timestamp / 1e6); } };
+    const flushQ = async () => { while (queue.length) { const f = queue.shift(); await onFrame(f, f.timestamp / 1e6); lastOut = Date.now(); } };   // a slow consumer is not a stalled decoder
     const drop = () => { while (queue.length) { try { queue.shift().close(); } catch (e) {} } try { dec.close(); } catch (e) {} };
     try {
       for (let i = s0; i <= e; i++) {
@@ -192,12 +192,16 @@ window.CutlineExport = (function () {
     const glPaint = (src, dw, dh, rot, eff, j) => {
       if (glx === undefined) { glx = null; try { if (window.CutlineGL && CutlineGL.supported()) { const gc = document.createElement('canvas'); gc.width = W; gc.height = H; glx = CutlineGL.create(gc); } } catch (e) { glx = null; } }
       if (!glx) return false;
+      const t0g = performance.now();
       glx.set('out', src, dw, dh, rot);
-      const M = (eff.vel || 0) > 0.03 ? 4 : 1; let n = 0;
+      const big = W * H > 2.5e6, M = (eff.vel || 0) > 0.03 ? (big ? 3 : 4) : 1; let n = 0;
       for (let m = 0; m < M; m++) {
         let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length === 1 && !q.dual && q.ty === eff.ty) pe = q; }
-        if (!glx.draw(pe, W, H, 32, 1 / (n + 1), n === 0)) return false; n++;
+        if (!glx.draw(pe, W, H, big ? 20 : 28, 1 / (n + 1), n === 0)) return false; n++;
       }
+      // speed guard: if the GPU path is slow on this device, hand the rest of the export to the 2D renderer
+      const tg = performance.now(); try { glx.gl.finish(); } catch (e) {} const dt = performance.now() - tg + (glx._t || 0); glx._n = (glx._n || 0) + 1; glx._s = (glx._s || 0) + (performance.now() - t0g);
+      if (glx._n >= 3 && glx._s / glx._n > 700) { glx = null; opts.noGL = true; return false; }
       cx.drawImage(glx.canvas, 0, 0); return true;
     };
     const paintSrc = (draw, dw, dh, rot, eff, gsrc, gj) => {
