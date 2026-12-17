@@ -332,7 +332,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6"></rect>
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" pathLength="100" style="stroke-dasharray: {{dash}}; transition: stroke-dasharray .6s linear; will-change: stroke-dasharray"></rect>
 </svg>
-<div style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 24px); text-align: center; padding: 10px 20px; border-radius: 24px; background: rgba(18,18,20,0.7); backdrop-filter: blur(16px); font-size: 17px; font-weight: 600; white-space: nowrap">{{expLabel}}</div>
+<div style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 24px); text-align: center; padding: 10px 20px; border-radius: 24px; background: rgba(18,18,20,0.7); backdrop-filter: blur(16px); font-size: 17px; font-weight: 600; white-space: nowrap">{{expLabel}}<sc-if value="{{expStage}}" hint-placeholder-val="{{''}}"><div style="font-size: 12px; font-weight: 500; opacity: 0.6; margin-top: 3px; max-width: 300px; overflow: hidden; text-overflow: ellipsis">{{expStage}}</div></sc-if></div>
 </sc-if>
 
 <sc-if value="{{analyzing}}" hint-placeholder-val="{{false}}">
@@ -858,26 +858,32 @@ class Component extends DCLogic {
   nm(i) { const l = this.lib()[i]; return l ? l.name : ''; }
   meta(i) { const l = this.lib()[i]; return l ? l.meta : ''; }
   startExport(opts0) {
-    opts0 = opts0 && opts0.forceSeek ? opts0 : {};
+    opts0 = opts0 && typeof opts0.mode === 'number' ? opts0 : { mode: 0 };
     const s = this.state;
-    if ((s.exp >= 0 && !opts0.forceSeek) || !this.rootEl) return;
+    if ((s.exp >= 0 && opts0.mode === 0) || !this.rootEl) return;
     if (!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer && window.CutlineExport)) { this.startExportLive(); return; }
     const segs = this.build(); if (!segs.length) return;
-    const lib = this.lib(); const srcs = lib.map(c => c.orig || c.src); const blobs = lib.map(c => c.orig ? null : (c.file || null));
+    const lib = this.lib(); const fromOrig = opts0.mode === 0; // mode 0: full-quality originals; 1: the small editing copies via the fast decoder; 2: editing copies, frame-by-frame seek
+    const srcs = lib.map(c => fromOrig ? (c.orig || c.src) : c.src); const blobs = lib.map(c => fromOrig && c.orig ? null : (c.file || null));
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
     this.expCancel = false; this.lastCur = -1;
-    this.expLive = false; this.setState({ exp: 0, playing: false });
-    const t0 = Date.now();
-    window.CutlineExport.render({ forceSeek: !!opts0.forceSeek, segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: this.music ? { buffer: this.music.buf, offset: this.musicStart() } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) }).then(r => {
+    this.expLive = false; this.expStage = ''; this.expBeat = Date.now(); if (opts0.mode === 0) this.lastExpErr = ''; this.setState({ exp: 0, playing: false });
+    const t0 = Date.now(); const tag = ['', 'editing copies', 'editing copies, slow'][opts0.mode];
+    window.CutlineExport.render({ forceSeek: opts0.mode === 2, strict: opts0.mode === 0 && lib.some(c => c.orig), onStage: t => { this.expStage = (tag ? tag + ' · ' : '') + t; this.expBeat = Date.now(); if (!this._expIv) this._expIv = setInterval(() => { if (this.state.exp >= 0 && !this.expLive) this.setState({ expTick: Date.now() }); }, 1000); },  segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: this.music ? { buffer: this.music.buf, offset: this.musicStart() } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) }).then(r => {
       const blob = r.blob;
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (e && e.message === 'cancelled') { this.setState({ exp: -1 }); return; }
-      if (!opts0.forceSeek) { this.expRetry = true; this.setState({ exp: 0 }); this.say('Retrying with the safe export method'); this.startExport({ forceSeek: true }); return; }
-      this.setState({ exp: -1 }); this.say('Switching to a slower export method so it still works.'); this.startExportLive();
+      const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
+      if (opts0.mode < 2) {
+        const nx = opts0.mode === 0 ? 1 : 2;
+        this.say(nx === 1 ? 'Full quality export stopped (' + why + '). Retrying from the editing copies, slightly lower quality.' : 'Retrying frame by frame, this is slower.', 6000);
+        this.setState({ exp: 0 }); this.startExport({ mode: nx }); return;
+      }
+      this.setState({ exp: -1 }); this.say('Export problem: ' + why + '. Switching to live recording, keep the app open.', 8000); this.startExportLive();
     });
   }
   startExportLive() {
@@ -2241,7 +2247,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       aspCls: s.aspect === 'v' ? 'plv' : 'plh', panelCls: (s.panel ? 'open ' : '') + 'p-' + (s.ptab === 'tr' ? 'tr' : 'ai'), panelBtn: s.panel ? 'Done' : 'Edit', togglePanel: () => this.setState({ panel: !s.panel }),
       toggleTl: () => this.setState({ tl: !s.tl }), tlBtn: s.tl ? 'Hide timeline' : 'Show timeline',
       readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
-      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%' + (this.expLive ? '  ·  keep Cutline open' : ''),
+      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%' + (this.expLive ? '  ·  keep Cutline open' : ''), expStage: this.expLive || s.exp < 0 ? '' : ((this.expStage || '') + (this.expBeat && Date.now() - this.expBeat > 4000 ? ' · waiting ' + Math.round((Date.now() - this.expBeat) / 1000) + 's' : '')),
       frW: this.fr().w, frH: this.fr().h, frIW: Math.max(10, this.fr().w - 6), frIH: Math.max(10, this.fr().h - 6),
       dash: Math.max(0, s.exp).toFixed(2) + ' 100',
       exportIt: () => { if (!cut) { this.say('Wait for the cut to finish, then export'); return; } this.setState({ sheet: true }); },

@@ -33,19 +33,21 @@ window.CutlineExport = (function () {
     });
   }
   const nap = ms => new Promise(r => setTimeout(r, ms));
+  // never wait forever: a step that does not answer in time becomes an error the caller can recover from
+  const within = (p, ms, label) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error(label + ' timed out')), ms); Promise.resolve(p).then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); });
   const raf = () => new Promise(r => requestAnimationFrame(() => r()));
 
   // ---------- demux + WebCodecs decode (fast, frame accurate, works on 4K HEVC/H.264) ----------
   // reads byte ranges of a cutline:// clip without pulling the whole 4K file into memory
   async function rangeBlob(url) {
-    const r = await fetch(url, { headers: { Range: 'bytes=0-0' } });
+    const r = await within(fetch(url, { headers: { Range: 'bytes=0-0' } }), 12000, 'opening the original');
     const cr = r.headers.get('Content-Range'); const m = cr && /\/(\d+)$/.exec(cr);
     if (!m) throw new Error('no range');
     await r.arrayBuffer(); let win = null;
     return { size: Number(m[1]), slice: (a, b) => ({ arrayBuffer: async () => {
       // read 4 MB windows so decoding a clip is a few requests, not one per frame
-      if (b - a > 4194304 || a < 0) { const q = await fetch(url, { headers: { Range: 'bytes=' + a + '-' + (b - 1) } }); return q.arrayBuffer(); }
-      if (!(win && a >= win.a && b <= win.b)) { const e = Math.min(Number(m[1]), Math.max(b, a + 4194304)); const q = await fetch(url, { headers: { Range: 'bytes=' + a + '-' + (e - 1) } }); win = { a, b: a + (await q.clone().arrayBuffer()).byteLength, buf: await q.arrayBuffer() }; }
+      if (b - a > 4194304 || a < 0) { const q = await within(fetch(url, { headers: { Range: 'bytes=' + a + '-' + (b - 1) } }), 15000, 'reading the original'); return within(q.arrayBuffer(), 20000, 'reading the original'); }
+      if (!(win && a >= win.a && b <= win.b)) { const e = Math.min(Number(m[1]), Math.max(b, a + 4194304)); const q = await within(fetch(url, { headers: { Range: 'bytes=' + a + '-' + (e - 1) } }), 15000, 'reading the original'); const buf = await within(q.arrayBuffer(), 20000, 'reading the original'); win = { a, b: a + buf.byteLength, buf }; }
       return win.buf.slice(a - win.a, b - win.a);
     } }) };
   }
@@ -89,19 +91,23 @@ window.CutlineExport = (function () {
     let e = want; while (e < S.length - 1 && S[e].cts / ts < t1 + 0.2) e++;
     let top = e; for (let i = want; i < Math.min(S.length, e + 8); i++) if (S[i].cts / ts <= t1 + 0.2 && i > top) top = i;
     e = Math.min(S.length - 1, Math.max(e, top) + 2);
-    const queue = []; let err = null;
-    const dec = new VideoDecoder({ output: f => queue.push(f), error: x => { err = x; } });
+    const queue = []; let err = null, lastOut = Date.now();
+    const dec = new VideoDecoder({ output: f => { lastOut = Date.now(); queue.push(f); }, error: x => { err = x; } });
     dec.configure(decCfg(c));
     const flushQ = async () => { while (queue.length) { const f = queue.shift(); await onFrame(f, f.timestamp / 1e6); } };
-    for (let i = s0; i <= e; i++) {
+    const drop = () => { while (queue.length) { try { queue.shift().close(); } catch (e) {} } try { dec.close(); } catch (e) {} };
+    try {
+      for (let i = s0; i <= e; i++) {
+        if (err) throw err;
+        const sm = S[i]; const data = await rd(c.blob, sm.offset, sm.offset + sm.size);
+        dec.decode(new EncodedVideoChunk({ type: sm.is_sync ? 'key' : 'delta', timestamp: Math.round(sm.cts / ts * 1e6), duration: Math.round(sm.duration / ts * 1e6), data }));
+        // keep draining finished frames while waiting: a hardware decoder has few output buffers and stops dead when they are all held
+        while (dec.decodeQueueSize > 4 && !err) { await flushQ(); if (Date.now() - lastOut > 8000) throw new Error('decoder stalled'); await nap(2); }
+        await flushQ();
+      }
+      await within(dec.flush(), 12000, 'decoder'); await flushQ(); dec.close();
       if (err) throw err;
-      const sm = S[i]; const data = await rd(c.blob, sm.offset, sm.offset + sm.size);
-      dec.decode(new EncodedVideoChunk({ type: sm.is_sync ? 'key' : 'delta', timestamp: Math.round(sm.cts / ts * 1e6), duration: Math.round(sm.duration / ts * 1e6), data }));
-      while (dec.decodeQueueSize > 8 && !err) await nap(2);
-      await flushQ();
-    }
-    await dec.flush(); await flushQ(); dec.close();
-    if (err) throw err;
+    } catch (ex) { drop(); throw ex; }
   }
   async function probe(blob) { const c = await openClip(blob); return { w: c.w, h: c.h, rot: c.rot, fps: c.fps, dur: c.dur, codec: c.codec, n: c.n }; }
   function pickFps(list) {
@@ -165,16 +171,19 @@ window.CutlineExport = (function () {
       try { let b = opts.blobs && opts.blobs[idx]; if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
       return (clips[idx] = c);
     };
+    const stage = (txt) => { if (opts.onStage) { try { opts.onStage(txt); } catch (e) {} } };
     const encodeNow = async (j) => {
       if (SINK) { opts.sink(j, cv); if (j % 4 === 0) await nap(0); if (opts.isCancelled && opts.isCancelled()) throw new Error('cancelled'); return; }
       const vf = new VideoFrame(cv, { timestamp: Math.round(j * 1e6 / FP), duration: Math.round(1e6 / FP) });
       enc.encode(vf, { keyFrame: j % (FP * 2) === 0 }); vf.close();
-      while (enc.encodeQueueSize > 6) await nap(3);
+      { const w0 = Date.now(); while (enc.encodeQueueSize > 6) { await nap(3); if (Date.now() - w0 > 15000) throw new Error('encoder stalled'); } }
       if (err) throw err;
+      if (j % 6 === 0) stage(curStage + ' · frame ' + (j + 1) + '/' + frames);
       if (opts.onProgress && j % 3 === 0) { opts.onProgress((j + 1) / frames); await nap(0); }
       if (opts.isCancelled && opts.isCancelled()) { try { enc.close(); } catch (e) {} throw new Error('cancelled'); }
     };
     // eff = params from CutlineFX.at. Single-clip transitions draw the clip being decoded; two-clip transitions (slide) also draw the neighbouring clip's frozen edge frame
+    let curStage = 'starting';
     const edges = {};
     const mkSrc = (draw, dw, dh, rot) => { const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh; const sc = Math.max(W / rw, H / rh); return { draw: c2 => { c2.save(); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } }; };
     const edgeSrc = ed => ed && mkSrc((c2, x, y, w, h) => c2.drawImage(ed.bmp, x, y, w, h), ed.dw, ed.dh, ed.rot);
@@ -208,7 +217,9 @@ window.CutlineExport = (function () {
       if (isDual(si + 1) && (!opts.range || Math.round(opts.range[1] * FP) > fb - 1)) await grabFirst(si + 1);
       const needOut = isDual(si + 1);
       const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
+      curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · opening'; stage(curStage);
       const c = await getClip(g.clip);
+      curStage = 'shot ' + (si + 1) + '/' + segs.length + (c && !opts.forceSeek ? ' · decoding' : ' · slow seek');
       let j = fa, useSeek = !c || !!opts.forceSeek;
       if (c) {
         const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start)));
@@ -234,7 +245,7 @@ window.CutlineExport = (function () {
           } catch (e) {
             if (e && e.message === 'cancelled') throw e;
             try { if (prev) prev.close(); } catch (e2) {} prev = null; stats.decErr = (stats.decErr || 0) + 1;
-            if (attempt === 1) useSeek = true; else await nap(150);
+            stats.lastErr = (e && e.message) || String(e); if (attempt === 1) { if (opts.strict) throw e; useSeek = true; } else await nap(150);
           }
         }
       }
@@ -259,7 +270,7 @@ window.CutlineExport = (function () {
       }
     }
     if (SINK) { Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); }); return { stats }; }
-    await enc.flush(); enc.close();
+    await within(enc.flush(), 60000, 'encoder'); enc.close();
     if (aud && pcm) {
       try {
         let aerr = null;
@@ -279,7 +290,7 @@ window.CutlineExport = (function () {
     }
     muxer.finalize();
     Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
-    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, seeked: stats.seeked, audio: !!aud };
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, lastErr: stats.lastErr || '', seeked: stats.seeked, audio: !!aud };
   }
   return { render, probe, pickFps, FPS, rangeBlob };
 })();
