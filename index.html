@@ -361,19 +361,15 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 
 <div class="rbk {{rbkOn}}" onClick="{{closePanel}}"></div>
 <div class="rbk rbk2 {{rbk2On}}" onClick="{{closeTpop}}"></div>
-<div class="tpbar {{tpbarOn}}"><sc-for list="{{openOpts}}" as="o" hint-placeholder-count="7"><button class="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.name}}" style="{{o.style}}"><img src="{{o.icon}}" alt="" draggable="false" style="width: 18px; height: 18px; display: block; pointer-events: none"><span>{{o.short}}</span></button></sc-for><button class="rtune {{rtuneOn}}" onClick="{{rcOpen}}">Adjust Cinematic Zoom Flow</button></div>
+<div class="tpbar {{tpbarOn}}"><sc-for list="{{openOpts}}" as="o" hint-placeholder-count="7"><button class="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.name}}" style="{{o.style}}"><img src="{{o.icon}}" alt="" draggable="false" style="width: 18px; height: 18px; display: block; pointer-events: none"><span>{{o.short}}</span></button></sc-for><button class="rtune {{rtuneOn}}" onClick="{{rcOpen}}">{{rtuneTxt}}</button></div>
 <div class="swbk {{swOn}}" onClick="{{swClose}}"></div>
 <div class="swsh {{swOn}}" role="dialog" aria-label="Replace shot"><div class="swhd"><div><div class="swt">{{swTitle}}</div><div class="swsub">Pick the clip you want. The length and transition stay.</div></div><button class="swx" onClick="{{swClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
 <div class="swgrid"><sc-for list="{{swClips}}" as="c" hint-placeholder-count="6"><button class="swc {{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.name}}"><div class="th {{c.th}}"><sc-if value="{{c.tag}}" hint-placeholder-val="{{false}}"><span class="swtag {{c.tagCls}}">{{c.tag}}</span></sc-if></div><div class="swn"><b>{{c.name}}</b><i>{{c.dur}}</i></div></button></sc-for></div></div>
 <div class="swbk {{rcOnC}}" onClick="{{rcClose}}"></div>
-<div class="swsh rcsh {{rcOnC}}" role="dialog" aria-label="Cinematic Zoom Flow"><div class="swhd"><div><div class="swt">Cinematic Zoom Flow</div><div class="swsub">A push-in with motion blur that speeds up through the cut and settles.</div></div><button class="swx" onClick="{{rcClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
-<div class="rcbody">
-<div class="rcrow"><div class="rcl"><span>Zoom</span></div><div class="rcseg"><sc-for list="{{rcZoom}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
-<div class="rcrow"><div class="rcl"><span>Speed</span></div><div class="rcseg"><sc-for list="{{rcSpeed}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
-<div class="rcrow"><div class="rcl"><span>Direction</span></div><div class="rcseg"><sc-for list="{{rcDir}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
-<div class="rcrow"><div class="rcl"><span>Duration</span><b>{{rcDurTxt}}</b></div><input type="range" min="0.3" max="1.2" step="0.05" value="{{rcDurV}}" onInput="{{rcDurSet}}" onChange="{{rcPlay}}" aria-label="Duration"></div>
-<div class="rcrow"><div class="rcl"><span>Motion blur</span><b>{{rcBlurTxt}}</b></div><input type="range" min="0" max="100" step="5" value="{{rcBlurV}}" onInput="{{rcBlurSet}}" onChange="{{rcPlay}}" aria-label="Motion blur"></div>
-</div></div>
+<div class="swsh rcsh {{rcOnC}}" role="dialog" aria-label="Transition settings"><div class="swhd"><div><div class="swt">{{tuneTitle}}</div><div class="swsub">{{tuneSub}}</div></div><button class="swx" onClick="{{rcClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+<div class="rcbody"><sc-for list="{{tuneRows}}" as="r" hint-placeholder-count="5"><div class="rcrow"><div class="rcl"><span>{{r.label}}</span><b>{{r.valTxt}}</b></div>
+<sc-if value="{{r.isSeg}}" hint-placeholder-val="{{true}}"><div class="rcseg"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.isRng}}" hint-placeholder-val="{{false}}"><input type="range" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.val}}" onInput="{{r.set}}" onChange="{{rcPlay}}" aria-label="{{r.label}}"></sc-if></div></sc-for></div></div>
 <aside class="scroll rpanel {{panelCls}}" style="width: 320px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding-bottom: 40px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent)">
 <button class="rx" onClick="{{closePanel}}" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
@@ -597,27 +593,30 @@ const ALL_TYPES = ['Extreme Wide Shot', 'Wide Shot', 'Medium Wide Shot', 'Medium
 const WEIGHTS = [1.5, 0.8, 1.0, 0.8, 0.7, 1.3, 1.1, 1.4, 0.8, 1.5];
 const KIT = [
   { key: 'cut', name: 'Straight cut', short: 'Cut', sub: 'A clean cut, no effect.', cls: '' },
-  { key: 'flash', name: 'Inverted flash', short: 'Flash', sub: 'A quick negative flash on the cut.', cls: 'p-flash' },
-  { key: 'whip', name: 'Whip pan', short: 'Whip', sub: 'A fast sideways blur into the next shot.', cls: 'p-whip' },
-  { key: 'punch', name: 'Zoom punch', short: 'Punch', sub: 'A sharp push-in on the beat.', cls: 'p-punch' },
-  { key: 'glitch', name: 'Glitch', short: 'Glitch', sub: 'A short digital shake and colour split.', cls: 'p-glitch' },
-  { key: 'leak', name: 'Light leak', short: 'Leak', sub: 'A warm film glow washes over the cut.', cls: 'p-leak' },
-  { key: 'ramp', name: 'Cinematic Zoom Flow', short: 'Ramp', sub: 'A push-in with motion blur that speeds up through the cut and settles.', cls: 'p-ramp' },
+  { key: 'ramp', name: 'Cinematic Zoom Flow', short: 'Zoom', sub: 'A push-in with motion blur that speeds up through the cut and settles.', cls: 'p-ramp' },
+  { key: 'whip', name: 'Whip Pan', short: 'Whip', sub: 'A fast camera whip with directional motion blur into the next shot.', cls: 'p-whip' },
+  { key: 'flash', name: 'Inverted Flash', short: 'Flash', sub: 'A sharp black-and-white negative flash that hides the cut.', cls: 'p-flash' },
   { key: 'auto', name: 'Auto mix', short: 'Mix', sub: 'Varies the transition from cut to cut.', cls: '' }
 ];
+// removed transitions map to their closest professional replacement, so old projects still open
+const LEGACY_T = { punch: 'ramp', glitch: 'ramp', leak: 'cut' };
+const NT = k => (LEGACY_T[k] !== undefined ? LEGACY_T[k] : k);
+// settings sheet per transition (rows: o = options, r = [min, max, step])
+const TCTL = {
+  ramp: { title: 'Cinematic Zoom Flow', sub: 'A push-in with motion blur that speeds up through the cut and settles.', rows: [{ k: 'zoom', l: 'Zoom', o: ['Subtle', 'Medium', 'Strong'] }, { k: 'speed', l: 'Speed', o: ['Smooth', 'Dynamic', 'Aggressive'] }, { k: 'dir', l: 'Direction', o: ['Forward', 'Reverse'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.2, 0.05], u: ' s', d: 2 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }] },
+  flash: { title: 'Inverted Flash', sub: 'A sharp negative flash: the shot inverts, the cut hides in the peak, then colour returns.', rows: [{ k: 'style', l: 'Flash style', o: ['Single', 'Double', 'Triple'] }, { k: 'treat', l: 'Treatment', o: ['B&W Negative', 'Color Negative'] }, { k: 'timing', l: 'Timing', o: ['Smooth', 'Fast', 'Aggressive'] }, { k: 'dur', l: 'Duration', r: [0.15, 0.8, 0.05], u: ' s', d: 2 }, { k: 'flashInt', l: 'Flash intensity', r: [0, 100, 5], u: '%', d: 0 }, { k: 'negStr', l: 'Negative strength', r: [0, 100, 5], u: '%', d: 0 }, { k: 'contrast', l: 'Contrast', r: [0, 100, 5], u: '%', d: 0 }, { k: 'expo', l: 'Exposure', r: [-50, 50, 5], u: '', d: 0 }] },
+  whip: { title: 'Whip Pan', sub: 'A fast camera whip: the shot streaks away and the next one settles in.', rows: [{ k: 'dir', l: 'Direction', o: ['Left', 'Right', 'Up', 'Down'] }, { k: 'intensity', l: 'Intensity', o: ['Subtle', 'Medium', 'Strong'] }, { k: 'speed', l: 'Speed', o: ['Smooth', 'Dynamic', 'Aggressive'] }, { k: 'dur', l: 'Duration', r: [0.2, 1.0, 0.05], u: ' s', d: 2 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }] }
+};
 const TI = {
-  cut: c => `<path d="M18 10v28M30 10v28" stroke="${c}"/>`,
   flash: c => `<circle cx="24" cy="24" r="14" stroke="${c}"/><path d="M24 10a14 14 0 0 1 0 28z" fill="${c}" stroke="${c}"/>`,
+  cut: c => `<path d="M18 10v28M30 10v28" stroke="${c}"/>`,
   whip: c => `<path d="M12 24h24M28 15l9 9-9 9M8 16h10M8 32h10" stroke="${c}"/>`,
-  punch: c => `<path d="M8 17V8h9M31 8h9v9M40 31v9h-9M17 40H8v-9" stroke="${c}"/><rect x="19" y="19" width="10" height="10" rx="2" fill="${c}" stroke="none"/>`,
-  glitch: c => `<path d="M10 14h20M18 24h22M10 34h16" stroke="${c}"/>`,
-  leak: c => `<circle cx="24" cy="24" r="7" stroke="${c}"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4" stroke="${c}"/>`,
   ramp: c => `<path d="M10 8v30h30" stroke="${c}"/><path d="M16 32c10-1 14-6 20-17" stroke="${c}"/><circle cx="16" cy="32" r="3.2" fill="${c}" stroke="none"/><circle cx="36" cy="15" r="3.2" fill="${c}" stroke="none"/>`
 };
 const tiMemo = {};
 const tiUri = (k, c) => tiMemo[k + c] || (tiMemo[k + c] = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">' + (TI[k] ? TI[k](c) : '') + '</svg>'));
-const STYLE_LOOK = { Hype: 'punch', Cinematic: 'leak', Clean: 'cut' };
-const VIBES = { Hype: ['punch', 'flash', 'ramp', 'whip', 'punch', 'glitch', 'flash', 'ramp'], Cinematic: ['leak', 'ramp', 'cut', 'leak'], Clean: ['cut'] };
+const STYLE_LOOK = { Hype: 'auto', Cinematic: 'auto', Clean: 'cut' };
+const VIBES = { Hype: ['whip', 'ramp', 'flash', 'cut', 'ramp', 'whip'], Cinematic: ['ramp', 'cut', 'cut', 'ramp'], Clean: ['cut'] };
 const FX = {
   flash: 'filter: invert(1) contrast(1.2);',
   punch: 'transform: scale(1.22);',
@@ -738,19 +737,21 @@ class Component extends DCLogic {
     const hide = () => { if (cv.style.display !== 'none') cv.style.display = 'none'; };
     if (s.phase !== 'cut' || s.step !== 'edit' || s.trim || s.exp >= 0) return hide();
     const segs = this.build(), n = segs.length; if (n < 2) return hide();
-    const tr = this.transList(n); if (tr.indexOf('ramp') < 0) return hide();
+    const tr = this.transList(n); if (!tr.some(x => x && x !== 'cut' && x !== 'none')) return hide();
     let t = s.t; if (s.playing && this.lastTickAt) t += Math.min(0.05, Math.max(0, (performance.now() - this.lastTickAt) / 1000));
-    const p = FX.at(segs, tr, t); if (!p.zc) return hide();
-    let cur = 0; segs.forEach((g, k) => { if (t >= g.start) cur = k; });
-    const v = root.querySelector('video[data-v="' + segs[cur].clip + '"]'); if (!v || v.readyState < 2 || !v.videoWidth) return hide();
-    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.parentElement.clientWidth, ch = cv.parentElement.clientHeight; if (!cw || !ch) return hide();
+    const p = FX.at(segs, tr, t); if (!p.zc || !p.L) return hide();
+    const vid = si => { const g = segs[si]; return g ? root.querySelector('video[data-v="' + g.clip + '"]') : null; };
+    const ok = v => v && v.readyState >= 2 && v.videoWidth;
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1), cw = cv.parentElement.clientWidth, ch = cv.parentElement.clientHeight; if (!cw || !ch) return hide();
     const W = Math.round(cw * dpr), H = Math.round(ch * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const cx = cv.getContext('2d', { alpha: false }), sc = Math.max(W / v.videoWidth, H / v.videoHeight), dw = v.videoWidth * sc, dh = v.videoHeight * sc;
-    const ps = FX.passes(p, W > 700 ? 12 : 7);
-    for (let i = 0; i < ps.length; i++) { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2, H / 2); cx.scale(ps[i].k, ps[i].k); try { cx.drawImage(v, -dw / 2, -dh / 2, dw, dh); } catch (e) {} cx.restore(); }
+    const mk = v => { const va = v.videoWidth / v.videoHeight, ta = W / H; let sw = v.videoWidth, sh = v.videoHeight; if (va > ta) sw = sh * ta; else sh = sw / ta; const sx = (v.videoWidth - sw) / 2, sy = (v.videoHeight - sh) / 2; return { exact: true, draw: cx => { try { cx.drawImage(v, sx, sy, sw, sh, -W / 2, -H / 2, W, H); } catch (e) {} } }; };
+    const srcs = {}, vo = vid(p.ci - 1), vi = vid(p.ci);
+    if (p.L.some(l => l.w === 'out')) { if (!ok(vo)) return hide(); srcs.out = mk(vo); }
+    if (p.L.some(l => l.w === 'in')) { if (!ok(vi)) return hide(); srcs.in = mk(vi); }
+    FX.paint(cv.getContext('2d', { alpha: false }), W, H, p, srcs, W > 700 ? 14 : 9, 7);
     if (cv.style.display !== 'block') cv.style.display = 'block';
   }
-  rcPlay() { const k = this.rcK, sg = this.build(); if (!(k >= 1) || !sg[k]) return; const sp = window.CutlineFX.spec('ramp'); this.lastCur = -1; this.setState({ t: Math.max(0, sg[k].start - sp.pre - 0.7), playing: true, sel: k }); }
+  rcPlay() { const k = this.rcK, sg = this.build(); if (!(k >= 1) || !sg[k]) return; const sp = window.CutlineFX.spec(this.rcT || 'ramp') || { pre: 0.3 }; this.lastCur = -1; this.setState({ t: Math.max(0, sg[k].start - sp.pre - 0.7), playing: true, sel: k }); }
   cEnd() {
     if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
     const x = Math.max(0, Math.min(host.clientWidth, (this.cT / total) * host.clientWidth)); this.cReset(el, host); this.lastSet = x; el.scrollLeft = x; this.lastSet = el.scrollLeft;
@@ -1615,10 +1616,10 @@ class Component extends DCLogic {
     for (let a = 0; a <= room + 1e-6; a += 0.2) { const sc = this.badFrac(clip, a, a + len) * 10 + Math.abs(a - off) * 0.25; if (sc < bs) { bs = sc; best = a; } }
     return best;
   }
-  lookOf() { const s = this.state; return s.look || STYLE_LOOK[s.vibe] || 'cut'; }
+  lookOf() { const s = this.state; return NT(s.look || STYLE_LOOK[s.vibe] || 'cut'); }
   transList(n) {
-    if (this.state.trans && this.state.trans.length === n) return this.state.trans;
-    const look = this.lookOf(); const out = ['none'];
+    if (this.state.trans && this.state.trans.length === n) { const m = this.state.trans.map(x => NT(x)); return m.every((x, i) => x === this.state.trans[i]) ? this.state.trans : m; }
+    const look = NT(this.lookOf()); const out = ['none'];
     if (look === 'auto') { const p = VIBES[this.state.vibe] || VIBES.Hype; for (let i = 1; i < n; i++) out.push(p[(i - 1) % p.length]); }
     else for (let i = 1; i < n; i++) out.push(look);
     return out;
@@ -1826,7 +1827,7 @@ class Component extends DCLogic {
     if (/cinematic|slow|calm/.test(q)) { up.vibe = 'Cinematic'; up.trans = null; said.push('cinematic pacing'); }
     if (/clean|simple|minimal/.test(q)) { up.vibe = 'Clean'; up.trans = null; said.push('clean cuts'); }
     
-    const LK = [[/(no|without|remove)\s+(the\s+)?(transitions?|effects?)|straight cuts?|hard cuts?/, 'cut', 'straight cuts everywhere'], [/flash/, 'flash', 'inverted flash on every cut'], [/whip/, 'whip', 'whip pans on every cut'], [/punch|zoom/, 'punch', 'zoom punch on every cut'], [/glitch/, 'glitch', 'glitch on every cut'], [/leak|glow/, 'leak', 'light leaks on every cut'], [/ramp/, 'ramp', 'speed ramps on every cut'], [/mix(ed)? (up )?transitions?|vary|variety|different transitions/, 'auto', 'a mix of transitions']];
+    const LK = [[/(no|without|remove)\s+(the\s+)?(transitions?|effects?)|straight cuts?|hard cuts?/, 'cut', 'straight cuts everywhere'], [/flash|negative|invert/, 'flash', 'inverted flash on every cut'], [/whip/, 'whip', 'whip pans on every cut'], [/zoom|punch|ramp/, 'ramp', 'Cinematic Zoom Flow on every cut'], [/mix(ed)? (up )?transitions?|vary|variety|different transitions/, 'auto', 'a mix of transitions']];
     for (const L of LK) if (L[0].test(q)) { up.look = L[1]; up.trans = null; said.push(L[2]); break; }
     if (/extreme|macro|ecu|tiny|toy/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 2); said.push('pushed the cut toward extreme close-ups'); }
     else if (/close|detail|emotion|face/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 1); said.push('moved every shot one step closer'); }
@@ -1844,7 +1845,7 @@ class Component extends DCLogic {
     const on = this.state.vibe === v;
     return { style: 'background: ' + (on ? '#2C2C2E' : 'transparent') + '; box-shadow: ' + (on ? 'inset 0 0 0 1.5px rgba(245,245,247,0.9)' : 'none') + '; color: ' + (on ? '#F5F5F7' : '#C7C7CC') + ';', sub: 'color: ' + (on ? '#AEAEB2' : '#6E6E73') + ';', pick: () => { this.lastCur = -1; this.setState({ vibe: v, look: null, trans: null, t: 0, playing: true }); this.say(v + ' style, same look on every cut'); } };
   }
-  snap() { const s = this.state; return JSON.parse(JSON.stringify({ rc: s.rc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, aspect: s.aspect, bias: s.bias || 0 })); }
+  snap() { const s = this.state; return JSON.parse(JSON.stringify({ rc: s.rc || null, tc: s.tc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, aspect: s.aspect, bias: s.bias || 0 })); }
   async agent(raw) {
     const text = (raw || '').trim();
     if (!text || this.state.thinking) return;
@@ -1927,8 +1928,8 @@ Action objects (shot = 1-based position in the current cut, clip = clip id from 
 {"op":"remove","shot":N}  delete a shot (keep at least 3)
 {"op":"move","shot":N,"to":M}  move a shot to a new position
 {"op":"trim","shot":N,"start":SEC,"end":SEC}  choose the part of that shot's clip to show (source seconds, min 0.5 s)
-{"op":"transition","shot":N,"type":"punch|whip|flash|ramp|glitch|leak|cut"}  transition going into shot N (N>=2); prefer clean cuts unless an effect serves the moment
-{"op":"look","type":"punch|whip|flash|ramp|glitch|leak|cut|auto"}  one transition used on EVERY cut ("cut" = no effects, "auto" = varied); use this for "use whip pans everywhere" or "no transitions"
+{"op":"transition","shot":N,"type":"ramp|whip|flash|cut"}  transition going into shot N (N>=2); prefer clean cuts unless an effect serves the moment
+{"op":"look","type":"ramp|whip|flash|cut|auto"}  one transition used on EVERY cut ("cut" = no effects, "auto" = varied); use this for "use whip pans everywhere" or "no transitions"
 {"op":"style","vibe":"Hype|Cinematic|Clean"}  pacing and transitions for the whole film
 {"op":"length","seconds":SEC}  total length 8 to 90; this resets manual edits
 {"op":"format","aspect":"h|v"}  h = 16:9, v = 9:16
@@ -2012,7 +2013,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         }
       }
       else if (a.op === 'transition') { lateTrans.push(a); }
-      else if (a.op === 'look' && /^(punch|whip|flash|ramp|glitch|leak|cut|auto)$/.test(String(a.type))) { look = a.type; trans = null; lateTrans.length = 0; changed = true; }
+      else if (a.op === 'look' && /^(punch|whip|flash|ramp|glitch|leak|cut|auto)$/.test(String(a.type))) { look = NT(a.type); trans = null; lateTrans.length = 0; changed = true; }
       else if (a.op === 'style' && VIBES[a.vibe]) { vibe = a.vibe; look = null; trans = null; changed = true; }
       else if (a.op === 'length') { const n = Math.max(8, Math.min(90, Number(a.seconds) || 0)); if (n) { dur = n; reset = true; changed = true; } }
       else if (a.op === 'format' && (a.aspect === 'h' || a.aspect === 'v')) { aspect = a.aspect; changed = true; }
@@ -2026,7 +2027,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
     this.setState({ swaps: sw, trims: tr, lens: {}, drops, trans, look, vibe, dur, aspect, bias, zones, plan, sel: -1 });
     setTimeout(() => {
       const nsegs = this.build(); let t = nsegs.length ? 0 : 0, sel = -1;
-      if (lateTrans.length) { const arr = this.transList(nsegs.length).slice(); for (const a of lateTrans) { const k = (Number(a.shot) | 0) - 1; const ty = String(a.type || ''); if (k >= 1 && k < arr.length && /^(punch|whip|flash|ramp|glitch|leak|cut)$/.test(ty)) { arr[k] = ty; if (focus < 0) { t = nsegs[k].start; sel = k; } } } this.setState({ trans: arr }); }
+      if (lateTrans.length) { const arr = this.transList(nsegs.length).slice(); for (const a of lateTrans) { const k = (Number(a.shot) | 0) - 1; const ty = String(a.type || ''); if (k >= 1 && k < arr.length && /^(punch|whip|flash|ramp|glitch|leak|cut)$/.test(ty)) { arr[k] = NT(ty); if (focus < 0) { t = nsegs[k].start; sel = k; } } } this.setState({ trans: arr }); }
       if (focus >= 0) { const k = nsegs.findIndex(g => g.slot === focus); if (k >= 0) { t = nsegs[k].start; sel = k; } }
       this.setState({ t: Math.max(0, t - (sel > 0 ? 0.6 : 0)), sel, playing: true });
     }, 0);
@@ -2074,8 +2075,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
     const total = (cut || asm) ? (n ? allSegs[n - 1].start + allSegs[n - 1].len : s.dur) : 8;
     let cur = 0;
     segs.forEach((g, k) => { if (s.t >= g.start) cur = k; });
-    if (window.CutlineFX) window.CutlineFX.setCfg(s.rc);
-    const rc = Object.assign({}, window.CutlineFX ? window.CutlineFX.RAMP_DEF : {}, s.rc || {});
+    if (window.CutlineFX) { const tc = s.tc || {}; Object.keys(window.CutlineFX.DEF).forEach(k => window.CutlineFX.setCfg(Object.assign({}, k === 'ramp' ? (s.rc || {}) : {}, tc[k] || {}), k)); }
     let fx = '';
     if (cut && n && window.CutlineFX) fx = window.CutlineFX.css(window.CutlineFX.at(segs, trans, s.t), this.fr().h);
     const target = s.sel >= 1 ? s.sel : (cur >= 1 ? cur : 1);
@@ -2262,14 +2262,13 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const up = () => { this.tdrag = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
-      tbarCls: s.trim ? 'gone' : '', rcOnC: s.rcOpen ? 'on' : '', rcClose: () => this.setState({ rcOpen: false }), rtuneOn: (s.tpop >= 0 && this._oo && trans[s.tpop] === 'ramp') ? 'on' : '',
-      rcOpen: () => { const k = s.tpop; this.rcK = k; this.setState({ rcOpen: true, tpop: -1 }); this.rcPlay(); },
+      tbarCls: s.trim ? 'gone' : '', rcOnC: s.rcOpen ? 'on' : '', rcClose: () => this.setState({ rcOpen: false }), rtuneOn: (s.tpop >= 0 && this._oo && TCTL[trans[s.tpop]]) ? 'on' : '', rtuneTxt: 'Adjust ' + ((s.tpop >= 0 && TCTL[trans[s.tpop]]) ? TCTL[trans[s.tpop]].title : (this._rtt || 'transition')),
+      rcOpen: () => { const k = s.tpop; this.rcK = k; this.rcT = trans[k]; this.setState({ rcOpen: true, tpop: -1 }); this.rcPlay(); },
       rcPlay: () => this.rcPlay(),
-      rcDurV: rc.dur, rcDurTxt: Number(rc.dur).toFixed(2) + ' s', rcBlurV: rc.blur, rcBlurTxt: Math.round(rc.blur) + '%',
-      rcDurSet: e => this.setState({ rc: Object.assign({}, this.state.rc || {}, { dur: Number(e.target.value) }) }), rcBlurSet: e => this.setState({ rc: Object.assign({}, this.state.rc || {}, { blur: Number(e.target.value) }) }),
-      rcZoom: ['Subtle', 'Medium', 'Strong'].map(o => ({ label: o, cls: rc.zoom === o ? 'on' : '', pick: () => { this.setState({ rc: Object.assign({}, this.state.rc || {}, { zoom: o }) }); this.rcPlay(); } })),
-      rcSpeed: ['Smooth', 'Dynamic', 'Aggressive'].map(o => ({ label: o, cls: rc.speed === o ? 'on' : '', pick: () => { this.setState({ rc: Object.assign({}, this.state.rc || {}, { speed: o }) }); this.rcPlay(); } })),
-      rcDir: ['Forward', 'Reverse'].map(o => ({ label: o, cls: rc.dir === o ? 'on' : '', pick: () => { this.setState({ rc: Object.assign({}, this.state.rc || {}, { dir: o }) }); this.rcPlay(); } })),
+      tuneTitle: (TCTL[this.rcT] || TCTL.ramp).title, tuneSub: (TCTL[this.rcT] || TCTL.ramp).sub,
+      tuneRows: ((ty) => { ty = TCTL[ty] ? ty : 'ramp'; const def = TCTL[ty], cf = Object.assign({}, window.CutlineFX ? window.CutlineFX.DEF[ty] : {}, (s.tc || {})[ty] || {}), setv = (k, v) => this.setState({ tc: Object.assign({}, this.state.tc || {}, { [ty]: Object.assign({}, (this.state.tc || {})[ty] || {}, { [k]: v }) }) });
+        return def.rows.map(r => r.o ? { label: r.l, valTxt: '', isSeg: true, isRng: false, opts: r.o.map(o => ({ label: o, cls: cf[r.k] === o ? 'on' : '', pick: () => { setv(r.k, o); this.rcPlay(); } })) }
+          : { label: r.l, valTxt: (r.k === 'expo' && cf[r.k] > 0 ? '+' : '') + Number(cf[r.k]).toFixed(r.d) + r.u, isSeg: false, isRng: true, min: r.r[0], max: r.r[1], step: r.r[2], val: cf[r.k], set: e => setv(r.k, Number(e.target.value)) }); })(this.rcT),
       swOn: s.swp ? 'on' : '', swClose: () => this.setState({ swp: false }),
       swTitle: 'Replace shot ' + ((s.swp && shotSeg ? (this._swK = Math.max(0, segs.findIndex(g => g.slot === shotSeg.slot)) + 1) : this._swK) || 1),
       get swClips() {

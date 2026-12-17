@@ -1,65 +1,106 @@
 // Cutline transitions: one definition shared by the live preview and the export renderer.
-// Every effect straddles the cut: it ramps in on the outgoing shot (pre), peaks exactly on the cut, and settles on the incoming shot (post).
+// Every transition straddles the cut: it builds on the outgoing shot, peaks around the cut, and settles on the incoming shot.
+// params() describes WHAT to draw (layers, offsets, blur); paint() draws it onto any 2D canvas, so preview and export match.
 window.CutlineFX = (function () {
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const inCubic = x => x * x * x;
-  const outExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
   const inOutCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const outCubic = x => 1 - Math.pow(1 - x, 3);
-  const inExpo = x => (x <= 0 ? 0 : Math.pow(2, 10 * x - 10));
-  // pre/post: seconds before and after the cut
-  const SPEC = {
-    punch: { pre: 0.10, post: 0.24 },
-    whip: { pre: 0.14, post: 0.22 },
-    flash: { pre: 0.04, post: 0.16 },
-    ramp: { pre: 0.20, post: 0.30 },
-    glitch: { pre: 0.05, post: 0.12 },
-    leak: { pre: 0.22, post: 0.40 }
-  };
-  // Cinematic Zoom Flow (the "ramp" transition). One shared config for preview and export.
-  const RAMP_DEF = { dur: 0.5, zoom: 'Medium', blur: 70, speed: 'Dynamic', dir: 'Forward' };
-  const cfg = Object.assign({}, RAMP_DEF);
-  const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
-  // camera travel curves: slow -> fast -> slow. slope = steepest slope, used to normalise motion blur
   const SPEED = {
     Smooth: { f: x => 0.5 - Math.cos(Math.PI * x) / 2, slope: Math.PI / 2 },
     Dynamic: { f: inOutCubic, slope: 3 },
     Aggressive: { f: x => (x < 0.5 ? 16 * Math.pow(x, 5) : 1 - Math.pow(-2 * x + 2, 5) / 2), slope: 5 }
   };
-  function setCfg(c) { if (!c) return; Object.keys(RAMP_DEF).forEach(k => { if (c[k] !== undefined) cfg[k] = c[k]; }); cfg.dur = clamp(Number(cfg.dur) || RAMP_DEF.dur, 0.3, 1.2); cfg.blur = clamp(Number(cfg.blur), 0, 100); if (!(cfg.zoom in ZOOM)) cfg.zoom = 'Medium'; if (!(cfg.speed in SPEED)) cfg.speed = 'Dynamic'; if (cfg.dir !== 'Reverse') cfg.dir = 'Forward'; }
+  // ---- settings (one shared set per transition type; the app pushes them in with setCfg) ----
+  const DEF = {
+    ramp: { dur: 0.5, zoom: 'Medium', blur: 70, speed: 'Dynamic', dir: 'Forward' },
+    whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
+    flash: { dur: 0.3, style: 'Single', treat: 'B&W Negative', timing: 'Fast', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
+  };
+  const RAMP_DEF = DEF.ramp;
+  const cfgs = {}; Object.keys(DEF).forEach(k => { cfgs[k] = Object.assign({}, DEF[k]); });
+  const cfg = cfgs.ramp; // kept for older callers
+  const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
+  const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
+  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8] };
+  function setCfg(c, type) {
+    type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
+    Object.keys(d).forEach(k => { if (c[k] !== undefined) t[k] = c[k]; });
+    t.dur = clamp(Number(t.dur) || d.dur, LIM[type][0], LIM[type][1]); t.blur = clamp(Number(t.blur), 0, 100); if (isNaN(t.blur)) t.blur = d.blur;
+    if (!(t.speed in SPEED)) t.speed = d.speed;
+    if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; }
+    if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
+    if (type === 'whip') { if (!(t.intensity in DIST)) t.intensity = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; }
+  }
   // seconds before / after the cut; f scales the window down when a neighbouring shot is short
   function spec(type, f) {
-    if (type === 'ramp') { const D = cfg.dur * (f === undefined ? 1 : f), r = cfg.dir === 'Reverse' ? 0.36 : 0.5; return { pre: D * r, post: D * (1 - r) }; }
-    return SPEC[type];
-  }
-  function ramp(rel, sp, p) {
-    const u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post), Z = ZOOM[cfg.zoom], sc = SPEED[cfg.speed];
-    const P = sc.f, pc = P(uc), e = 0.01;
-    const vel = clamp((P(clamp(u + e, 0, 1)) - P(clamp(u - e, 0, 1))) / (2 * e) / sc.slope, 0, 1.2);
-    let s;
-    if (u <= uc) s = pc > 0 ? P(u) / pc : 1; else s = 1 - (P(u) - pc) / Math.max(1e-6, 1 - pc);
-    p.k = 1 + Z * clamp(s, 0, 1); p.zc = 1;
-    p.zb = (cfg.blur / 100) * Z * 0.9 * vel;
-    p.br = 1 + 0.03 * vel;
-  }
-  // render passes for radial (zoom) motion blur: each pass is drawn with scale k and alpha a so they average out evenly
-  function passes(p, N) {
-    const out = []; if (!(p.zb > 0.004)) return [{ k: p.k, a: 1 }];
-    for (let i = 0; i < N; i++) out.push({ k: p.k * (1 + p.zb * (i / (N - 1))), a: 1 / (i + 1) });
-    return out;
+    const t = cfgs[type]; if (!t) return null; const D = t.dur * (f === undefined ? 1 : f);
+    if (type === 'ramp') { const r = t.dir === 'Reverse' ? 0.36 : 0.5; return { pre: D * r, post: D * (1 - r) }; }
+    return { pre: D * 0.5, post: D * 0.5 };
   }
   const ZERO = () => ({ k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
-  // rel: seconds relative to the cut (negative = outgoing shot, positive = incoming shot)
-  function params(type, rel, f) {
+  // common timing: u 0..1 over the whole window, vel 0..1 (normalised speed), s = progress of the move (out: 0->1 into the cut, in: 1->0 away from it)
+  function tl(rel, sp, speed) {
+    const u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post), sc = SPEED[speed], P = sc.f, pc = P(uc), e = 0.01;
+    const vel = clamp((P(clamp(u + e, 0, 1)) - P(clamp(u - e, 0, 1))) / (2 * e) / sc.slope, 0, 1.2);
+    const out = u <= uc; const s = out ? (pc > 0 ? P(u) / pc : 1) : 1 - (P(u) - pc) / Math.max(1e-6, 1 - pc);
+    return { u, uc, vel, s: clamp(s, 0, 1), out };
+  }
+  // layer: w = 'out' | 'in' (which clip), tx/ty offset as fraction of width/height, k scale. bx/by: motion blur vector (fractions of W/H). zb: zoom blur spread. mir: mirror-tile to avoid black edges.
+  function params(type, rel, f, ci) {
     const p = ZERO(), sp = spec(type, f); if (!sp) return p;
-    const a = rel < 0 ? inCubic(clamp(1 + rel / sp.pre, 0, 1)) : 1 - outExpo(clamp(rel / sp.post, 0, 1)); // 0..1..0, peak at the cut
-    if (type === 'punch') { p.k = 1 + 0.2 * a; p.blur = 0.008 * a; p.br = 1 + 0.08 * a; }
-    else if (type === 'whip') { p.tx = rel < 0 ? -0.20 * a : 0.20 * a; p.k = 1 + 0.14 * a; p.blur = 0.018 * a; }
-    else if (type === 'flash') { p.inv = a; p.br = 1 + 0.25 * a; p.k = 1 + 0.03 * a; }
-    else if (type === 'ramp') ramp(rel, sp, p);
-    else if (type === 'glitch') { p.hue = 140 * a; p.sat = 1 + 2 * a; p.tx = (rel < 0 ? -1 : 1) * 0.012 * a; }
-    else if (type === 'leak') { const b = rel < 0 ? inOutCubic(clamp(1 + rel / sp.pre, 0, 1)) : 1 - outCubic(clamp(rel / sp.post, 0, 1)); p.br = 1 + 0.9 * b; p.sep = 0.7 * b; p.k = 1 + 0.03 * b; }
+    p.ci = ci; p.rel = rel;
+    if (type === 'ramp') {
+      const c = cfgs.ramp, T = tl(rel, sp, c.speed), Z = ZOOM[c.zoom];
+      p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + Z * T.s }]; p.k = 1 + Z * T.s; p.zb = (c.blur / 100) * Z * 0.9 * T.vel;
+    } else if (type === 'flash') {
+      const c = cfgs.flash, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
+      const w = { Smooth: 0.17, Fast: 0.11, Aggressive: 0.07 }[c.timing], pulses = c.style === 'Triple' ? [[-0.36, 0.5], [-0.18, 0.75], [0, 1]] : c.style === 'Double' ? [[-0.2, 0.75], [0, 1]] : [[0, 1]];
+      let env = 0; pulses.forEach(([o, a]) => { const x = (u - (uc + o * Math.min(uc, 1 - uc) * 2.2)) / w; env = Math.max(env, a * Math.exp(-x * x * 1.6)); });
+      // the settle after the cut is a touch longer than the build, so the incoming shot is revealed smoothly
+      if (u > uc) env = Math.max(env * 0, 1 * Math.exp(-Math.pow((u - uc) / (w * 1.35), 2) * 1.6)) * 1;
+      env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
+      p.zc = 1; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
+      p.neg = (c.negStr / 100) * env; p.bw = bw ? Math.pow(env, 0.6) : 0; p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
+    } else if (type === 'whip') {
+      const c = cfgs.whip, T = tl(rel, sp, c.speed), d = DIST[c.intensity], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';
+      const off = T.out ? sg * d * T.s : -sg * d * T.s, bl = sg * (T.out ? 1 : -1) * 0 + (c.blur / 100) * d * T.vel * 1.1;
+      p.zc = 1; p.mir = true; p.L = [{ w: T.out ? 'out' : 'in', tx: horiz ? off : 0, ty: horiz ? 0 : off, k: 1 }];
+      if (horiz) p.bx = bl; else p.by = bl;
+    }
     return p;
+  }
+  // render passes: motion blur = several copies spread along the blur vector / zoom range, averaged with alpha 1/(i+1)
+  function passList(p, N) {
+    const blur = (p.zb > 0.004) || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002; if (!blur) return [{ z: 0, u: 0, a: 1 }];
+    const o = []; for (let i = 0; i < N; i++) o.push({ z: i / (N - 1), u: i / (N - 1) - 0.5, a: 1 / (i + 1) }); return o;
+  }
+  // paint: srcs = { out: {draw(cx)}, in: {draw(cx)} } ; draw(cx) paints the frame centred on (0,0), cover-fitted to W x H
+  function paint(cx, W, H, p, srcs, N, div) {
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.restore();
+    const spread = Math.max(Math.abs(p.bx || 0) * W, Math.abs(p.by || 0) * H, (p.zb || 0) * Math.max(W, H) * 0.35), nmax = N || 12;
+    const ps = passList(p, Math.max(6, Math.min(nmax, Math.ceil(spread / (div || 3.5)))));
+    for (let i = 0; i < ps.length; i++) {
+      for (let li = 0; li < p.L.length; li++) {
+        const L = p.L[li], src = srcs[L.w] || srcs.out || srcs.in; if (!src) continue;
+        const k = L.k * (1 + (p.zb || 0) * ps[i].z), ox = (L.tx + (p.bx || 0) * ps[i].u) * W, oy = (L.ty + (p.by || 0) * ps[i].u) * H;
+        const tile = (dx, dy, mx, my) => { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2 + ox + dx, H / 2 + oy + dy); cx.scale(k * mx, k * my); if ((dx || dy) && !src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); };
+        tile(0, 0, 1, 1);
+        if (p.mir) { // mirrored neighbours fill the area uncovered by the shift (no black edges)
+          const sx = ox >= 0 ? -1 : 1, sy = oy >= 0 ? -1 : 1;
+          if (Math.abs(ox) > 0.5) { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2 + ox + sx * W * k, H / 2 + oy); cx.scale(-k, k); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); }
+          if (Math.abs(oy) > 0.5) { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2 + ox, H / 2 + oy + sy * H * k); cx.scale(k, -k); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); }
+        }
+      }
+    }
+    if (p.neg || p.bw || p.contrast || p.flash || p.expo) grade(cx, W, H, p);
+  }
+  // photographic-negative treatment, built from blend modes so it behaves the same in every browser
+  function grade(cx, W, H, p) {
+    const fill = (op, col, a) => { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = op; cx.globalAlpha = clamp(a, 0, 1); cx.fillStyle = col; cx.fillRect(0, 0, W, H); cx.restore(); };
+    if (p.neg > 0.003) fill('difference', '#fff', p.neg);
+    if (p.bw > 0.003) fill('saturation', '#808080', p.bw);
+    if (p.contrast > 0.003) { const n = 1 + Math.round(p.contrast * 2); for (let i = 0; i < n; i++) { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = clamp(0.5 + p.contrast, 0, 1); cx.drawImage(cx.canvas, 0, 0); cx.restore(); } }
+    if (p.expo > 0.003) fill('screen', '#fff', p.expo); else if (p.expo < -0.003) fill('multiply', '#000', -p.expo * 0.8);
+    if (p.flash > 0.003) fill('screen', '#fff', p.flash);
   }
   // segs: [{start,len}], trans: [type per segment], t: seconds -> params at that moment
   function at(segs, trans, t) {
@@ -67,24 +108,12 @@ window.CutlineFX = (function () {
     const nx = cur + 1;
     // window scale: never let a transition eat more than ~45% of either neighbouring shot
     const fit = (i, sp) => { if (!sp) return 1; const lo = segs[i - 1] ? segs[i - 1].len : 9, li = segs[i] ? segs[i].len : 9; return Math.min(1, 0.45 * lo / Math.max(1e-6, sp.pre), 0.45 * li / Math.max(1e-6, sp.post)); };
-    if (nx < segs.length) { const s0 = spec(trans[nx]); if (s0) { const f = fit(nx, s0), sp = spec(trans[nx], f); if (t >= segs[nx].start - sp.pre) return params(trans[nx], t - segs[nx].start, f); } }
-    if (cur > 0) { const s0 = spec(trans[cur]); if (s0) { const f = fit(cur, s0), sp = spec(trans[cur], f); if (t - segs[cur].start < sp.post) return params(trans[cur], t - segs[cur].start, f); } }
+    if (nx < segs.length) { const s0 = spec(trans[nx]); if (s0) { const f = fit(nx, s0), sp = spec(trans[nx], f); if (t >= segs[nx].start - sp.pre) return params(trans[nx], t - segs[nx].start, f, nx); } }
+    if (cur > 0) { const s0 = spec(trans[cur]); if (s0) { const f = fit(cur, s0), sp = spec(trans[cur], f); if (t - segs[cur].start < sp.post) return params(trans[cur], t - segs[cur].start, f, cur); } }
     return ZERO();
   }
-  // CSS filter string; H = frame height in pixels (blur is stored as a fraction of height so preview and export match)
-  function filter(p, H) {
-    const f = [];
-    if (p.blur > 0.0005) f.push('blur(' + (p.blur * H).toFixed(2) + 'px)');
-    if (!p.zc && Math.abs(p.br - 1) > 0.002) f.push('brightness(' + p.br.toFixed(3) + ')');
-    if (p.sep > 0.002) f.push('sepia(' + p.sep.toFixed(3) + ')');
-    if (p.inv > 0.002) f.push('invert(' + p.inv.toFixed(3) + ')');
-    if (Math.abs(p.hue) > 0.5) f.push('hue-rotate(' + p.hue.toFixed(1) + 'deg)');
-    if (Math.abs(p.sat - 1) > 0.002) f.push('saturate(' + p.sat.toFixed(3) + ')');
-    return f.length ? f.join(' ') : 'none';
-  }
-  function css(p, H) {
-    const f = filter(p, H);
-    return 'filter: ' + f + '; transform: translateX(' + (p.tx * 100).toFixed(2) + '%) scale(' + (p.zc ? 1 : p.k).toFixed(4) + '); will-change: transform, filter;';
-  }
-  return { at, params, filter, css, SPEC, spec, passes, setCfg, cfg, RAMP_DEF };
+  // CSS fallbacks (only used when a transition does not need the compositor canvas)
+  function filter(p, H) { return 'none'; }
+  function css(p, H) { return 'filter: none; transform: none;'; }
+  return { at, params, filter, css, paint, passList, spec, setCfg, cfg, cfgs, RAMP_DEF, DEF, SPEC: {} };
 })();

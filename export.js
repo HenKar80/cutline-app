@@ -159,18 +159,13 @@ window.CutlineExport = (function () {
       if (opts.onProgress && j % 3 === 0) { opts.onProgress((j + 1) / frames); await nap(0); }
       if (opts.isCancelled && opts.isCancelled()) { try { enc.close(); } catch (e) {} throw new Error('cancelled'); }
     };
+    // eff = params from CutlineFX.at; the frame being decoded is the outgoing or incoming clip depending on which side of the cut we are
     const paintSrc = (draw, dw, dh, rot, eff) => {
-      cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.restore();
-      const ps = window.CutlineFX && eff.zb > 0.004 ? CutlineFX.passes(eff, 14) : [{ k: eff.k, a: 1 }];
       const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh;
       const sc = Math.max(W / rw, H / rh);
-      for (let i = 0; i < ps.length; i++) {
-        cx.save(); cx.globalAlpha = ps[i].a;
-        cx.filter = window.CutlineFX ? CutlineFX.filter(eff, H) : 'none'; cx.translate(W / 2 + eff.tx * W, H / 2); cx.scale(ps[i].k, ps[i].k);
-        cx.rotate(rot * Math.PI / 180);
-        draw(-dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc);
-        cx.restore();
-      }
+      const one = { draw: c2 => { c2.save(); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } };
+      if (!window.CutlineFX || !eff.zc || !eff.L) { cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.translate(W / 2, H / 2); one.draw(cx); cx.restore(); return; }
+      CutlineFX.paint(cx, W, H, eff, { out: one, in: one }, 40);
     };
     for (let si = 0; si < segs.length; si++) {
       const g = segs[si];
@@ -184,7 +179,7 @@ window.CutlineExport = (function () {
         let prev = null;
         const emitTo = async lim => {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
-            const f = prev; paintSrc((x, y, w, h) => cx.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j));
+            const f = prev; paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j));
             await encodeNow(j); j++; stats.decoded++;
           }
         };
@@ -213,7 +208,7 @@ window.CutlineExport = (function () {
         for (; j < fb; j++) {
           const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start)));
           await seek(v, srcT);
-          const paint = () => { paintSrc((x, y, w, h) => cx.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j)); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
+          const paint = () => { paintSrc((c2, x, y, w, h) => c2.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j)); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
           let px = paint();
           if (prevPx && Math.abs(srcT - prevSrc) > 0.02) {
             const same = () => { let d = 0; for (let q = 0; q < px.length; q += 4) d += Math.abs(px[q] - prevPx[q]) + Math.abs(px[q + 1] - prevPx[q + 1]); return d / (px.length / 4) < 0.15; };
