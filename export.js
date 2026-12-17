@@ -173,26 +173,39 @@ window.CutlineExport = (function () {
       if (fb <= fa) continue;
       const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1 });
       const c = await getClip(g.clip);
+      let j = fa, useSeek = !c;
       if (c) {
         const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start)));
-        let j = fa, prev = null;
+        let prev = null;
         const emitTo = async lim => {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
             const f = prev; paintSrc((x, y, w, h) => cx.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j));
             await encodeNow(j); j++; stats.decoded++;
           }
         };
-        await decodeRange(c, sj(fa), sj(fb - 1), async (f, tsec) => {
-          if (!prev) { prev = f; return; }
-          await emitTo(tsec); prev.close(); prev = f;
-        });
-        if (prev) { await emitTo(Infinity); prev.close(); prev = null; }
-        else throw new Error('decoder produced no frames');
-      } else {
+        // one retry with a fresh decoder, then hand this shot to the slower but reliable <video> path (never fail the whole export)
+        for (let attempt = 0; attempt < 2 && !useSeek; attempt++) {
+          try {
+            j = Math.max(j, fa); prev = null;
+            await decodeRange(c, sj(j), sj(fb - 1), async (f, tsec) => {
+              if (!prev) { prev = f; return; }
+              await emitTo(tsec); prev.close(); prev = f;
+            });
+            if (prev) { await emitTo(Infinity); prev.close(); prev = null; }
+            else throw new Error('decoder produced no frames');
+            break;
+          } catch (e) {
+            if (e && e.message === 'cancelled') throw e;
+            try { if (prev) prev.close(); } catch (e2) {} prev = null; stats.decErr = (stats.decErr || 0) + 1;
+            if (attempt === 1) useSeek = true; else await nap(150);
+          }
+        }
+      }
+      if (useSeek) {
         // fallback: per-frame seeking on a <video> element (slow, used only if WebCodecs cannot decode this file)
         if (!vids[g.clip]) vids[g.clip] = await loadVideo(opts.srcs[g.clip]);
         const v = vids[g.clip]; let prevPx = null, prevSrc = -1;
-        for (let j = fa; j < fb; j++) {
+        for (; j < fb; j++) {
           const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start)));
           await seek(v, srcT);
           const paint = () => { paintSrc((x, y, w, h) => cx.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j)); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
@@ -227,7 +240,7 @@ window.CutlineExport = (function () {
     }
     muxer.finalize();
     Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
-    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, seeked: stats.seeked, audio: !!aud };
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, seeked: stats.seeked, audio: !!aud };
   }
   return { render, probe, pickFps, FPS };
 })();

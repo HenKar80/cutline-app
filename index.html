@@ -320,9 +320,9 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <div style="position: absolute; inset: 0; pointer-events: none; background: rgba(18,18,20,0.35)"></div>
 <svg width="{{frW}}" height="{{frH}}" viewBox="0 0 {{frW}} {{frH}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible">
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6"></rect>
-<rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="{{dash}}" transform="rotate(0)"></rect>
+<rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" pathLength="100" style="stroke-dasharray: {{dash}}; transition: stroke-dasharray .6s linear; will-change: stroke-dasharray"></rect>
 </svg>
-<div style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 20px; border-radius: 24px; background: rgba(18,18,20,0.7); backdrop-filter: blur(16px); font-size: 17px; font-weight: 600; white-space: nowrap">{{expLabel}}</div>
+<div style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 24px); text-align: center; padding: 10px 20px; border-radius: 24px; background: rgba(18,18,20,0.7); backdrop-filter: blur(16px); font-size: 17px; font-weight: 600; white-space: nowrap">{{expLabel}}</div>
 </sc-if>
 
 <sc-if value="{{analyzing}}" hint-placeholder-val="{{false}}">
@@ -753,7 +753,7 @@ class Component extends DCLogic {
     const lib = this.lib(); const srcs = lib.map(c => c.src); const blobs = lib.map(c => c.file || null);
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
     this.expCancel = false; this.lastCur = -1;
-    this.setState({ exp: 0, playing: false });
+    this.expLive = false; this.setState({ exp: 0, playing: false });
     const t0 = Date.now();
     window.CutlineExport.render({ segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: this.music ? { buffer: this.music.buf, offset: this.musicStart() } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) }).then(r => {
       const blob = r.blob;
@@ -763,11 +763,11 @@ class Component extends DCLogic {
       this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (e && e.message === 'cancelled') { this.setState({ exp: -1 }); return; }
-      this.setState({ exp: -1 }); this.say('Smooth export failed (' + ((e && e.message) || 'error') + '). Using live recording.'); this.startExportLive();
+      this.setState({ exp: -1 }); this.say('Switching to a slower export method so it still works.'); this.startExportLive();
     });
   }
   startExportLive() {
-    const s = this.state;
+    const s = this.state; this.expLive = true;
     if (s.exp >= 0 || !this.rootEl) return;
     const vert = s.aspect === 'v';
     const W = vert ? 720 : 1280, H = vert ? 1280 : 720;
@@ -788,7 +788,7 @@ class Component extends DCLogic {
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.' + ext, url: URL.createObjectURL(blob) };
       const mb = (blob.size / 1048576).toFixed(1);
-      this.setState({ exp: -1, ready: { note: blob.size < 5000 ? 'The recording came out empty (' + blob.size + ' bytes). Your browser may have paused the video. Keep this tab in front and try again.' : '“' + base + '.' + ext + '” · ' + mb + ' MB · ' + Math.round(this.state.dur) + ' s. Press Save and confirm to put it in your Downloads folder.' } });
+      this.setState({ exp: -1, ready: { note: blob.size < 5000 ? 'The recording came out empty (' + blob.size + ' bytes). Your browser may have paused the video. Keep Cutline in front and try again.' : '“' + base + '.' + ext + '” · ' + mb + ' MB · ' + Math.round(this.state.dur) + ' s. Press Save and confirm to put it in your Downloads folder.' } });
     };
     this.lastCur = -1;
     this.setState({ exp: 0, t: 0, playing: true });
@@ -2125,7 +2125,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       aspCls: s.aspect === 'v' ? 'plv' : 'plh', panelCls: (s.panel ? 'open ' : '') + 'p-' + (s.ptab === 'tr' ? 'tr' : 'ai'), panelBtn: s.panel ? 'Done' : 'Edit', togglePanel: () => this.setState({ panel: !s.panel }),
       toggleTl: () => this.setState({ tl: !s.tl }), tlBtn: s.tl ? 'Hide timeline' : 'Show timeline',
       readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
-      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%  ·  keep this tab open',
+      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%' + (this.expLive ? '  ·  keep Cutline open' : ''),
       frW: this.fr().w, frH: this.fr().h, frIW: Math.max(10, this.fr().w - 6), frIH: Math.max(10, this.fr().h - 6),
       dash: Math.max(0, s.exp).toFixed(2) + ' 100',
       exportIt: () => { if (!cut) { this.say('Wait for the cut to finish, then export'); return; } this.setState({ sheet: true }); },
