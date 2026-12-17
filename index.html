@@ -142,6 +142,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .bincard{flex:0 0 108px!important}
 .rpanel{display:none!important}
 .tlsec.cmode .tlin{box-sizing:content-box!important;margin:0!important;border-left:50vw solid transparent;border-right:50vw solid transparent}.tlsec.cmode .tlin>div{touch-action:pan-x!important}.tlsec.cmode .phd{display:none!important}.cph{display:none}.cg{position:absolute;left:50%;width:52px;margin-left:-26px;pointer-events:auto;touch-action:none}.cg1{top:0;height:42px}.cg2{bottom:0;height:42px}.tlsec.tpo .cph{display:none!important}.tlsec.cmode .cph{display:block;position:fixed;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:9}.rbk,.rx,.tpbar{display:none}
+.tbar{transition:transform .42s var(--ease)}.tbar.gone{transform:translateY(110%);pointer-events:none}
 :root{--ease:cubic-bezier(.83,0,.17,1)}
 .dlg{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(8,8,10,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .42s var(--ease),visibility 0s linear .42s}
 .dlg.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .42s var(--ease),visibility 0s}
@@ -160,8 +161,8 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .tpbar{position:fixed;left:12px;right:12px;top:var(--tpt,50dvh);z-index:56;display:flex;gap:4px;box-sizing:border-box;padding:8px;border-radius:26px;background:#1C1C1E;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 20px 60px rgba(0,0,0,.55);transform:translateY(100dvh);visibility:hidden;pointer-events:none;transition:transform .42s var(--ease),visibility 0s linear .42s}
 .tpbar.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .42s var(--ease),visibility 0s}
 .tpbar button{flex:1 1 0;min-width:0;height:auto!important;width:auto!important;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 0 10px!important;background:transparent}.tpbar button img{width:24px!important;height:24px!important}.tpbar button span{font-size:11px;font-weight:600;color:#C7C7CC}.tpbar button.on span{color:#111}
-.pl.fs [data-frame]{animation:fsIn .42s var(--ease)}.pl.fs.out [data-frame]{animation:fsOut .38s var(--ease) forwards}.pl.fs{animation:fsBg .42s var(--ease)}.pl.fs.out{animation:fsBgOut .38s var(--ease) forwards}
-@keyframes fsIn{from{transform:scale(.9);opacity:.2}to{transform:none;opacity:1}}@keyframes fsOut{to{transform:scale(.92);opacity:0}}@keyframes fsBg{from{background:rgba(0,0,0,0)}to{background:#000}}@keyframes fsBgOut{to{background:rgba(0,0,0,0)}}
+:root{--ease-fs:cubic-bezier(.3,.1,.2,1)}.pl.fs [data-frame]{animation:fsIn .56s var(--ease-fs) both}.pl.fs.out [data-frame]{animation:fsOut .5s var(--ease-fs) forwards}.pl.fs{animation:fsBg .56s var(--ease-fs)}.pl.fs.out{animation:fsBgOut .5s var(--ease-fs) forwards}
+@keyframes fsIn{from{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,.9));clip-path:inset(0 round var(--fr,24px))}to{transform:none;clip-path:inset(0 round 0px)}}@keyframes fsOut{from{transform:none;clip-path:inset(0 round 0px)}to{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,.92));clip-path:inset(0 round var(--fr,24px))}}@keyframes fsBg{from{background:rgba(0,0,0,0)}to{background:#000}}@keyframes fsBgOut{to{background:rgba(0,0,0,0)}}
 }
 .swbk{position:fixed;left:0;right:0;top:0;bottom:var(--tbh,0px);z-index:44;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .42s var(--ease),visibility 0s linear .42s}.swbk.on{opacity:1;visibility:visible;transition:opacity .42s var(--ease),visibility 0s}
 .swsh{position:fixed;left:0;right:0;bottom:var(--tbh,0px);z-index:45;box-sizing:border-box;display:flex;flex-direction:column;max-height:min(80dvh,calc(100dvh - var(--tbh,0px) - 56px));background:#1C1C1E;border-radius:28px 28px 0 0;padding:22px 16px 18px;box-shadow:0 -24px 60px rgba(0,0,0,.55);transform:translateY(calc(100% + var(--tbh,0px) + 24px));visibility:hidden;pointer-events:none;transition:transform .42s var(--ease),visibility 0s linear .42s}.swsh.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .42s var(--ease),visibility 0s}
@@ -435,7 +436,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 </div>
 </section>
 </sc-if>
-<div class="tbar">
+<div class="tbar {{tbarCls}}">
 <sc-if value="{{selBar}}" hint-placeholder-val="{{false}}"><div class="tbi"><button class="tb" onClick="{{selTrim}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18M3 8h4M17 16h4"/></svg><span>Trim</span></button><button class="tb" onClick="{{swap}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Swap</span></button><button class="tb" onClick="{{dropShot}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Delete</span></button><button class="tb" onClick="{{selDone}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Done</span></button></div></sc-if>
 <sc-if value="{{noSel}}" hint-placeholder-val="{{true}}"><div class="tbi"><button class="tb" onClick="{{openAI}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>AI</span></button><button class="tb" onClick="{{openTr}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="8" height="12" rx="2"/><rect x="13" y="6" width="8" height="12" rx="2"/><path d="M11.5 12h1"/></svg><span>Transition</span></button><button class="tb" onClick="{{musicClick}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button class="tb" onClick="{{cycleDur}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg><span>{{durLabel}}</span></button><button class="tb" onClick="{{tzToggle}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5"/></svg><span>{{tzLabel}}</span></button></div></sc-if>
 </div>
@@ -711,6 +712,13 @@ class Component extends DCLogic {
     const gap0 = tbt - r.bottom - cm, need = ph + 24, m = Math.max(0, Math.round(need - gap0));
     if (m !== this.lastTpm) { this.lastTpm = m; de.style.setProperty('--tpm', m + 'px'); }
     const top = Math.round(tbt - gap0 - m + 10); if (top !== this.lastTpt) { this.lastTpt = top; de.style.setProperty('--tpt', top + 'px'); }
+  }
+  fsFlip() {
+    const f = this.rootEl && this.rootEl.querySelector('[data-frame]'); if (!f) return; const r = f.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight, a = r.width / r.height;
+    let w = Math.min(vw, a * vh); const h = w / a, l = (vw - w) / 2, t = (vh - h) / 2, k = r.width / w, de = document.documentElement.style;
+    de.setProperty('--fx', Math.round((r.left + r.width / 2) - (l + w / 2)) + 'px'); de.setProperty('--fy', Math.round((r.top + r.height / 2) - (t + h / 2)) + 'px');
+    de.setProperty('--fk', k.toFixed(4)); de.setProperty('--fr', (24 / k).toFixed(1) + 'px');
   }
   cEnd() {
     if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
@@ -2221,7 +2229,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const up = () => { this.tdrag = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
-      swOn: s.swp ? 'on' : '', swClose: () => this.setState({ swp: false }),
+      tbarCls: s.trim ? 'gone' : '', swOn: s.swp ? 'on' : '', swClose: () => this.setState({ swp: false }),
       swTitle: 'Replace shot ' + ((s.swp && shotSeg ? (this._swK = Math.max(0, segs.findIndex(g => g.slot === shotSeg.slot)) + 1) : this._swK) || 1),
       get swClips() {
         const curC = shotSeg ? shotSeg.clip : -1, cnt = {}; segs.forEach(g => { cnt[g.clip] = (cnt[g.clip] || 0) + 1; });
@@ -2251,8 +2259,8 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       logoTap: () => { if (s.step === 'name' && !(s.user && s.user.length) && !(s.name || '').trim()) return; this.setState({ newAsk: true }); },
       newOn: s.newAsk ? 'on' : '', newOpen: !!s.newAsk, newCancel: () => this.setState({ newAsk: false }), newGo: () => this.newProject(), stopEv: e => { if (e && e.stopPropagation) e.stopPropagation(); },
       panelOpen: !!s.panel, tpopOpen: s.tpop >= 0, closePanel: () => this.setState({ panel: false }), closeTpop: () => this.setState({ tpop: -1 }),
-      fsOn: !!s.fs, fsCls: s.fs ? 'fs' + (s.fsOut ? ' out' : '') : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 380); },
-      frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 380); } else this.setState({ fs: true }); },
+      fsOn: !!s.fs, fsCls: s.fs ? 'fs' + (s.fsOut ? ' out' : '') : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); },
+      frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (!s.fs) this.fsFlip(); if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); } else this.setState({ fs: true }); },
       timeLabel: this.fmt(s.t) + ' / ' + this.fmt(total),
       mascotCls: this.mood(),
       mascotTitle: ({ 'm-think': 'Thinking…', 'm-busy': 'Cutting your film', 'm-joy': 'Done.', 'm-idle': 'Tell me what to change' })[this.mood()],
