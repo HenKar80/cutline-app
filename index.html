@@ -564,7 +564,7 @@ class Component extends DCLogic {
   }
   lib() {
     const u = this.state.user;
-    if (u && u.length) return u.map((c, i) => { const z = c.size === undefined ? 3 : c.size; return { name: c.name, meta: c.meta, src: c.src, th: 'u' + i, asp: c.asp || 1.78, size: z, dur: c.dur || 8, score: c.score || 80, file: c.file, pfps: c.pfps, q: c.q === undefined ? 0.7 : c.q, mo: c.mo === undefined ? 0.5 : c.mo, ps: c.ps || 0, cand: c.cand || 0, rr: c.rr === undefined ? 0.5 : c.rr, reason: c.reason || 'Measuring this clip…', type: SIZES[z] }; });
+    if (u && u.length) return u.map((c, i) => { const z = c.size === undefined ? 3 : c.size; return { name: c.name, meta: c.meta, src: c.src, th: 'u' + i, asp: c.asp || 1.78, size: z, dur: c.dur || 8, score: c.score || 80, file: c.file, pfps: c.pfps, q: c.q === undefined ? 0.7 : c.q, mo: c.mo === undefined ? 0.5 : c.mo, ps: c.ps || 0, cand: c.cand || 0, rr: c.rr === undefined ? 0.5 : c.rr, reason: c.reason || 'Measuring this clip…', type: SIZES[z], broken: !!c.broken }; });
     return CLIPS.map((c, i) => ({ name: c.name, meta: c.meta, src: '/_blob/' + V[i], th: 'th' + i, size: SAMPLE_SIZE[i], dur: 8, score: c.score, reason: c.reason, type: c.types[0], q: SAMPLE_Q[i], mo: SAMPLE_MO[i], ps: SAMPLE_PS[i], cand: SAMPLE_PS[i] * 0.8, rr: i / 7 }));
   }
   curTz() { const s = this.state, mx = s.dur >= 30 ? 2 : 1; return Math.min(s.tz === undefined ? (this.isMobile() ? 1 : 0) : s.tz, mx); }
@@ -791,7 +791,19 @@ class Component extends DCLogic {
     v.muted = true; v.preload = this.isMobile() ? 'metadata' : 'auto'; v.playsInline = true; v.src = u.src;
     // watchdog: a clip the phone can't measure in time must never block the cut
     let fin = false; const doneOnce = (st) => { if (fin) return; fin = true; clearTimeout(wd); this.done(i, st, g); }; const wd = setTimeout(() => { if (!fin) { fin = true; try { v.removeAttribute('src'); v.load(); } catch (e) {} this.done(i, null, g); } }, this.isMobile() ? 7000 : 15000);
-    v.addEventListener('error', () => { this.say('“' + u.name + '” uses a codec this browser can’t play (like ProRes). The Mac app will handle it.'); this.done(i, null, g); }, { once: true });
+    v.addEventListener('error', () => {
+      const code = v.error && v.error.code, sz = u.file ? u.file.size : 0;
+      if (!u.retried && u.file && sz > 0 && g === this.gen) { // second try: same bytes, labelled as mp4 (some iPhone files carry a label the web view dislikes)
+        fin = true; clearTimeout(wd); try { v.removeAttribute('src'); v.load(); } catch (e) {}
+        const f2 = new File([u.file], u.file.name, { type: 'video/mp4', lastModified: u.file.lastModified }), src2 = URL.createObjectURL(f2);
+        const us = this.state.user.slice(); if (us[i]) { us[i] = Object.assign({}, us[i], { file: f2, src: src2, retried: true }); this.setState({ user: us }); }
+        this.poster(Object.assign({}, u, { file: f2, src: src2, retried: true }), i, g); return;
+      }
+      const us = this.state.user.slice(); if (us[i]) { us[i] = Object.assign({}, us[i], { broken: true }); this.setState({ user: us }); }
+      const nm = (u.name || 'This clip').replace(/\.[^.]+$/, '');
+      this.say(sz === 0 ? '“' + nm + '” came through empty, so I skipped it. Try adding it again.' : '“' + nm + '” could not be opened here (' + (Math.round(sz / 1e5) / 10) + ' MB, error ' + (code || '?') + '). I skipped it. If it keeps happening, it may be a format this phone can’t play, such as ProRes or some HDR clips.', 8000);
+      if (!fin) { fin = true; clearTimeout(wd); this.done(i, null, g); }
+    }, { once: true });
     v.addEventListener('loadedmetadata', () => {
       const h = v.videoHeight, d = v.duration || 0;
       const res = h >= 2000 ? '4K' : h >= 1000 ? 'HD' : h ? h + 'p' : '';
@@ -1346,7 +1358,7 @@ class Component extends DCLogic {
         let best = 0, bs = 1e9;
         for (let j = 0; j < N; j++) {
           const L = lib[j];
-          const pro = -L.q * 16 + (L.q < 0.4 ? 40 : 0) - (this.aiScore && this.aiScore[j] !== undefined ? this.aiScore[j] * 1.5 : 0) + this.badFrac(j, 0, lib[j].dur || 8) * 30 + (role === 'open' ? -L.q * 6 + L.mo * 12 + L.ps * 18 - (1 - L.rr) * 26 : role === 'close' ? L.mo * 8 - L.rr * 26 - L.ps * 18 : role === 'peak' ? -L.mo * 10 - L.cand * 26 : -L.cand * 20 + Math.abs(pr - L.rr) * 7);
+          const pro = (L.broken ? 1000 : 0) - L.q * 16 + (L.q < 0.4 ? 40 : 0) - (this.aiScore && this.aiScore[j] !== undefined ? this.aiScore[j] * 1.5 : 0) + this.badFrac(j, 0, lib[j].dur || 8) * 30 + (role === 'open' ? -L.q * 6 + L.mo * 12 + L.ps * 18 - (1 - L.rr) * 26 : role === 'close' ? L.mo * 8 - L.rr * 26 - L.ps * 18 : role === 'peak' ? -L.mo * 10 - L.cand * 26 : -L.cand * 20 + Math.abs(pr - L.rr) * 7);
           const sc = pro + Math.abs(lib[j].size - want) * 10 + usage[j] * 7 + (j === prev ? 100 : 0) + (lib[j].size === prevSize ? 25 : 0) + ((j * 7 + slot * 13) % 5) * 0.1;
           if (sc < bs) { bs = sc; best = j; }
         }
