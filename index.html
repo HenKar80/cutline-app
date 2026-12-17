@@ -598,10 +598,11 @@ const KIT = [
   { key: 'whip', name: 'Whip Pan', short: 'Whip', sub: 'A fast camera whip with directional motion blur into the next shot.', cls: 'p-whip' },
   { key: 'slide', name: 'Dynamic Motion Slide', short: 'Slide', sub: 'The scene slides away with motion blur while the next one arrives in the same move.', cls: 'p-whip' },
   { key: 'flash', name: 'Inverted Flash', short: 'Flash', sub: 'A sharp black-and-white negative flash that hides the cut.', cls: 'p-flash' },
+  { key: 'leak', name: 'Cinematic Light Leak', short: 'Leak', sub: 'Warm organic light spreads across the frame, washes out the cut and clears to the next shot.', cls: 'p-flash' },
   { key: 'auto', name: 'Auto mix', short: 'Mix', sub: 'Varies the transition from cut to cut.', cls: '' }
 ];
 // removed transitions map to their closest professional replacement, so old projects still open
-const LEGACY_T = { punch: 'ramp', glitch: 'ramp', leak: 'cut', mask: 'slide' };   // Object Mask Wipe is parked until it is redesigned (code kept in fx.js / gl.js)
+const LEGACY_T = { punch: 'ramp', glitch: 'ramp', mask: 'slide' };   // Object Mask Wipe is parked until it is redesigned (code kept in fx.js / gl.js)
 const NT = k => (LEGACY_T[k] !== undefined ? LEGACY_T[k] : k);
 // settings sheet per transition (rows: o = options, r = [min, max, step])
 const TCTL = {
@@ -609,11 +610,13 @@ const TCTL = {
   flash: { title: 'Inverted Flash', sub: 'A sharp negative flash: the shot inverts, the cut hides in the peak, then colour returns.', rows: [{ k: 'style', l: 'Flash style', o: ['Single', 'Double', 'Triple'] }, { k: 'treat', l: 'Treatment', o: ['B&W Negative', 'Color Negative'] }, { k: 'timing', l: 'Timing', o: ['Smooth', 'Fast', 'Aggressive'] }, { k: 'dur', l: 'Duration', r: [0.15, 0.8, 0.05], u: ' s', d: 2 }, { k: 'flashInt', l: 'Flash intensity', r: [0, 100, 5], u: '%', d: 0 }, { k: 'negStr', l: 'Negative strength', r: [0, 100, 5], u: '%', d: 0 }, { k: 'contrast', l: 'Contrast', r: [0, 100, 5], u: '%', d: 0 }, { k: 'expo', l: 'Exposure', r: [-50, 50, 5], u: '', d: 0 }] },
   slide: { title: 'Dynamic Motion Slide', sub: 'A camera slide: the scene glides away and the next one arrives in the same move.', rows: [{ k: 'dir', l: 'Direction', o: ['Left', 'Right', 'Up', 'Down'] }, { k: 'dist', l: 'Distance', o: ['Subtle', 'Medium', 'Strong'] }, { k: 'speed', l: 'Speed ramp', o: ['Smooth', 'Dynamic', 'Aggressive'] }, { k: 'edge', l: 'Edge behavior', o: ['Crop', 'Fit'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.2, 0.05], u: ' s', d: 2 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }] },
   mask: { title: 'Object Mask Wipe', sub: 'A dark foreground shape crosses the lens; the cut hides while it covers the frame.', rows: [{ k: 'dir', l: 'Direction', o: ['Left', 'Right', 'Up', 'Down'] }, { k: 'shape', l: 'Mask shape', o: ['Organic', 'Geometric', 'Full Frame'] }, { k: 'speed', l: 'Speed', o: ['Smooth', 'Dynamic', 'Aggressive'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.2, 0.05], u: ' s', d: 2 }, { k: 'soft', l: 'Edge softness', r: [0, 100, 5], u: '%', d: 0 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }] },
+  leak: { title: 'Cinematic Light Leak', sub: 'Warm organic light spreads across the frame, washes out the cut and clears away.', rows: [{ k: 'dir', l: 'Light direction', o: ['Left', 'Right', 'Top', 'Bottom', 'Corners', 'Random'] }, { k: 'color', l: 'Colour', o: ['Warm', 'Golden', 'Orange', 'Red', 'White'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.5, 0.05], u: ' s', d: 2 }, { k: 'intensity', l: 'Intensity', r: [0, 100, 5], u: '%', d: 0 }, { k: 'spread', l: 'Spread', r: [0, 100, 5], u: '%', d: 0 }, { k: 'soft', l: 'Softness', r: [0, 100, 5], u: '%', d: 0 }, { k: 'burn', l: 'Film burn', r: [0, 100, 5], u: '%', d: 0 }, { k: 'random', l: 'Random variation', o: ['On', 'Off'] }] },
   whip: { title: 'Whip Pan', sub: 'A fast camera whip: the shot streaks away and the next one settles in.', rows: [{ k: 'dir', l: 'Direction', o: ['Left', 'Right', 'Up', 'Down'] }, { k: 'intensity', l: 'Intensity', o: ['Subtle', 'Medium', 'Strong'] }, { k: 'speed', l: 'Speed', o: ['Smooth', 'Dynamic', 'Aggressive'] }, { k: 'dur', l: 'Duration', r: [0.2, 1.0, 0.05], u: ' s', d: 2 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }] }
 };
 const TI = {
   mask: c => `<rect x="6" y="10" width="36" height="28" rx="6" stroke="${c}"/><path d="M24 10c-8 6-8 22 0 28h12a6 6 0 0 0 6-6V16a6 6 0 0 0-6-6z" fill="${c}" stroke="none"/>`,
   slide: c => `<rect x="6" y="14" width="18" height="20" rx="4" stroke="${c}"/><rect x="26" y="14" width="16" height="20" rx="4" fill="${c}" stroke="none"/><path d="M10 40h14" stroke="${c}"/>`,
+  leak: c => `<path d="M6 36c6-14 16-22 36-24" stroke="${c}"/><circle cx="14" cy="34" r="6" fill="${c}" stroke="none"/><path d="M30 40c4-6 8-10 12-12" stroke="${c}"/>`,
   flash: c => `<circle cx="24" cy="24" r="14" stroke="${c}"/><path d="M24 10a14 14 0 0 1 0 28z" fill="${c}" stroke="${c}"/>`,
   cut: c => `<path d="M18 10v28M30 10v28" stroke="${c}"/>`,
   whip: c => `<path d="M12 24h24M28 15l9 9-9 9M8 16h10M8 32h10" stroke="${c}"/>`,
@@ -622,7 +625,7 @@ const TI = {
 const tiMemo = {};
 const tiUri = (k, c) => tiMemo[k + c] || (tiMemo[k + c] = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">' + (TI[k] ? TI[k](c) : '') + '</svg>'));
 const STYLE_LOOK = { Hype: 'auto', Cinematic: 'auto', Clean: 'cut' };
-const VIBES = { Hype: ['whip', 'ramp', 'slide', 'cut', 'flash', 'ramp', 'whip', 'slide'], Cinematic: ['ramp', 'cut', 'slide', 'cut', 'ramp', 'cut'], Clean: ['cut'] };
+const VIBES = { Hype: ['whip', 'ramp', 'slide', 'cut', 'flash', 'ramp', 'whip', 'slide'], Cinematic: ['ramp', 'cut', 'leak', 'cut', 'slide', 'cut'], Clean: ['cut'] };
 const FX = {
   flash: 'filter: invert(1) contrast(1.2);',
   punch: 'transform: scale(1.22);',
@@ -1908,7 +1911,7 @@ class Component extends DCLogic {
     if (/cinematic|slow|calm/.test(q)) { up.vibe = 'Cinematic'; up.trans = null; said.push('cinematic pacing'); }
     if (/clean|simple|minimal/.test(q)) { up.vibe = 'Clean'; up.trans = null; said.push('clean cuts'); }
     
-    const LK = [[/(no|without|remove)\s+(the\s+)?(transitions?|effects?)|straight cuts?|hard cuts?/, 'cut', 'straight cuts everywhere'], [/flash|negative|invert/, 'flash', 'inverted flash on every cut'], [/mask|wipe|cover/, 'mask', 'object mask wipes on every cut'], [/slide|slides/, 'slide', 'motion slides on every cut'], [/whip/, 'whip', 'whip pans on every cut'], [/zoom|punch|ramp/, 'ramp', 'Cinematic Zoom Flow on every cut'], [/mix(ed)? (up )?transitions?|vary|variety|different transitions/, 'auto', 'a mix of transitions']];
+    const LK = [[/(no|without|remove)\s+(the\s+)?(transitions?|effects?)|straight cuts?|hard cuts?/, 'cut', 'straight cuts everywhere'], [/flash|negative|invert/, 'flash', 'inverted flash on every cut'], [/light ?leak|leak|film burn|warm light/, 'leak', 'light leaks on every cut'], [/mask|wipe|cover/, 'mask', 'object mask wipes on every cut'], [/slide|slides/, 'slide', 'motion slides on every cut'], [/whip/, 'whip', 'whip pans on every cut'], [/zoom|punch|ramp/, 'ramp', 'Cinematic Zoom Flow on every cut'], [/mix(ed)? (up )?transitions?|vary|variety|different transitions/, 'auto', 'a mix of transitions']];
     for (const L of LK) if (L[0].test(q)) { up.look = L[1]; up.trans = null; said.push(L[2]); break; }
     if (/extreme|macro|ecu|tiny|toy/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 2); said.push('pushed the cut toward extreme close-ups'); }
     else if (/close|detail|emotion|face/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 1); said.push('moved every shot one step closer'); }
@@ -2009,8 +2012,8 @@ Action objects (shot = 1-based position in the current cut, clip = clip id from 
 {"op":"remove","shot":N}  delete a shot (keep at least 3)
 {"op":"move","shot":N,"to":M}  move a shot to a new position
 {"op":"trim","shot":N,"start":SEC,"end":SEC}  choose the part of that shot's clip to show (source seconds, min 0.5 s)
-{"op":"transition","shot":N,"type":"ramp|whip|slide|mask|flash|cut"}  transition going into shot N (N>=2); prefer clean cuts unless an effect serves the moment
-{"op":"look","type":"ramp|whip|slide|mask|flash|cut|auto"}  one transition used on EVERY cut ("cut" = no effects, "auto" = varied); use this for "use whip pans everywhere" or "no transitions"
+{"op":"transition","shot":N,"type":"ramp|whip|slide|flash|leak|cut"}  transition going into shot N (N>=2); prefer clean cuts unless an effect serves the moment
+{"op":"look","type":"ramp|whip|slide|flash|leak|cut|auto"}  one transition used on EVERY cut ("cut" = no effects, "auto" = varied); use this for "use whip pans everywhere" or "no transitions"
 {"op":"style","vibe":"Hype|Cinematic|Clean"}  pacing and transitions for the whole film
 {"op":"length","seconds":SEC}  total length 8 to 90; this resets manual edits
 {"op":"format","aspect":"h|v"}  h = 16:9, v = 9:16

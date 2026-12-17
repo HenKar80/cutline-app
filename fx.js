@@ -15,6 +15,7 @@ window.CutlineFX = (function () {
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
+    leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
     flash: { dur: 0.3, style: 'Single', treat: 'B&W Negative', timing: 'Fast', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
@@ -22,7 +23,7 @@ window.CutlineFX = (function () {
   const cfg = cfgs.ramp; // kept for older callers
   const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2] };
+  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
@@ -33,6 +34,7 @@ window.CutlineFX = (function () {
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
     if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
+    if (type === 'leak') { if (['Left', 'Right', 'Top', 'Bottom', 'Corners', 'Random'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Warm', 'Golden', 'Orange', 'Red', 'White'].indexOf(t.color) < 0) t.color = 'Warm'; ['intensity', 'spread', 'soft', 'burn'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); if (t.random !== 'Off') t.random = 'On'; }
     if (type === 'whip') { if (!(t.intensity in DIST)) t.intensity = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; }
   }
   // seconds before / after the cut; f scales the window down when a neighbouring shot is short
@@ -78,6 +80,16 @@ window.CutlineFX = (function () {
       env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
       p.zc = 1; p.ty = 'flash'; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
       p.neg = (c.negStr / 100) * env; p.bw = bw ? Math.pow(env, 0.6) : 0; p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
+    } else if (type === 'leak') {
+      const c = cfgs.leak, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
+      // light builds slower than it clears; peak sits on the cut
+      const w = u <= uc ? u / uc : (1 - u) / (1 - uc); const e0 = Math.exp(-Math.pow(1 / 0.3, 2)), env = clamp((Math.exp(-Math.pow((1 - w) / 0.3, 2)) - e0) / (1 - e0), 0, 1);
+      const hsh = x => { const q = Math.sin(x * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); };
+      const mode = c.dir === 'Random' ? Math.floor(hsh((ci || 0) + 1.7) * 5) : ['Left', 'Right', 'Top', 'Bottom', 'Corners'].indexOf(c.dir);
+      p.zc = 1; p.ty = 'leak'; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.03 * env }];
+      p.leak = { env, mode, color: ['Warm', 'Golden', 'Orange', 'Red', 'White'].indexOf(c.color), inten: c.intensity / 100, spread: c.spread / 100, soft: c.soft / 100, burn: c.burn / 100, seed: c.random === 'On' ? (ci || 0) * 3.17 + 0.5 : 0.5, time: u };
+      // 2D fallback (no WebGL): a warm wash
+      p.flash = 0.55 * env * (c.intensity / 100); p.expo = 0.3 * env;
     } else if (type === 'whip') {
       const c = cfgs.whip, T = tl(rel, sp, c.speed), d = DIST[c.intensity], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';
       const off = T.out ? sg * d * T.s : -sg * d * T.s, bl = sg * (T.out ? 1 : -1) * 0 + (c.blur / 100) * d * T.vel * 1.1;

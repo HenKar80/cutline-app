@@ -16,6 +16,20 @@ uniform vec2 B; uniform float Z; uniform float N; uniform float D; uniform float
 uniform int MON; uniform int MH; uniform float ML; uniform float MT; uniform float MS; uniform int MK; uniform float MP; uniform float MB;
 uniform vec4 GR;   // neg, bw, contrast, flash
 uniform float GE;  // exposure in stops
+uniform int LON; uniform vec4 LV; uniform vec4 LW; uniform int LCI;   // light leak: (env, intensity, spread, softness), (burn, seed, time, mode), colour set
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }
+vec3 pal(float e){
+  vec3 c0, c1, c2, c3;
+  if (LCI == 1) { c0 = vec3(0.55, 0.20, 0.02); c1 = vec3(0.98, 0.55, 0.08); c2 = vec3(1.0, 0.82, 0.30); c3 = vec3(1.0, 0.96, 0.80); }
+  else if (LCI == 2) { c0 = vec3(0.50, 0.10, 0.02); c1 = vec3(1.0, 0.40, 0.04); c2 = vec3(1.0, 0.60, 0.12); c3 = vec3(1.0, 0.85, 0.55); }
+  else if (LCI == 3) { c0 = vec3(0.30, 0.02, 0.02); c1 = vec3(0.80, 0.10, 0.04); c2 = vec3(1.0, 0.30, 0.08); c3 = vec3(1.0, 0.65, 0.40); }
+  else if (LCI == 4) { c0 = vec3(0.80, 0.75, 0.70); c1 = vec3(0.95, 0.92, 0.88); c2 = vec3(1.0, 0.98, 0.95); c3 = vec3(1.0); }
+  else { c0 = vec3(0.45, 0.05, 0.02); c1 = vec3(0.95, 0.35, 0.05); c2 = vec3(1.0, 0.72, 0.25); c3 = vec3(1.0, 0.93, 0.75); }
+  float x = clamp(e, 0.0, 1.0) * 3.0;
+  return x < 1.0 ? mix(c0, c1, x) : x < 2.0 ? mix(c1, c2, x - 1.0) : mix(c2, c3, x - 2.0);
+}
 vec4 layer(int li, vec2 cc, float t, float z){
   float k = LK[li] * (1.0 + Z * z);
   vec2 s = (cc - LO[li] - B * t) / k;
@@ -65,6 +79,29 @@ void main(){
   vec3 col = acc / ws;
   col += max(col - 0.62, 0.0) * G;
   col *= X;
+  if (LON == 1) {
+    vec2 uv = c + 0.5; float env = LV.x, I = LV.y, sp = LV.z, so = LV.w, burn = LW.x, seed = LW.y, tm = LW.z; int mode = int(LW.w);
+    float tot = 0.0, edge = 0.0, nn = 0.5, n2 = 0.5;
+    for (int s2 = 0; s2 < 2; s2++) {
+      if (mode != 4 && s2 == 1) break;
+      float d = mode == 0 ? uv.x : mode == 1 ? 1.0 - uv.x : mode == 2 ? uv.y : mode == 3 ? 1.0 - uv.y : (s2 == 0 ? length(uv) : length(uv - vec2(1.0))) / 1.25;
+      float n = fbm(uv * 2.4 + seed * 3.1 + vec2(tm * 0.6, -tm * 0.4)), m2 = fbm(uv * 5.1 + seed + tm * 0.3);
+      nn = n; n2 = m2;
+      float dd = d + (n - 0.5) * (0.35 + 0.5 * sp) + (m2 - 0.5) * 0.08;
+      float front = env * (0.3 + 1.35 * sp), w = 0.06 + 0.5 * so;
+      float l = 1.0 - smoothstep(front - w, front + w, dd);
+      l *= (0.65 + 0.7 * n) * (1.0 + 1.2 * (1.0 - clamp(d, 0.0, 1.0)));
+      tot += l * (mode == 4 ? 0.7 : 1.0);
+      edge = max(edge, exp(-pow((dd - front) / (0.05 + 0.05 * so), 2.0)));
+    }
+    float Bv = tot * (0.25 + 0.85 * I) * (0.25 + 0.6 * env);
+    vec3 lc = pal(Bv * 0.42 + (nn - 0.5) * 0.1);
+    col = vec3(1.0) - (vec3(1.0) - col) * (vec3(1.0) - clamp(lc * Bv * 0.8, 0.0, 0.92));   // screen: light adds to the picture
+    col += lc * Bv * 0.12; col *= 1.0 + 0.2 * env * I;
+    col = mix(col, col * vec3(0.5, 0.28, 0.18), edge * burn * 0.55 * env);               // scorched film just ahead of the light
+    col += vec3(1.0, 0.5, 0.12) * edge * burn * 0.3 * env * (0.5 + n2);
+    col += (h21(uv * R + floor(tm * 30.0)) - 0.5) * 0.07 * burn * env;                     // grain
+  }
   // photographic grade
   if (GR.x > 0.003) col = mix(col, vec3(1.0) - col, GR.x);
   if (GR.y > 0.003) col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))), GR.y);
@@ -82,7 +119,7 @@ void main(){
     gl.useProgram(pr);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE', 'LON', 'LV', 'LW', 'LCI'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
     const mk = unit => { gl.activeTexture(gl.TEXTURE0 + unit); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     const tex = [mk(0), mk(1)], IDX = { out: 0, in: 1 }, info = [null, null];
     gl.uniform1i(U.T0, 0); gl.uniform1i(U.T1, 1);
@@ -123,6 +160,8 @@ void main(){
           gl.uniform1i(U.MH, m.horiz ? 1 : 0); gl.uniform1f(U.ML, m.lead); gl.uniform1f(U.MT, m.trail); gl.uniform1f(U.MS, m.soft * 0.12 * Math.min(W, H) / A);
           gl.uniform1i(U.MK, m.shape === 'Full Frame' ? 0 : m.shape === 'Geometric' ? 2 : 1); gl.uniform1f(U.MP, m.seed * 1.7 + m.u * 2.4); gl.uniform1f(U.MB, p.mb || 0);
         }
+        const lk = p.leak; gl.uniform1i(U.LON, lk ? 1 : 0);
+        if (lk) { gl.uniform4f(U.LV, lk.env, lk.inten, lk.spread, lk.soft); gl.uniform4f(U.LW, lk.burn, lk.seed, lk.time, lk.mode); gl.uniform1i(U.LCI, lk.color); }
         gl.uniform4f(U.GR, p.neg || 0, p.bw || 0, p.contrast || 0, p.flash || 0); gl.uniform1f(U.GE, p.expo || 0);
         if (first) gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true;
@@ -131,5 +170,5 @@ void main(){
   }
   let ok = null;
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
-  return { create, supported, TYPES: { ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1 } };
+  return { create, supported, TYPES: { ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1 } };
 })();
