@@ -13,6 +13,7 @@ window.CutlineFX = (function () {
   const DEF = {
     ramp: { dur: 0.5, zoom: 'Medium', blur: 70, speed: 'Dynamic', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
+    slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
     flash: { dur: 0.3, style: 'Single', treat: 'B&W Negative', timing: 'Fast', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
@@ -20,13 +21,15 @@ window.CutlineFX = (function () {
   const cfg = cfgs.ramp; // kept for older callers
   const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8] };
+  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2] };
+  const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
     Object.keys(d).forEach(k => { if (c[k] !== undefined) t[k] = c[k]; });
     t.dur = clamp(Number(t.dur) || d.dur, LIM[type][0], LIM[type][1]); t.blur = clamp(Number(t.blur), 0, 100); if (isNaN(t.blur)) t.blur = d.blur;
     if (!(t.speed in SPEED)) t.speed = d.speed;
     if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; }
+    if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
     if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
     if (type === 'whip') { if (!(t.intensity in DIST)) t.intensity = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; }
   }
@@ -51,6 +54,13 @@ window.CutlineFX = (function () {
     if (type === 'ramp') {
       const c = cfgs.ramp, T = tl(rel, sp, c.speed), Z = ZOOM[c.zoom];
       p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + Z * T.s }]; p.k = 1 + Z * T.s; p.zb = (c.blur / 100) * Z * 0.9 * T.vel;
+    } else if (type === 'slide') {
+      const c = cfgs.slide, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), sc = SPEED[c.speed], X = sc.f(u), e = 0.01;
+      const vel = clamp((sc.f(clamp(u + e, 0, 1)) - sc.f(clamp(u - e, 0, 1))) / (2 * e) / sc.slope, 0, 1.2);
+      const D = SLIDE_D[c.dist], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';
+      const k = c.edge === 'Fit' ? 1 - 0.1 * Math.sin(Math.PI * X) : 1, oo = sg * D * X, io = -sg * D * (1 - X), ia = D >= 1 ? 1 : clamp(X / 0.55, 0, 1);
+      p.zc = 1; p.dual = 1; p.L = [{ w: 'out', tx: horiz ? oo : 0, ty: horiz ? 0 : oo, k, a: 1 }, { w: 'in', tx: horiz ? io : 0, ty: horiz ? 0 : io, k, a: ia }];
+      const bl = (c.blur / 100) * D * vel * 0.55; if (horiz) p.bx = bl; else p.by = bl;
     } else if (type === 'flash') {
       const c = cfgs.flash, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
       const w = { Smooth: 0.17, Fast: 0.11, Aggressive: 0.07 }[c.timing], pulses = c.style === 'Triple' ? [[-0.36, 0.5], [-0.18, 0.75], [0, 1]] : c.style === 'Double' ? [[-0.2, 0.75], [0, 1]] : [[0, 1]];
@@ -82,7 +92,7 @@ window.CutlineFX = (function () {
       for (let li = 0; li < p.L.length; li++) {
         const L = p.L[li], src = srcs[L.w] || srcs.out || srcs.in; if (!src) continue;
         const k = L.k * (1 + (p.zb || 0) * ps[i].z), ox = (L.tx + (p.bx || 0) * ps[i].u) * W, oy = (L.ty + (p.by || 0) * ps[i].u) * H;
-        const tile = (dx, dy, mx, my) => { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2 + ox + dx, H / 2 + oy + dy); cx.scale(k * mx, k * my); if ((dx || dy) && !src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); };
+        const tile = (dx, dy, mx, my) => { cx.save(); cx.globalAlpha = ps[i].a * (L.a === undefined ? 1 : L.a); cx.translate(W / 2 + ox + dx, H / 2 + oy + dy); cx.scale(k * mx, k * my); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); };
         tile(0, 0, 1, 1);
         if (p.mir) { // mirrored neighbours fill the area uncovered by the shift (no black edges)
           const sx = ox >= 0 ? -1 : 1, sy = oy >= 0 ? -1 : 1;

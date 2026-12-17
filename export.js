@@ -159,18 +159,38 @@ window.CutlineExport = (function () {
       if (opts.onProgress && j % 3 === 0) { opts.onProgress((j + 1) / frames); await nap(0); }
       if (opts.isCancelled && opts.isCancelled()) { try { enc.close(); } catch (e) {} throw new Error('cancelled'); }
     };
-    // eff = params from CutlineFX.at; the frame being decoded is the outgoing or incoming clip depending on which side of the cut we are
+    // eff = params from CutlineFX.at. Single-clip transitions draw the clip being decoded; two-clip transitions (slide) also draw the neighbouring clip's frozen edge frame
+    const edges = {};
+    const mkSrc = (draw, dw, dh, rot) => { const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh; const sc = Math.max(W / rw, H / rh); return { draw: c2 => { c2.save(); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } }; };
+    const edgeSrc = ed => ed && mkSrc((c2, x, y, w, h) => c2.drawImage(ed.bmp, x, y, w, h), ed.dw, ed.dh, ed.rot);
     const paintSrc = (draw, dw, dh, rot, eff) => {
-      const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh;
-      const sc = Math.max(W / rw, H / rh);
-      const one = { draw: c2 => { c2.save(); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } };
+      const one = mkSrc(draw, dw, dh, rot);
       if (!window.CutlineFX || !eff.zc || !eff.L) { cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.translate(W / 2, H / 2); one.draw(cx); cx.restore(); return; }
-      CutlineFX.paint(cx, W, H, eff, { out: one, in: one }, 40);
+      let so = one, si_ = one;
+      if (eff.dual) { const E = edges[eff.ci] || {}; if (eff.rel < 0) si_ = edgeSrc(E.in) || one; else so = edgeSrc(E.out) || one; }
+      CutlineFX.paint(cx, W, H, eff, { out: so, in: si_ }, 40);
+    };
+    const isDual = ci => { const ty = opts.trans[ci]; const sp = window.CutlineFX && CutlineFX.spec(ty); return !!(ty && ci > 0 && ci < segs.length && ['slide'].indexOf(ty) >= 0 && sp); };
+    const grabFirst = async ci => {
+      const g2 = segs[ci], c2 = await getClip(g2.clip); let bmp = null, dw = 0, dh = 0, rot = 0;
+      try {
+        if (c2) {
+          const t0 = Math.max(0, Math.min(c2.dur - 1.5 / FP, g2.off)); let keep = null;
+          await decodeRange(c2, t0, t0, async (f, ts) => { if (ts <= t0 + 0.0005 || !keep) { if (keep) keep.close(); keep = f; } else f.close(); });
+          if (keep) { bmp = await createImageBitmap(keep); dw = keep.displayWidth; dh = keep.displayHeight; rot = c2.rot; keep.close(); }
+        } else {
+          if (!vids[g2.clip]) vids[g2.clip] = await loadVideo(opts.srcs[g2.clip]);
+          const v = vids[g2.clip]; await seek(v, Math.max(0, g2.off)); bmp = await createImageBitmap(v); dw = v.videoWidth || 1; dh = v.videoHeight || 1;
+        }
+      } catch (e) { bmp = null; }
+      if (bmp) edges[ci] = Object.assign(edges[ci] || {}, { in: { bmp, dw, dh, rot } });
     };
     for (let si = 0; si < segs.length; si++) {
       const g = segs[si];
       const fa = Math.round(g.start * FP), fb = si === segs.length - 1 ? frames : Math.min(frames, Math.round((g.start + g.len) * FP));
       if (fb <= fa) continue;
+      if (isDual(si + 1)) await grabFirst(si + 1);
+      const needOut = isDual(si + 1);
       const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       const c = await getClip(g.clip);
       let j = fa, useSeek = !c;
@@ -180,6 +200,7 @@ window.CutlineExport = (function () {
         const emitTo = async lim => {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
             const f = prev; paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j));
+            if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(f), dw: f.displayWidth, dh: f.displayHeight, rot: c.rot } }); } catch (e3) {} }
             await encodeNow(j); j++; stats.decoded++;
           }
         };
@@ -216,6 +237,7 @@ window.CutlineExport = (function () {
             if (tries) { stats.stale++; if (same()) stats.stuck++; }
           }
           prevPx = new Uint8ClampedArray(px); prevSrc = srcT; stats.seeked++;
+          if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(v), dw: v.videoWidth || 1, dh: v.videoHeight || 1, rot: 0 } }); } catch (e3) {} }
           await encodeNow(j);
         }
       }
