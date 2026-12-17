@@ -169,6 +169,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .swhd{display:flex;align-items:flex-start;gap:12px;padding:0 4px 16px}.swt{font-size:22px;font-weight:700;letter-spacing:-.02em;color:#F5F5F7}.swsub{font-size:14px;color:#8E8E93;margin-top:4px;line-height:1.35}.swx{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#2C2C2E;color:#C7C7CC;display:flex;align-items:center;justify-content:center}
 .swgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 4px 8px;flex:1;min-height:0}.swgrid::-webkit-scrollbar{width:0;height:0}.swgrid{scrollbar-width:none}.swc{border:0;background:transparent;padding:0;text-align:left;color:inherit;min-width:0;transition:transform .15s}.swc:active{transform:scale(.97)}.swc .th{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.swc.cur .th{box-shadow:0 0 0 2.5px #F5F5F7}.swn{display:flex;align-items:baseline;gap:8px;margin-top:8px;font-size:13px;font-weight:600;color:#F5F5F7}.swn b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.swn i{font-style:normal;font-weight:500;color:#8E8E93;font-variant-numeric:tabular-nums}.swtag{position:absolute;left:8px;top:8px;height:22px;padding:0 9px;border-radius:11px;background:rgba(0,0,0,.62);color:#F5F5F7;font-size:11px;font-weight:700;display:flex;align-items:center}.swtag.new{background:#F5F5F7;color:#111}
 @media (min-width:901px){.swsh{left:50%;right:auto;width:600px;margin-left:-300px;bottom:32px;border-radius:28px;transform:translateY(calc(100% + 60px))}.swbk{bottom:0}.swgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rcsh .rcrow{padding:0 4px 18px}.rcl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#8E8E93;margin-bottom:9px}.rcl b{color:#F5F5F7;font-weight:600;font-variant-numeric:tabular-nums}.rcseg{display:flex;background:#2C2C2E;border-radius:14px;padding:3px;gap:2px}.rcseg button{flex:1;height:38px;border:0;border-radius:11px;background:transparent;color:#C7C7CC;font-size:14px;font-weight:600}.rcseg button.on{background:#F5F5F7;color:#111}.rcsh input[type=range]{width:100%;height:30px;margin:0;-webkit-appearance:none;appearance:none;background:transparent}.rcsh input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#3A3A3C}.rcsh input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#F5F5F7;margin-top:-10.5px;box-shadow:0 2px 8px rgba(0,0,0,.5)}.rcsh input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#3A3A3C}.rcsh input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#F5F5F7}.rcbody{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}.rtune{display:none;width:100%;height:44px;margin-top:6px;border:0;border-radius:16px;background:#2C2C2E;color:#F5F5F7;font-size:14px;font-weight:600}.rtune.on{display:block}.tpbar{flex-wrap:wrap}.tpbar .rtune{flex:0 0 100%}
 @media (max-width:900px){.tlsec{transition:height .25s cubic-bezier(.2,.8,.2,1),margin-bottom .42s var(--ease)!important}.tlsec.tpo{margin-bottom:var(--tpm,0px)}}
 @media (min-width:901px){.tpbar{display:none}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -323,6 +324,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{fsOn}}" hint-placeholder-val="{{false}}"><button class="fsx" onClick="{{fsClose}}" aria-label="Close fullscreen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
 <div style="position: absolute; inset: 0; {{fx}}">
 <sc-for list="{{vids}}" as="v" hint-placeholder-count="8"><video data-v="{{v.i}}" class="fill" src="{{v.src}}" autoplay muted loop playsinline style="{{v.style}}"></video></sc-for>
+<canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
 </div>
 <sc-if value="{{exporting}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; pointer-events: none; background: rgba(18,18,20,0.35)"></div>
@@ -359,10 +361,19 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 
 <div class="rbk {{rbkOn}}" onClick="{{closePanel}}"></div>
 <div class="rbk rbk2 {{rbk2On}}" onClick="{{closeTpop}}"></div>
-<div class="tpbar {{tpbarOn}}"><sc-for list="{{openOpts}}" as="o" hint-placeholder-count="7"><button class="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.name}}" style="{{o.style}}"><img src="{{o.icon}}" alt="" draggable="false" style="width: 18px; height: 18px; display: block; pointer-events: none"><span>{{o.short}}</span></button></sc-for></div>
+<div class="tpbar {{tpbarOn}}"><sc-for list="{{openOpts}}" as="o" hint-placeholder-count="7"><button class="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.name}}" style="{{o.style}}"><img src="{{o.icon}}" alt="" draggable="false" style="width: 18px; height: 18px; display: block; pointer-events: none"><span>{{o.short}}</span></button></sc-for><button class="rtune {{rtuneOn}}" onClick="{{rcOpen}}">Adjust Cinematic Zoom Flow</button></div>
 <div class="swbk {{swOn}}" onClick="{{swClose}}"></div>
 <div class="swsh {{swOn}}" role="dialog" aria-label="Replace shot"><div class="swhd"><div><div class="swt">{{swTitle}}</div><div class="swsub">Pick the clip you want. The length and transition stay.</div></div><button class="swx" onClick="{{swClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
 <div class="swgrid"><sc-for list="{{swClips}}" as="c" hint-placeholder-count="6"><button class="swc {{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.name}}"><div class="th {{c.th}}"><sc-if value="{{c.tag}}" hint-placeholder-val="{{false}}"><span class="swtag {{c.tagCls}}">{{c.tag}}</span></sc-if></div><div class="swn"><b>{{c.name}}</b><i>{{c.dur}}</i></div></button></sc-for></div></div>
+<div class="swbk {{rcOnC}}" onClick="{{rcClose}}"></div>
+<div class="swsh rcsh {{rcOnC}}" role="dialog" aria-label="Cinematic Zoom Flow"><div class="swhd"><div><div class="swt">Cinematic Zoom Flow</div><div class="swsub">A push-in with motion blur that speeds up through the cut and settles.</div></div><button class="swx" onClick="{{rcClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+<div class="rcbody">
+<div class="rcrow"><div class="rcl"><span>Zoom</span></div><div class="rcseg"><sc-for list="{{rcZoom}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div class="rcrow"><div class="rcl"><span>Speed</span></div><div class="rcseg"><sc-for list="{{rcSpeed}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div class="rcrow"><div class="rcl"><span>Direction</span></div><div class="rcseg"><sc-for list="{{rcDir}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div class="rcrow"><div class="rcl"><span>Duration</span><b>{{rcDurTxt}}</b></div><input type="range" min="0.3" max="1.2" step="0.05" value="{{rcDurV}}" onInput="{{rcDurSet}}" onChange="{{rcPlay}}" aria-label="Duration"></div>
+<div class="rcrow"><div class="rcl"><span>Motion blur</span><b>{{rcBlurTxt}}</b></div><input type="range" min="0" max="100" step="5" value="{{rcBlurV}}" onInput="{{rcBlurSet}}" onChange="{{rcPlay}}" aria-label="Motion blur"></div>
+</div></div>
 <aside class="scroll rpanel {{panelCls}}" style="width: 320px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding-bottom: 40px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent)">
 <button class="rx" onClick="{{closePanel}}" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
@@ -591,7 +602,7 @@ const KIT = [
   { key: 'punch', name: 'Zoom punch', short: 'Punch', sub: 'A sharp push-in on the beat.', cls: 'p-punch' },
   { key: 'glitch', name: 'Glitch', short: 'Glitch', sub: 'A short digital shake and colour split.', cls: 'p-glitch' },
   { key: 'leak', name: 'Light leak', short: 'Leak', sub: 'A warm film glow washes over the cut.', cls: 'p-leak' },
-  { key: 'ramp', name: 'Speed ramp', short: 'Ramp', sub: 'Pushes in and blurs, then settles.', cls: 'p-ramp' },
+  { key: 'ramp', name: 'Cinematic Zoom Flow', short: 'Ramp', sub: 'A push-in with motion blur that speeds up through the cut and settles.', cls: 'p-ramp' },
   { key: 'auto', name: 'Auto mix', short: 'Mix', sub: 'Varies the transition from cut to cut.', cls: '' }
 ];
 const TI = {
@@ -720,6 +731,26 @@ class Component extends DCLogic {
     de.setProperty('--fx', Math.round((r.left + r.width / 2) - (l + w / 2)) + 'px'); de.setProperty('--fy', Math.round((r.top + r.height / 2) - (t + h / 2)) + 'px');
     de.setProperty('--fk', k.toFixed(4)); de.setProperty('--fr', (24 / k).toFixed(1) + 'px');
   }
+  zbFrame() {
+    this.zbRaf = requestAnimationFrame(() => this.zbFrame());
+    const root = this.rootEl, s = this.state, FX = window.CutlineFX; if (!root || !FX) return;
+    const cv = root.querySelector('canvas.zbc'); if (!cv) return;
+    const hide = () => { if (cv.style.display !== 'none') cv.style.display = 'none'; };
+    if (s.phase !== 'cut' || s.step !== 'edit' || s.trim || s.exp >= 0) return hide();
+    const segs = this.build(), n = segs.length; if (n < 2) return hide();
+    const tr = this.transList(n); if (tr.indexOf('ramp') < 0) return hide();
+    let t = s.t; if (s.playing && this.lastTickAt) t += Math.min(0.05, Math.max(0, (performance.now() - this.lastTickAt) / 1000));
+    const p = FX.at(segs, tr, t); if (!p.zc) return hide();
+    let cur = 0; segs.forEach((g, k) => { if (t >= g.start) cur = k; });
+    const v = root.querySelector('video[data-v="' + segs[cur].clip + '"]'); if (!v || v.readyState < 2 || !v.videoWidth) return hide();
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.parentElement.clientWidth, ch = cv.parentElement.clientHeight; if (!cw || !ch) return hide();
+    const W = Math.round(cw * dpr), H = Math.round(ch * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const cx = cv.getContext('2d', { alpha: false }), sc = Math.max(W / v.videoWidth, H / v.videoHeight), dw = v.videoWidth * sc, dh = v.videoHeight * sc;
+    const ps = FX.passes(p, W > 700 ? 12 : 7);
+    for (let i = 0; i < ps.length; i++) { cx.save(); cx.globalAlpha = ps[i].a; cx.translate(W / 2, H / 2); cx.scale(ps[i].k, ps[i].k); try { cx.drawImage(v, -dw / 2, -dh / 2, dw, dh); } catch (e) {} cx.restore(); }
+    if (cv.style.display !== 'block') cv.style.display = 'block';
+  }
+  rcPlay() { const k = this.rcK, sg = this.build(); if (!(k >= 1) || !sg[k]) return; const sp = window.CutlineFX.spec('ramp'); this.lastCur = -1; this.setState({ t: Math.max(0, sg[k].start - sp.pre - 0.7), playing: true, sel: k }); }
   cEnd() {
     if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
     const x = Math.max(0, Math.min(host.clientWidth, (this.cT / total) * host.clientWidth)); this.cReset(el, host); this.lastSet = x; el.scrollLeft = x; this.lastSet = el.scrollLeft;
@@ -1110,7 +1141,7 @@ class Component extends DCLogic {
     if (this.lastPh !== s.phase) { if (s.phase === 'cut' && this.lastPh) this.joyUntil = Date.now() + 1800; this.lastPh = s.phase; }
     if (!this.mInit && this.rootEl) { this.mInit = true; window.addEventListener('pointermove', e => { const m = this.rootEl && this.rootEl.querySelector('.mascot'); if (!m) return; const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + 32), dy = e.clientY - (r.top + 32), d = Math.max(60, Math.hypot(dx, dy)); m.style.setProperty('--ex', (dx / d * 3.2).toFixed(2) + 'px'); m.style.setProperty('--ey', (dy / d * 3.2).toFixed(2) + 'px'); }, { passive: true }); }
     if (this.music && s.phase === 'cut') this.drawWave();
-    this.initCenter(); if (!this.cRaf) this.cFrame(); this.syncScroll();
+    this.initCenter(); if (!this.zbRaf) this.zbFrame(); if (!this.cRaf) this.cFrame(); this.syncScroll();
     if (n % 40 === 0) this.projSave(false);
     if (n % 10 === 0 && s.step === 'edit' && !(this.pending > 0)) { const L = this.lib(); for (let q = 0; q < L.length; q++) this.wantFrames(q); }
     if (s.playing !== this.lastPl) { this.lastPl = s.playing; this.vids(); }
@@ -1813,7 +1844,7 @@ class Component extends DCLogic {
     const on = this.state.vibe === v;
     return { style: 'background: ' + (on ? '#2C2C2E' : 'transparent') + '; box-shadow: ' + (on ? 'inset 0 0 0 1.5px rgba(245,245,247,0.9)' : 'none') + '; color: ' + (on ? '#F5F5F7' : '#C7C7CC') + ';', sub: 'color: ' + (on ? '#AEAEB2' : '#6E6E73') + ';', pick: () => { this.lastCur = -1; this.setState({ vibe: v, look: null, trans: null, t: 0, playing: true }); this.say(v + ' style, same look on every cut'); } };
   }
-  snap() { const s = this.state; return JSON.parse(JSON.stringify({ swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, aspect: s.aspect, bias: s.bias || 0 })); }
+  snap() { const s = this.state; return JSON.parse(JSON.stringify({ rc: s.rc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, aspect: s.aspect, bias: s.bias || 0 })); }
   async agent(raw) {
     const text = (raw || '').trim();
     if (!text || this.state.thinking) return;
@@ -2043,6 +2074,8 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
     const total = (cut || asm) ? (n ? allSegs[n - 1].start + allSegs[n - 1].len : s.dur) : 8;
     let cur = 0;
     segs.forEach((g, k) => { if (s.t >= g.start) cur = k; });
+    if (window.CutlineFX) window.CutlineFX.setCfg(s.rc);
+    const rc = Object.assign({}, window.CutlineFX ? window.CutlineFX.RAMP_DEF : {}, s.rc || {});
     let fx = '';
     if (cut && n && window.CutlineFX) fx = window.CutlineFX.css(window.CutlineFX.at(segs, trans, s.t), this.fr().h);
     const target = s.sel >= 1 ? s.sel : (cur >= 1 ? cur : 1);
@@ -2229,7 +2262,15 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const up = () => { this.tdrag = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
-      tbarCls: s.trim ? 'gone' : '', swOn: s.swp ? 'on' : '', swClose: () => this.setState({ swp: false }),
+      tbarCls: s.trim ? 'gone' : '', rcOnC: s.rcOpen ? 'on' : '', rcClose: () => this.setState({ rcOpen: false }), rtuneOn: (s.tpop >= 0 && this._oo && trans[s.tpop] === 'ramp') ? 'on' : '',
+      rcOpen: () => { const k = s.tpop; this.rcK = k; this.setState({ rcOpen: true, tpop: -1 }); this.rcPlay(); },
+      rcPlay: () => this.rcPlay(),
+      rcDurV: rc.dur, rcDurTxt: Number(rc.dur).toFixed(2) + ' s', rcBlurV: rc.blur, rcBlurTxt: Math.round(rc.blur) + '%',
+      rcDurSet: e => this.setState({ rc: Object.assign({}, this.state.rc || {}, { dur: Number(e.target.value) }) }), rcBlurSet: e => this.setState({ rc: Object.assign({}, this.state.rc || {}, { blur: Number(e.target.value) }) }),
+      rcZoom: ['Subtle', 'Medium', 'Strong'].map(o => ({ label: o, cls: rc.zoom === o ? 'on' : '', pick: () => { this.setState({ rc: Object.assign({}, this.state.rc || {}, { zoom: o }) }); this.rcPlay(); } })),
+      rcSpeed: ['Smooth', 'Dynamic', 'Aggressive'].map(o => ({ label: o, cls: rc.speed === o ? 'on' : '', pick: () => { this.setState({ rc: Object.assign({}, this.state.rc || {}, { speed: o }) }); this.rcPlay(); } })),
+      rcDir: ['Forward', 'Reverse'].map(o => ({ label: o, cls: rc.dir === o ? 'on' : '', pick: () => { this.setState({ rc: Object.assign({}, this.state.rc || {}, { dir: o }) }); this.rcPlay(); } })),
+      swOn: s.swp ? 'on' : '', swClose: () => this.setState({ swp: false }),
       swTitle: 'Replace shot ' + ((s.swp && shotSeg ? (this._swK = Math.max(0, segs.findIndex(g => g.slot === shotSeg.slot)) + 1) : this._swK) || 1),
       get swClips() {
         const curC = shotSeg ? shotSeg.clip : -1, cnt = {}; segs.forEach(g => { cnt[g.clip] = (cnt[g.clip] || 0) + 1; });

@@ -160,18 +160,23 @@ window.CutlineExport = (function () {
       if (opts.isCancelled && opts.isCancelled()) { try { enc.close(); } catch (e) {} throw new Error('cancelled'); }
     };
     const paintSrc = (draw, dw, dh, rot, eff) => {
-      cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
-      cx.filter = window.CutlineFX ? CutlineFX.filter(eff, H) : 'none'; cx.translate(W / 2 + eff.tx * W, H / 2); cx.scale(eff.k, eff.k);
+      cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.restore();
+      const ps = window.CutlineFX && eff.zb > 0.004 ? CutlineFX.passes(eff, 14) : [{ k: eff.k, a: 1 }];
       const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh;
-      const sc = Math.max(W / rw, H / rh); cx.rotate(rot * Math.PI / 180);
-      draw(-dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc);
-      cx.restore();
+      const sc = Math.max(W / rw, H / rh);
+      for (let i = 0; i < ps.length; i++) {
+        cx.save(); cx.globalAlpha = ps[i].a;
+        cx.filter = window.CutlineFX ? CutlineFX.filter(eff, H) : 'none'; cx.translate(W / 2 + eff.tx * W, H / 2); cx.scale(ps[i].k, ps[i].k);
+        cx.rotate(rot * Math.PI / 180);
+        draw(-dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc);
+        cx.restore();
+      }
     };
     for (let si = 0; si < segs.length; si++) {
       const g = segs[si];
       const fa = Math.round(g.start * FP), fb = si === segs.length - 1 ? frames : Math.min(frames, Math.round((g.start + g.len) * FP));
       if (fb <= fa) continue;
-      const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1 });
+      const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       const c = await getClip(g.clip);
       let j = fa, useSeek = !c;
       if (c) {

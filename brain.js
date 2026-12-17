@@ -45,5 +45,12 @@ Think independently. Do not follow import order. Do not take the first clip that
 10. QUALITY CONTROL (review the whole sequence as one film before answering)
 Does the opening capture attention? Is there a clear story? Enough variety? Natural cuts? Right pacing? Repetitive shots? Does the energy develop naturally? Is the climax earned? Is the ending memorable? Would it meet a professional agency's standard? If not, improve the edit.
 
+10b. TRANSITIONS (the "type" you set on a cut; "cut" = no effect)
+cut: the default. Prefer clean cuts unless an effect serves the moment.
+ramp = CINEMATIC ZOOM FLOW, the signature transition: a continuous camera push-in on the outgoing shot with radial motion blur that builds, a speed ramp that is slow, then very fast through the cut, then a quick deceleration and smooth settle on the incoming shot (about 0.3 to 1.2 s, default 0.5 s). It reads as one physical camera move, like high-end sports, automotive and luxury commercials.
+Use ramp: to launch into the film's biggest moment, from a wide or establishing shot into a closer, more energetic one, on beat accents and build-ups, at act changes (Act 2 to Act 3), and to move from a calm moment into action. Works best when the incoming shot has depth or movement toward the camera. Make it more subtle (Subtle zoom, less blur, longer duration) in calm or emotional passages and stronger and faster (Strong, Aggressive) in high-energy passages.
+Do not use ramp: on every cut (use it on roughly one cut in four to six; overuse kills the effect), on two adjacent cuts, between two close-ups of the same subject, on shots shorter than about 1 second, or when either side is already blurry or shaky footage.
+punch: a short zoom hit on a beat. whip: a fast sideways whip between two moving shots with similar direction. flash: an inverted flash for a hard accent or a beat drop. glitch: a digital shake for tech or edgy moments. leak: a soft light leak for warm, emotional or cinematic moments. Never stack effects.
+
 11. FINAL STANDARD
 Cinematic, intentional, emotionally engaging, visually sophisticated, professionally paced, clean and contemporary, suitable for premium commercial production. Never make editing decisions just to fill the timeline. Think like a filmmaker. Select like a creative director. Edit like an experienced professional.`;
