@@ -209,7 +209,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{onboard}}" hint-placeholder-val="{{true}}">
 <div class="ob" style="flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 36px 64px 48px">
 <div style="display: flex; align-items: center; justify-content: space-between; height: 44px; flex-shrink: 0">
-<div style="display: flex; align-items: center; gap: 12px">
+<div onClick="{{logoTap}}" role="button" aria-label="New project" style="display: flex; align-items: center; gap: 12px; cursor: pointer">
 <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="5" fill="none" stroke="#F5F5F7" stroke-width="2"></rect><path d="M9 4 L15 20" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round"></path></svg>
 <span style="font-weight: 700; font-size: 21px; letter-spacing: -0.02em">Cutline</span>
 </div>
@@ -267,7 +267,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{isEdit}}" hint-placeholder-val="{{false}}">
 <header class="hdr" style="height: 76px; flex-shrink: 0; display: flex; align-items: center; gap: 20px; padding: 0 32px">
 <div class="hl" style="display: flex; align-items: center; gap: 14px; min-width: 300px">
-<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="5" fill="none" stroke="#F5F5F7" stroke-width="2"></rect><path d="M9 4 L15 20" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round"></path></svg>
+<div onClick="{{logoTap}}" role="button" aria-label="New project" style="cursor: pointer; display: flex; padding: 10px; margin: -10px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="5" fill="none" stroke="#F5F5F7" stroke-width="2"></rect><path d="M9 4 L15 20" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round"></path></svg></div>
 <span style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px">{{nameShow}}</span>
 </div>
 <div class="hm" style="flex: 1; display: flex; justify-content: center">
@@ -462,6 +462,15 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 </div>
 </sc-if>
 
+<sc-if value="{{newOpen}}" hint-placeholder-val="{{false}}">
+<div onClick="{{newCancel}}" style="position: fixed; inset: 0; z-index: 120; background: rgba(10,10,12,0.7); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; animation: pop .22s ease-out">
+<div onClick="{{stopEv}}" style="width: 360px; max-width: calc(100% - 48px); background: #1C1C1E; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 40px 100px rgba(0,0,0,0.6)">
+<div><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Start a new project?</div><div style="font-size: 15px; color: #8E8E93; margin-top: 8px; line-height: 1.4">Your current film will be closed. This can’t be undone.</div></div>
+<div style="display: flex; gap: 10px"><button onClick="{{newCancel}}" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #2C2C2E; color: #F5F5F7; font-size: 16px; font-weight: 600">Cancel</button><button onClick="{{newGo}}" style="flex: 1; height: 52px; border-radius: 26px; border: 0; background: #F5F5F7; color: #111; font-size: 16px; font-weight: 600">New project</button></div>
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; z-index: 30; background: rgba(10,10,12,0.72); backdrop-filter: blur(28px); display: flex; align-items: center; justify-content: center; animation: pop .25s ease-out">
 <div class="sheetc" style="width: 440px; max-width: calc(100% - 48px); background: #1C1C1E; border-radius: 32px; padding: 36px; display: flex; flex-direction: column; gap: 26px; box-shadow: 0 40px 100px rgba(0,0,0,0.6)">
@@ -574,6 +583,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
+    this.init0 = JSON.parse(JSON.stringify(this.state));
   }
   lib() {
     const u = this.state.user;
@@ -582,6 +592,10 @@ class Component extends DCLogic {
   }
   curTz() { const s = this.state, mx = s.dur >= 30 ? 2 : 1; return Math.min(s.tz === undefined ? (this.isMobile() ? 1 : 0) : s.tz, mx); }
   cReset(el, host) { if (host) { host.style.transform = ''; host.style.willChange = ''; } if (el) { el.style.overflowX = ''; } this.cPlay = false; }
+  newProject() {
+    this.audioStop && this.audioStop(); this.gen = (this.gen || 0) + 1; this.music = null; this.fmap = {}; this.fq = []; this.qmap = {}; this.smap = {}; this.sq = []; this.hist = []; this.redoS = []; this.stats = {}; this.pending = 0; this.active = 0; this.queue = []; this.chat = []; this.file = null; this.estQ = []; this.esq = {}; this.stillOk = {}; this.aiScore = null; this.lastCur = -1;
+    this.setState(Object.assign({}, JSON.parse(JSON.stringify(this.init0)), { n: this.state.n, newAsk: false }));
+  }
   measure(force) {
     const root = this.rootEl; if (!root) return this.lay || {};
     const s = this.state, key = (s.panel ? 1 : 0) + '|' + s.tpop + '|' + (s.mus ? 1 : 0) + '|' + s.tz + '|' + s.dur + '|' + (s.fs ? 1 : 0), now = performance.now();
@@ -2097,9 +2111,11 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
       rbkOn: s.panel ? 'on' : '', rbk2On: s.tpop >= 0 ? 'on' : '', tpbarOn: s.tpop >= 0 ? 'on' : '', get openOpts() { return self_._oo || []; },
+      logoTap: () => { if (s.step === 'name' && !(s.user && s.user.length) && !(s.name || '').trim()) return; this.setState({ newAsk: true }); },
+      newOpen: !!s.newAsk, newCancel: () => this.setState({ newAsk: false }), newGo: () => this.newProject(), stopEv: e => { if (e && e.stopPropagation) e.stopPropagation(); },
       panelOpen: !!s.panel, tpopOpen: s.tpop >= 0, closePanel: () => this.setState({ panel: false }), closeTpop: () => this.setState({ tpop: -1 }),
       fsOn: !!s.fs, fsCls: s.fs ? 'fs' + (s.fsOut ? ' out' : '') : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 260); },
-      frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (s.fs) this.setState({ playing: !s.playing }); else this.setState({ fs: true }); },
+      frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 260); } else this.setState({ fs: true }); },
       timeLabel: this.fmt(s.t) + ' / ' + this.fmt(total),
       mascotCls: this.mood(),
       mascotTitle: ({ 'm-think': 'Thinking…', 'm-busy': 'Cutting your film', 'm-joy': 'Done.', 'm-idle': 'Tell me what to change' })[this.mood()],
