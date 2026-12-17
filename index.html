@@ -141,7 +141,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 .lgrid{display:flex!important;overflow-x:auto;gap:10px!important;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .bincard{flex:0 0 108px!important}
 .rpanel{display:none!important}
-.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
+.fsx{display:none}.pl.fs{position:fixed!important;inset:0;z-index:90;background:#000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important}.pl.fs .fsx{display:flex;position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(40,40,42,.85);color:#F5F5F7;align-items:center;justify-content:center;z-index:95;backdrop-filter:blur(14px)}.pl.fs [data-frame]{border-radius:0!important}.rpanel.p-ai .trblock{display:none!important}.rpanel.p-tr .agent{display:none!important}.rpanel.open{display:flex!important;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto!important;max-height:68dvh;z-index:40;background:#1C1C1E;border-radius:26px 26px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom))!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);-webkit-mask-image:none!important;mask-image:none!important;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .tlsec{touch-action:pan-x;height:176px!important;padding:10px 0 calc(12px + env(safe-area-inset-bottom))!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .tlhead button,.tlhead span,.tlhead div{white-space:nowrap}.tlhead button{flex-shrink:0}.tlhead{position:sticky;left:14px;width:calc(100vw - 28px);flex-shrink:0;margin-left:14px;box-sizing:border-box;padding-right:14px;gap:10px!important}
@@ -287,8 +287,9 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 </aside>
 
 <main class="mainc" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
-<div class="pl {{aspCls}}" style="flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center">
-<div data-frame="1" style="{{frameStyle}}">
+<div class="pl {{aspCls}} {{fsCls}}" style="flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{fsOn}}" hint-placeholder-val="{{false}}"><button class="fsx" onClick="{{fsClose}}" aria-label="Close fullscreen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
+<div data-frame="1" onClick="{{frameTap}}" style="{{frameStyle}}">
 <div style="position: absolute; inset: 0; {{fx}}">
 <sc-for list="{{vids}}" as="v" hint-placeholder-count="8"><video data-v="{{v.i}}" class="fill" src="{{v.src}}" autoplay muted loop playsinline style="{{v.style}}"></video></sc-for>
 </div>
@@ -1955,6 +1956,8 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
       togglePlay: () => this.setState({ playing: !s.playing }),
+      fsOn: !!s.fs, fsCls: s.fs ? 'fs' : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fs: false }); },
+      frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (s.fs) this.setState({ playing: !s.playing }); else this.setState({ fs: true }); },
       timeLabel: this.fmt(s.t) + ' / ' + this.fmt(total),
       mascotCls: this.mood(),
       mascotTitle: ({ 'm-think': 'Thinking…', 'm-busy': 'Cutting your film', 'm-joy': 'Done.', 'm-idle': 'Tell me what to change' })[this.mood()],
