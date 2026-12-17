@@ -15,6 +15,7 @@ window.CutlineFX = (function () {
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
+    speed: { dur: 0.7, shape: 'Both', strength: 60, speed: 'Smooth', blur: 70, zoom: 30 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
     flash: { dur: 0.3, style: 'Single', treat: 'B&W Negative', timing: 'Fast', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
   };
@@ -23,7 +24,7 @@ window.CutlineFX = (function () {
   const cfg = cfgs.ramp; // kept for older callers
   const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5] };
+  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
@@ -34,6 +35,7 @@ window.CutlineFX = (function () {
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
     if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
+    if (type === 'speed') { if (['Both', 'Slow-in/Fast-out', 'Fast-in/Slow-out'].indexOf(t.shape) < 0) t.shape = 'Both'; ['strength', 'zoom'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); }
     if (type === 'leak') { if (['Left', 'Right', 'Top', 'Bottom', 'Corners', 'Random'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Warm', 'Golden', 'Orange', 'Red', 'White'].indexOf(t.color) < 0) t.color = 'Warm'; ['intensity', 'spread', 'soft', 'burn'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); if (t.random !== 'Off') t.random = 'On'; }
     if (type === 'whip') { if (!(t.intensity in DIST)) t.intensity = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; }
   }
@@ -52,6 +54,25 @@ window.CutlineFX = (function () {
     return { u, uc, vel, s: clamp(s, 0, 1), out };
   }
   // layer: w = 'out' | 'in' (which clip), tx/ty offset as fraction of width/height, k scale. bx/by: motion blur vector (fractions of W/H). zb: zoom blur spread. mir: mirror-tile to avoid black edges.
+  // ---- Speed Ramp: the footage itself changes speed around the cut ----
+  // v(x) = playback speed relative to normal. Outgoing tail x: 0 -> 1 (window start to the cut), incoming head x: 0 -> 1 (the cut to window end).
+  function speedShape() {
+    const c = cfgs.speed, S = 1.5 + 6.5 * c.strength / 100, fast = S, slow = 1 / (1 + (S - 1) * 0.45);
+    return c.shape === 'Slow-in/Fast-out' ? { vo: slow, vi: fast } : c.shape === 'Fast-in/Slow-out' ? { vo: fast, vi: slow } : { vo: fast, vi: fast };
+  }
+  function speedAt(side, x) { const c = cfgs.speed, sh = speedShape(), E = SPEED[c.speed].f(clamp(x, 0, 1)); return side === 'out' ? 1 + (sh.vo - 1) * E : 1 + (sh.vi - 1) * (1 - E); }
+  // extra source seconds consumed (+) or saved (-) by the ramp, for shot si at timeline time t
+  function srcShift(segs, trans, si, t) {
+    let d = 0;
+    const win = ci => { const s0 = spec('speed'); const lo = segs[ci - 1].len, li = segs[ci].len; return Math.min(1, 0.45 * lo / Math.max(1e-6, s0.pre), 0.45 * li / Math.max(1e-6, s0.post)); };
+    const integ = (side, len, upto) => { const n = 24; let a = 0; for (let i = 0; i < n; i++) { const x0 = (i + 0.5) / n * upto; a += (speedAt(side, x0 / len) - 1) * (upto / n); } return a; };
+    const nx = si + 1;
+    if (trans[nx] === 'speed' && segs[nx]) { const f = win(nx), sp = spec('speed', f), tc = segs[nx].start, u = t - (tc - sp.pre); if (u > 0) d += integ('out', sp.pre, Math.min(u, sp.pre)); }
+    if (si > 0 && trans[si] === 'speed') { const f = win(si), sp = spec('speed', f), u = t - segs[si].start; if (u > 0) d += integ('in', sp.post, Math.min(u, sp.post)); }
+    return d;
+  }
+  // points for the curve preview in the settings sheet: [{x, v}] over the whole window
+  function speedCurve() { const o = []; for (let i = 0; i <= 40; i++) { const x = i / 40; o.push({ x, v: x <= 0.5 ? speedAt('out', x * 2) : speedAt('in', (x - 0.5) * 2) }); } return o; }
   function params(type, rel, f, ci) {
     const p = ZERO(), sp = spec(type, f); if (!sp) return p;
     p.ci = ci; p.rel = rel;
@@ -80,6 +101,11 @@ window.CutlineFX = (function () {
       env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
       p.zc = 1; p.ty = 'flash'; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
       p.neg = (c.negStr / 100) * env; p.bw = bw ? Math.pow(env, 0.6) : 0; p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
+    } else if (type === 'speed') {
+      const c = cfgs.speed, out = rel < 0, x = out ? (rel + sp.pre) / sp.pre : rel / sp.post, v = speedAt(out ? 'out' : 'in', x), sh = speedShape();
+      const peak = Math.max(sh.vo, sh.vi), fastness = clamp((v - 1) / Math.max(0.01, peak - 1), 0, 1), env = out ? Math.pow(clamp(x, 0, 1), 1.5) : Math.pow(1 - clamp(x, 0, 1), 1.5);
+      p.zc = 1; p.ty = 'speed'; p.remap = true; p.L = [{ w: out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.12 * (c.zoom / 100) * env }];
+      p.zb = (c.blur / 100) * 0.16 * fastness; p.vel = fastness * 0.6; p.disp = 0.012 * (c.blur / 100) * fastness;
     } else if (type === 'leak') {
       const c = cfgs.leak, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
       // light builds slower than it clears; peak sits on the cut
@@ -180,5 +206,5 @@ window.CutlineFX = (function () {
   // CSS fallbacks (only used when a transition does not need the compositor canvas)
   function filter(p, H) { return 'none'; }
   function css(p, H) { return 'filter: none; transform: none;'; }
-  return { at, win, params, filter, css, paint, passList, spec, setCfg, cfg, cfgs, RAMP_DEF, DEF, SPEC: {} };
+  return { at, win, srcShift, speedCurve, params, filter, css, paint, passList, spec, setCfg, cfg, cfgs, RAMP_DEF, DEF, SPEC: {} };
 })();

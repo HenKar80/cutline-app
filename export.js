@@ -198,10 +198,10 @@ window.CutlineExport = (function () {
         const E = edges[eff.ci] || {}, cur = eff.rel < 0 ? 'out' : 'in', oth = eff.rel < 0 ? 'in' : 'out';
         glx.set(cur, src, dw, dh, rot); const e2 = E[oth]; if (e2) glx.set(oth, e2.bmp, e2.dw, e2.dh, e2.rot);
       } else glx.set('out', src, dw, dh, rot);
-      const big = W * H > 2.5e6, M = (eff.vel || 0) > 0.03 ? (big ? 3 : 4) : 1; let n = 0;
+      const big = W * H > 2.5e6, prev = typeof opts.sink === 'function', M = !prev && (eff.vel || 0) > 0.03 ? (big ? 3 : 4) : 1; let n = 0;
       for (let m = 0; m < M; m++) {
         let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length <= 2 && q.ty === eff.ty) pe = q; }
-        if (!glx.draw(pe, W, H, big ? 20 : 28, 1 / (n + 1), n === 0)) return false; n++;
+        if (!glx.draw(pe, W, H, prev ? 16 : big ? 20 : 28, 1 / (n + 1), n === 0)) return false; n++;
       }
       // speed guard: if the GPU path is slow on this device, hand the rest of the export to the 2D renderer
       const tg = performance.now(); try { glx.gl.finish(); } catch (e) {} const dt = performance.now() - tg + (glx._t || 0); glx._n = (glx._n || 0) + 1; glx._s = (glx._s || 0) + (performance.now() - t0g);
@@ -238,17 +238,28 @@ window.CutlineExport = (function () {
       if (fb <= fa) continue;
       if (isDual(si + 1) && (!opts.range || Math.round(opts.range[1] * FP) > fb - 1)) await grabFirst(si + 1);
       const needOut = isDual(si + 1);
+      const shiftOf = j => (window.CutlineFX && CutlineFX.srcShift ? CutlineFX.srcShift(segs, opts.trans, si, j / FP) : 0);
       const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · opening'; stage(curStage);
       const c = await getClip(g.clip);
       curStage = 'shot ' + (si + 1) + '/' + segs.length + (c && !opts.forceSeek ? ' · decoding' : ' · slow seek');
       let j = fa, useSeek = !c || !!opts.forceSeek;
       if (c) {
-        const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start)));
+        const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start) + shiftOf(j)));
         let prev = null;
-        const emitTo = async lim => {
+        let blendCv = null;
+        const emitTo = async (lim, nf) => {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
-            const f = prev; paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j), f, j);
+            let f = prev, bw = 0, bsrc = null;
+            // slow motion: the source has fewer frames than the output needs, so blend the two neighbouring source frames
+            if (nf && lim !== Infinity && (sj(j + 1) - sj(j)) * FP < 0.95) { const t0p = prev.timestamp / 1e6, span = lim - t0p; if (span > 1e-4) bw = Math.max(0, Math.min(1, (sj(j) - t0p) / span)); }
+            if (bw > 0.04 && nf) {
+              if (!blendCv) { blendCv = document.createElement('canvas'); blendCv.width = W; blendCv.height = H; }
+              const bx = blendCv.getContext('2d', { alpha: false }); const q = c.rot === 90 || c.rot === 270, rw = q ? f.displayHeight : f.displayWidth, rh = q ? f.displayWidth : f.displayHeight, sc = Math.max(W / rw, H / rh);
+              const dr = (fr, a) => { bx.save(); bx.globalAlpha = a; bx.translate(W / 2, H / 2); bx.rotate(c.rot * Math.PI / 180); bx.drawImage(fr, -f.displayWidth * sc / 2, -f.displayHeight * sc / 2, f.displayWidth * sc, f.displayHeight * sc); bx.restore(); };
+              dr(prev, 1); dr(nf, bw);
+              paintSrc((c2, x, y, w, h) => c2.drawImage(blendCv, -W / 2, -H / 2, W, H), W, H, 0, eff(j), blendCv, j);
+            } else paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j), f, j);
             if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(f), dw: f.displayWidth, dh: f.displayHeight, rot: c.rot } }); } catch (e3) {} }
             await encodeNow(j); j++; stats.decoded++;
           }
@@ -259,7 +270,7 @@ window.CutlineExport = (function () {
             j = Math.max(j, fa); prev = null;
             await decodeRange(c, sj(j), sj(fb - 1), async (f, tsec) => {
               if (!prev) { prev = f; return; }
-              await emitTo(tsec); prev.close(); prev = f;
+              await emitTo(tsec, f); prev.close(); prev = f;
             });
             if (prev) { await emitTo(Infinity); prev.close(); prev = null; }
             else throw new Error('decoder produced no frames');
@@ -276,7 +287,7 @@ window.CutlineExport = (function () {
         if (!vids[g.clip]) vids[g.clip] = await loadVideo(opts.srcs[g.clip]);
         const v = vids[g.clip]; let prevPx = null, prevSrc = -1;
         for (; j < fb; j++) {
-          const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start)));
+          const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start) + shiftOf(j)));
           await seek(v, srcT);
           const paint = () => { paintSrc((c2, x, y, w, h) => c2.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j), v, j); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
           let px = paint();
