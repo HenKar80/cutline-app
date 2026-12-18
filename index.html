@@ -329,12 +329,12 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas><canvas class="zbg" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
 </div>
 <sc-if value="{{exporting}}" hint-placeholder-val="{{false}}">
-<div style="position: absolute; inset: 0; pointer-events: none; background: rgba(18,18,20,0.35)"></div>
+<div style="position: absolute; inset: 0; pointer-events: none; background: rgba(10,10,12,0.5)"></div>
 <svg width="{{frW}}" height="{{frH}}" viewBox="0 0 {{frW}} {{frH}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible">
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6"></rect>
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" pathLength="100" style="stroke-dasharray: {{dash}}; transition: stroke-dasharray .6s linear; will-change: stroke-dasharray"></rect>
 </svg>
-<div style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 24px); text-align: center; padding: 10px 20px; border-radius: 24px; background: rgba(18,18,20,0.7); backdrop-filter: blur(16px); font-size: 17px; font-weight: 600; white-space: nowrap">{{expLabel}}<sc-if value="{{expStage}}" hint-placeholder-val="{{''}}"><div style="font-size: 12px; font-weight: 500; opacity: 0.6; margin-top: 3px; white-space: normal; min-width: 170px">{{expStage}}</div></sc-if></div>
+<div style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,0.45)"><div style="font-size: 84px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums">{{expPct}}</div><sc-if value="{{expStage}}" hint-placeholder-val="{{''}}"><div style="font-size: 13px; font-weight: 500; opacity: 0.7; margin-top: 10px; padding: 0 16px">{{expStage}}</div></sc-if></div>
 </sc-if>
 
 <sc-if value="{{analyzing}}" hint-placeholder-val="{{false}}">
@@ -536,7 +536,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 </sc-if>
 
 <sc-if value="{{readyCard}}" hint-placeholder-val="{{false}}">
-<div style="position: absolute; inset: 0; z-index: 30; background: rgba(10,10,12,0.78); backdrop-filter: blur(28px); display: flex; align-items: center; justify-content: center; animation: pop .4s var(--ease) both">
+<div style="position: fixed; inset: 0; z-index: 90; background: rgba(10,10,12,0.78); backdrop-filter: blur(28px); display: flex; align-items: center; justify-content: center; animation: pop .4s var(--ease) both">
 <div style="width: 420px; max-width: calc(100% - 48px); display: flex; flex-direction: column; align-items: center; gap: 22px">
 <div style="{{readyBox}}"><video src="{{readyUrl}}" autoplay muted loop playsinline style="width: 100%; height: 100%; object-fit: cover; display: block"></video></div>
 <div style="text-align: center"><div style="font-size: 26px; font-weight: 700; letter-spacing: -0.01em">{{readyName}}</div><div style="font-size: 15px; color: #8E8E93; margin-top: 6px">{{readyMeta}}</div></div>
@@ -934,7 +934,7 @@ class Component extends DCLogic {
     const shots = segs.map(g => ({ id: lib[g.clip].orig.split('/clip/')[1], off: g.off, len: g.len }));
     this.expCancel = false; this.expLive = false; this.expStage = 'full quality'; this.expBeat = Date.now(); this.lastExpErr = '';
     this.keepAwake(true); this.setState({ exp: 0, playing: false });
-    window.CutlineNative.exportNative({ shots, w: vert ? short : long, h: vert ? long : short, fps }, p => this.setState({ exp: Math.min(99, p * 100) })).then(async blob => {
+    window.CutlineNative.exportNative({ shots, w: vert ? short : long, h: vert ? long : short, fps }, p => { this.expBeat = Date.now(); this.setState({ exp: Math.min(99, p * 100) }); }).then(async blob => {
       this.keepAwake(false);
       let info = '';
       try { const pr = await window.CutlineExport.probe(blob); info = pr.w + ' × ' + pr.h + ' · ' + Math.round(pr.fps) + ' fps · ' + pr.dur.toFixed(1) + ' s'; } catch (e) { info = fps + ' fps'; }
@@ -2322,7 +2322,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       aspCls: s.aspect === 'v' ? 'plv' : 'plh', panelCls: (s.panel ? 'open ' : '') + 'p-' + (s.ptab === 'tr' ? 'tr' : 'ai'), panelBtn: s.panel ? 'Done' : 'Edit', togglePanel: () => this.setState({ panel: !s.panel }),
       toggleTl: () => this.setState({ tl: !s.tl }), tlBtn: s.tl ? 'Hide timeline' : 'Show timeline',
       readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
-      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%' + (this.expLive ? '  ·  keep Cutline open' : ''), expStage: this.expLive || s.exp < 0 ? '' : ((this.expStage || '') + (this.expBeat && Date.now() - this.expBeat > 4000 ? ' · waiting ' + Math.round((Date.now() - this.expBeat) / 1000) + 's' : '')),
+      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%', expPct: Math.round(Math.max(0, s.exp)) + '%', expStage: s.exp < 0 ? '' : (this.expLive ? 'Keep Cutline open' : (this.expBeat && Date.now() - this.expBeat > 10000 ? (this.expStage || 'Working') + ' · still working, ' + Math.round((Date.now() - this.expBeat) / 1000) + 's' : (this.lastExpErr ? 'Using another method' : ''))),
       frW: this.fr().w, frH: this.fr().h, frIW: Math.max(10, this.fr().w - 6), frIH: Math.max(10, this.fr().h - 6),
       dash: Math.max(0, s.exp).toFixed(2) + ' 100',
       exportIt: () => { if (!cut) { this.say('Wait for the cut to finish, then export'); return; } this.setState({ sheet: true }); },
