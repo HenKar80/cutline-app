@@ -923,18 +923,47 @@ class Component extends DCLogic {
   nativeExportOk(segs) {
     try {
       const lib = this.lib(); if (!(window.CutlineNative && window.CutlineNative.exportNative) || this.music) return false;
-      if (!this.transList(segs.length).every(x => !x || x === 'cut' || x === 'none')) return false;
+      if (!this.transList(segs.length).every(x => !x || ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak'].indexOf(x) >= 0)) return false;
+      if (this.transList(segs.length).some(x => x && x !== 'cut' && x !== 'none') && !(window.CutlineNative.transitions && window.CutlineFX && window.CutlineFX.at && window.CutlineFX.win)) return false;
       return segs.every(g => lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || ''));
     } catch (e) { return false; }
+  }
+  // Transition settings for the native (Metal) compositor: one list of 35 numbers per sub-frame sample, only for frames inside a transition.
+  nativeTransitions(segs, fps) {
+    const FX = window.CutlineFX, trans = this.transList(segs.length), cuts = [], params = {};
+    const last = segs[segs.length - 1], total = last.start + last.len, frames = Math.round(total * fps), M = 3;
+    for (let ci = 1; ci < segs.length; ci++) {
+      const ty = trans[ci]; if (!ty || ty === 'cut' || ty === 'none') continue;
+      const w = FX.win(segs, trans, ci); if (w) cuts.push({ ci, t0: w.t0, t1: w.t1, dual: ty === 'slide' });
+    }
+    if (!cuts.length) return { cuts: [], params: {}, total };
+    const ok = q => !!(q && q.zc && q.L && q.L.length <= 2 && q.ty && ['ramp', 'whip', 'slide', 'flash', 'leak'].indexOf(q.ty) >= 0);
+    const pack = p => {
+      const v = new Array(35).fill(0), vel = p.vel || 0, blurred = (p.zb || 0) > 0.004 || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002;
+      v[0] = p.neg || 0; v[1] = p.bw || 0; v[2] = p.contrast || 0; v[3] = p.flash || 0; v[4] = p.expo || 0; v[5] = p.bx || 0; v[6] = p.by || 0; v[7] = p.zb || 0; v[8] = blurred ? 1 : 0;
+      v[9] = blurred ? (p.disp || 0) : 0; v[10] = p.bloom !== undefined ? p.bloom : 0.28 * vel; v[11] = 1 + 0.08 * vel; v[12] = p.L.length;
+      for (let i = 0; i < 2; i++) { const L = p.L[i], b = 13 + i * 6; if (L) { v[b] = L.w === 'in' ? 1 : 0; v[b + 1] = L.full === false ? 0 : 1; v[b + 2] = L.k; v[b + 3] = L.tx || 0; v[b + 4] = L.ty || 0; v[b + 5] = L.a === undefined ? 1 : L.a; } else { v[b + 2] = 1; } }
+      const lk = p.leak; if (lk) { v[25] = 1; v[26] = lk.env; v[27] = lk.inten; v[28] = lk.spread; v[29] = lk.soft; v[30] = lk.burn; v[31] = lk.seed; v[32] = lk.time; v[33] = lk.mode; v[34] = lk.color; }
+      return v.map(x => Math.round(x * 1e5) / 1e5);
+    };
+    for (let j = 0; j < frames; j++) {
+      const e = FX.at(segs, trans, j / fps); if (!ok(e)) continue;
+      const Mx = (e.vel || 0) > 0.03 ? M : 1, arr = [];
+      for (let m = 0; m < Mx; m++) { let pe = e; if (Mx > 1) { const q = FX.at(segs, trans, (j + ((m + 0.5) / Mx - 0.5) * 0.5) / fps); if (ok(q) && q.ty === e.ty) pe = q; } arr.push(pack(pe)); }
+      params[j] = arr;
+    }
+    return { cuts, params, total };
   }
   startExportNative(segs) {
     const s = this.state, lib = this.lib(), t0 = Date.now(); if (s.exp >= 0) return;
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
     const long = s.res === '4k' ? 3840 : 1920, short = s.res === '4k' ? 2160 : 1080, vert = s.aspect === 'v';
-    const shots = segs.map(g => ({ id: lib[g.clip].orig.split('/clip/')[1], off: g.off, len: g.len }));
+    const shots = segs.map(g => ({ id: lib[g.clip].orig.split('/clip/')[1], off: g.off, len: g.len, start: g.start }));
+    const job = { shots, w: vert ? short : long, h: vert ? long : short, fps };
+    try { Object.assign(job, this.nativeTransitions(segs, fps)); } catch (e) { job.cuts = []; }
     this.expCancel = false; this.expLive = false; this.expStage = 'full quality'; this.expBeat = Date.now(); this.lastExpErr = '';
     this.keepAwake(true); this.setState({ exp: 0, playing: false });
-    window.CutlineNative.exportNative({ shots, w: vert ? short : long, h: vert ? long : short, fps }, p => { this.expBeat = Date.now(); this.setState({ exp: Math.min(99, p * 100) }); }).then(async blob => {
+    window.CutlineNative.exportNative(job, p => { this.expBeat = Date.now(); this.setState({ exp: Math.min(99, p * 100) }); }).then(async blob => {
       this.keepAwake(false);
       let info = '';
       try { const pr = await window.CutlineExport.probe(blob); info = pr.w + ' × ' + pr.h + ' · ' + Math.round(pr.fps) + ' fps · ' + pr.dur.toFixed(1) + ' s'; } catch (e) { info = fps + ' fps'; }
