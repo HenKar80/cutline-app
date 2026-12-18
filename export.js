@@ -172,10 +172,26 @@ window.CutlineExport = (function () {
     const stats = { decoded: 0, seeked: 0, stale: 0, stuck: 0 };
     const smc = document.createElement('canvas'); smc.width = 48; smc.height = 27; const sm = smc.getContext('2d', { willReadFrequently: true });
     const clips = {}, vids = {}, useAlt = {}, hdrSeen = {};
+    // Safari's WebCodecs path does not always colour-manage iPhone footage the way its <video> player does (pale / flat shots).
+    // Ground truth = what the <video> element shows for the same moment; if the decoded frame differs clearly, the editing copy is used instead.
+    const px48 = (src, sw, sh) => { const cc = document.createElement('canvas'); cc.width = 48; cc.height = 48; const x = cc.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, sw, sh, 0, 0, 48, 48); const d = x.getImageData(0, 0, 48, 48).data; let n = 0, sL = 0, sL2 = 0, sS = 0; for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2], l = 0.2126 * r + 0.7152 * g + 0.0722 * b, mx = Math.max(r, g, b), mn = Math.min(r, g, b); sL += l; sL2 += l * l; sS += (mx - mn) / (mx + 8); n++; } const m = sL / n; return { m, sd: Math.sqrt(Math.max(0, sL2 / n - m * m)), sat: sS / n }; };
+    const colourCheck = async (c, idx) => {
+      let v = null; try {
+        const tm = Math.max(0.1, c.dur * 0.4); let got = null;
+        await within(decodeRange(c, tm, tm, async (f, ts) => { if (!got && ts >= tm - 0.02) { try { got = px48(f, f.displayWidth, f.displayHeight); } catch (e) {} } f.close(); }), 9000, 'colour check decode').catch(() => {});
+        if (!got) return null;
+        v = await within(loadVideo(opts.srcs[idx]), 12000, 'colour check video'); await within(seek(v, tm), 8000, 'colour check seek'); await nap(120);
+        const ref = px48(v, v.videoWidth, v.videoHeight); try { v.removeAttribute('src'); v.load(); } catch (e) {}
+        const dL = got.m - ref.m, rs = got.sat / Math.max(0.01, ref.sat), rd = got.sd / Math.max(1, ref.sd);
+        const bad = Math.abs(dL) > 7 || rs < 0.85 || rs > 1.18 || rd < 0.88 || rd > 1.14;
+        stats.chk = (stats.chk ? stats.chk + ' ; ' : '') + 'c' + idx + ' dL' + Math.round(dL) + ' sat' + Math.round((rs - 1) * 100) + '% ct' + Math.round((rd - 1) * 100) + '%' + (bad ? ' BAD' : ' ok');
+        return bad;
+      } catch (e) { try { if (v) { v.removeAttribute('src'); v.load(); } } catch (e2) {} return null; }
+    };
     const getClip = async idx => {
       if (clips[idx] !== undefined) return clips[idx];
       let c = null;
-      try { let b = (useAlt[idx] && opts.alt && opts.alt[idx]) || (opts.blobs && opts.blobs[idx]); if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; else if (c.hdr && !useAlt[idx] && opts.alt && opts.alt[idx]) { useAlt[idx] = true; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = 'HDR ' + c.cinfo; c = null; return getClip(idx); } else if (c.hdr) stats.hdrKept = (stats.hdrKept || 0) + 1; } catch (e) { c = null; }
+      try { let b = (useAlt[idx] && opts.alt && opts.alt[idx]) || (opts.blobs && opts.blobs[idx]); if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; else if (c.hdr && !useAlt[idx] && opts.alt && opts.alt[idx]) { useAlt[idx] = true; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = 'HDR ' + c.cinfo; c = null; return getClip(idx); } else if (c.hdr) stats.hdrKept = (stats.hdrKept || 0) + 1; else if (!useAlt[idx] && opts.alt && opts.alt[idx] && (await colourCheck(c, idx))) { useAlt[idx] = true; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = 'colour differs from the player'; c = null; return getClip(idx); } } catch (e) { c = null; }
       if (!c && !useAlt[idx] && opts.alt && opts.alt[idx]) { useAlt[idx] = true; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = 'cannot open original'; return getClip(idx); }
       return (clips[idx] = c);
     };
@@ -254,6 +270,7 @@ window.CutlineExport = (function () {
       curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · opening'; stage(curStage);
       let c = await getClip(g.clip);
       curStage = 'shot ' + (si + 1) + '/' + segs.length + (c && !opts.forceSeek ? ' · decoding' : ' · slow seek');
+      stats.srcInfo = (stats.srcInfo ? stats.srcInfo + ', ' : '') + (si + 1) + ':' + (c ? (useAlt[g.clip] ? 'copy ' : 'orig ') + c.w + 'x' + c.h + '@' + Math.round(c.fps) : 'seek');
       let j = fa, useSeek = !c || !!opts.forceSeek;
       if (c) {
         const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start) + shiftOf(j)));
@@ -263,7 +280,7 @@ window.CutlineExport = (function () {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
             let f = prev, bw = 0, bsrc = null;
             // slow motion: the source has fewer frames than the output needs, so blend the two neighbouring source frames
-            if (nf && lim !== Infinity && (sj(j + 1) - sj(j)) * FP < 0.95) { const t0p = prev.timestamp / 1e6, span = lim - t0p; if (span > 1e-4) bw = Math.max(0, Math.min(1, (sj(j) - t0p) / span)); }
+            if (nf && lim !== Infinity && (sj(j + 1) - sj(j)) * Math.min(FP, c.fps || FP) < 0.95) { const t0p = prev.timestamp / 1e6, span = lim - t0p; if (span > 1e-4) bw = Math.max(0, Math.min(1, (sj(j) - t0p) / span)); }
             const fastGap = (sj(j + 1) - sj(j)) * FP;
             if (!(bw > 0.04 && nf) && prev0 && fastGap > 1.2) {
               // fast part of a ramp: source frames are skipped, so smear in the frame before (a motion-blur trail) instead of strobing
@@ -356,7 +373,7 @@ window.CutlineExport = (function () {
     }
     muxer.finalize();
     Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
-    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, tEnc: Math.round(stats.tEnc || 0), tPaint: Math.round(stats.tPaint || 0), ms: Math.round(performance.now() - tStart), lastErr: stats.lastErr || '', seeked: stats.seeked, altUsed: stats.altUsed || 0, cs: stats.cs || '', hdrKept: stats.hdrKept || 0, altWhy: stats.altWhy || '', audio: !!aud };
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, tEnc: Math.round(stats.tEnc || 0), tPaint: Math.round(stats.tPaint || 0), ms: Math.round(performance.now() - tStart), lastErr: stats.lastErr || '', seeked: stats.seeked, altUsed: stats.altUsed || 0, cs: stats.cs || '', chk: stats.chk || '', srcInfo: stats.srcInfo || '', hdrKept: stats.hdrKept || 0, altWhy: stats.altWhy || '', audio: !!aud };
   }
   return { render, probe, pickFps, FPS, rangeBlob };
 })();
