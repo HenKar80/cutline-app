@@ -954,6 +954,17 @@ class Component extends DCLogic {
     }
     return { cuts, params, total };
   }
+  // sends the whole job (shots, cuts, per-frame transition settings) straight to the native side, so it works with any rebuilt app
+  nativeRun(job, onProgress) {
+    return new Promise((res, rej) => {
+      window.__nativeExportProgress = p => { try { onProgress(p); } catch (e) {} };
+      window.__nativeExportDone = async (ok, msg, id) => {
+        if (!ok) return rej(new Error(msg || 'native export failed'));
+        try { const r = await fetch('/clip/' + id); res(await r.blob()); } catch (e) { rej(e); }
+      };
+      try { window.webkit.messageHandlers.native.postMessage(Object.assign({ cmd: 'nativeExport' }, job)); } catch (e) { rej(e); }
+    });
+  }
   startExportNative(segs) {
     const s = this.state, lib = this.lib(), t0 = Date.now(); if (s.exp >= 0) return;
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
@@ -963,14 +974,14 @@ class Component extends DCLogic {
     try { Object.assign(job, this.nativeTransitions(segs, fps)); } catch (e) { job.cuts = []; }
     this.expCancel = false; this.expLive = false; this.expStage = 'full quality'; this.expBeat = Date.now(); this.lastExpErr = '';
     this.keepAwake(true); this.setState({ exp: 0, playing: false });
-    window.CutlineNative.exportNative(job, p => { this.expBeat = Date.now(); this.setState({ exp: Math.min(99, p * 100) }); }).then(async blob => {
+    this.nativeRun(job, p => { this.expBeat = Date.now(); this.setState({ exp: Math.min(99, p * 100) }); }).then(async blob => {
       this.keepAwake(false);
       let info = '';
       try { const pr = await window.CutlineExport.probe(blob); info = pr.w + ' × ' + pr.h + ' · ' + Math.round(pr.fps) + ' fps · ' + pr.dur.toFixed(1) + ' s'; } catch (e) { info = fps + ' fps'; }
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(e => {
       this._noNative = true; this.keepAwake(false); const why = (e && e.message) || String(e); this.lastExpErr = 'native: ' + why + '\n';
       this.say('Using the other export method (' + why.slice(0, 60) + ')', 5000); this.setState({ exp: -1 }); setTimeout(() => this.startExport({ mode: 0 }), 80);
