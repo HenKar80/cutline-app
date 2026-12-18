@@ -74,11 +74,18 @@ window.CutlineExport = (function () {
     const trak = mp4.getTrackById(vt.id); const samples = trak.samples;
     let desc = null;
     for (const e of trak.mdia.minf.stbl.stsd.entries) { const bx = e.avcC || e.hvcC || e.vpcC || e.av1C; if (bx) { const st = new MP4DataStream(undefined, 0, 1); bx.write(st); desc = new Uint8Array(st.buffer, 8, st.position - 8); break; } }
+    // HDR detection from the file itself (colr box: transfer 18 = HLG, 16 = PQ; Dolby Vision entries): Safari's frame colour info is not reliable
+    let hdr = false, cinfo = '';
+    for (const e of trak.mdia.minf.stbl.stsd.entries) {
+      const cb = e.colr || (e.colrs && e.colrs[0]) || (e.boxes && e.boxes.find && e.boxes.find(q => q.type === 'colr'));
+      if (cb && cb.transfer_characteristics !== undefined) { cinfo = cb.colour_primaries + '/' + cb.transfer_characteristics + '/' + cb.matrix_coefficients; if (cb.transfer_characteristics === 18 || cb.transfer_characteristics === 16 || cb.colour_primaries === 9) hdr = true; }
+      if (/^dv(h1|he|a1|av)/.test(e.type || '')) { hdr = true; cinfo = (cinfo ? cinfo + ' ' : '') + 'dv'; }
+    }
     const m = trak.tkhd.matrix || [65536, 0, 0, 0, 65536, 0, 0, 0, 1 << 30];
     let rot = Math.round(Math.atan2(m[1], m[0]) * 180 / Math.PI); rot = ((rot % 360) + 360) % 360;
     const ts = trak.mdia.mdhd.timescale, n = samples.length;
     const dur = n ? (samples[n - 1].cts + samples[n - 1].duration) / ts : 0;
-    return { blob, samples, desc, rot, ts, codec: vt.codec, w: vt.video.width, h: vt.video.height, dur, fps: dur ? n / dur : 30, n };
+    return { hdr, cinfo, blob, samples, desc, rot, ts, codec: vt.codec, w: vt.video.width, h: vt.video.height, dur, fps: dur ? n / dur : 30, n };
   }
   const decCfg = c => ({ codec: c.codec, codedWidth: c.w, codedHeight: c.h, description: c.desc || undefined });
   async function canDecode(c) { try { const r = await VideoDecoder.isConfigSupported(decCfg(c)); return !!(r && r.supported); } catch (e) { return false; } }
@@ -168,7 +175,7 @@ window.CutlineExport = (function () {
     const getClip = async idx => {
       if (clips[idx] !== undefined) return clips[idx];
       let c = null;
-      try { let b = (useAlt[idx] && opts.alt && opts.alt[idx]) || (opts.blobs && opts.blobs[idx]); if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
+      try { let b = (useAlt[idx] && opts.alt && opts.alt[idx]) || (opts.blobs && opts.blobs[idx]); if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; else if (c.hdr && !useAlt[idx] && opts.alt && opts.alt[idx]) { useAlt[idx] = true; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = 'HDR ' + c.cinfo; c = null; return getClip(idx); } else if (c.hdr) stats.hdrKept = (stats.hdrKept || 0) + 1; } catch (e) { c = null; }
       if (!c && !useAlt[idx] && opts.alt && opts.alt[idx]) { useAlt[idx] = true; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = 'cannot open original'; return getClip(idx); }
       return (clips[idx] = c);
     };
