@@ -164,7 +164,7 @@ window.CutlineExport = (function () {
     if (enc) enc.configure(Object.assign({}, cfg, { latencyMode: 'realtime' }));
     const stats = { decoded: 0, seeked: 0, stale: 0, stuck: 0 };
     const smc = document.createElement('canvas'); smc.width = 48; smc.height = 27; const sm = smc.getContext('2d', { willReadFrequently: true });
-    const clips = {}, vids = {}, useAlt = {};
+    const clips = {}, vids = {}, useAlt = {}, hdrSeen = {};
     const getClip = async idx => {
       if (clips[idx] !== undefined) return clips[idx];
       let c = null;
@@ -281,6 +281,14 @@ window.CutlineExport = (function () {
           try {
             j = Math.max(j, fa); prev = null; prev0 = null;
             await decodeRange(c, sj(j), sj(fb - 1), async (f, tsec) => {
+              if (!hdrSeen[g.clip + (useAlt[g.clip] ? 'a' : '')]) {
+                // iPhone HDR (HLG / PQ, BT.2020) frames are not tone-mapped by this canvas path and come out pale: use the SDR editing copy for such clips
+                hdrSeen[g.clip + (useAlt[g.clip] ? 'a' : '')] = 1; let cs = null; try { cs = f.colorSpace; } catch (e8) {}
+                const tag = cs ? [cs.primaries, cs.transfer, cs.matrix, cs.fullRange ? 'full' : 'limited'].join('/') : 'unknown'; stats.cs = (stats.cs ? stats.cs + ' ; ' : '') + (useAlt[g.clip] ? 'copy ' : '') + tag;
+                const isH = cs && (cs.transfer === 'hlg' || cs.transfer === 'pq' || cs.primaries === 'bt2020');
+                if (isH && opts.alt && opts.alt[g.clip] && !useAlt[g.clip]) { try { f.close(); } catch (e8) {} throw Object.assign(new Error('HDR original'), { hdr: 1 }); }
+                if (isH) stats.hdrKept = (stats.hdrKept || 0) + 1;
+              }
               if (!prev) { prev = f; return; }
               await emitTo(tsec, f); try { if (prev0) prev0.close(); } catch (e9) {} prev0 = prev; prev = f;
             });
@@ -291,6 +299,7 @@ window.CutlineExport = (function () {
             if (e && e.message === 'cancelled') throw e;
             try { if (prev) prev.close(); } catch (e2) {} prev = null; try { if (prev0) prev0.close(); } catch (e2) {} prev0 = null; stats.decErr = (stats.decErr || 0) + 1;
             stats.lastErr = (e && e.message) || String(e);
+            if (e && e.hdr) attempt = 1;
             if (attempt === 1) {
               // the full-quality original cannot be decoded here: use this clip's editing copy for the rest of the export instead of failing everything
               if (opts.alt && opts.alt[g.clip] && !useAlt[g.clip]) { useAlt[g.clip] = true; delete clips[g.clip]; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = stats.lastErr; const c2 = await getClip(g.clip); if (c2) { c = c2; curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · using copy'; stage(curStage); attempt = -1; continue; } }
@@ -340,7 +349,7 @@ window.CutlineExport = (function () {
     }
     muxer.finalize();
     Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
-    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, tEnc: Math.round(stats.tEnc || 0), tPaint: Math.round(stats.tPaint || 0), ms: Math.round(performance.now() - tStart), lastErr: stats.lastErr || '', seeked: stats.seeked, altUsed: stats.altUsed || 0, altWhy: stats.altWhy || '', audio: !!aud };
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, tEnc: Math.round(stats.tEnc || 0), tPaint: Math.round(stats.tPaint || 0), ms: Math.round(performance.now() - tStart), lastErr: stats.lastErr || '', seeked: stats.seeked, altUsed: stats.altUsed || 0, cs: stats.cs || '', hdrKept: stats.hdrKept || 0, altWhy: stats.altWhy || '', audio: !!aud };
   }
   return { render, probe, pickFps, FPS, rangeBlob };
 })();
