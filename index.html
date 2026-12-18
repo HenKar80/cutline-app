@@ -890,7 +890,8 @@ class Component extends DCLogic {
     if ((s.exp >= 0 && opts0.mode === 0) || !this.rootEl) return;
     if (!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer && window.CutlineExport)) { this.startExportLive(); return; }
     const segs = this.build(); if (!segs.length) return;
-    if (opts0.mode === 0 && !this._noNative && this.nativeExportOk(segs)) { this.startExportNative(segs); return; }
+    if (opts0.mode === 0 && !opts0.noNative) this._nativeNote = '';
+    if (opts0.mode === 0 && !opts0.noNative) { const nw = this.nativeWhy(segs); if (!nw) { this.startExportNative(segs, false); return; } this._nativeNote = 'native skipped: ' + nw; }
     const lib = this.lib(); const fromOrig = opts0.mode === 0; // mode 0: full-quality originals; 1: the small editing copies via the fast decoder; 2: editing copies, frame-by-frame seek
     const srcs = lib.map(c => fromOrig ? (c.orig || c.src) : c.src); const blobs = lib.map(c => fromOrig && c.orig ? null : (c.file || null));
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
@@ -907,7 +908,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (e && e.message === 'cancelled') { this.keepAwake(false); this.setState({ exp: -1 }); return; }
       const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
@@ -920,13 +921,16 @@ class Component extends DCLogic {
     });
   }
   // Native export (iOS app, needs the rebuilt app): straight cuts only, no music, every clip an original in Photos.
-  nativeExportOk(segs) {
+  nativeWhy(segs) {
     try {
-      const lib = this.lib(); if (!(window.CutlineNative && window.CutlineNative.exportNative) || this.music) return false;
-      if (!this.transList(segs.length).every(x => !x || ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak'].indexOf(x) >= 0)) return false;
-      if (this.transList(segs.length).some(x => x && x !== 'cut' && x !== 'none') && !(window.CutlineNative.transitions && window.CutlineFX && window.CutlineFX.at && window.CutlineFX.win)) return false;
-      return segs.every(g => lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || ''));
-    } catch (e) { return false; }
+      const lib = this.lib(); if (!(window.CutlineNative && window.CutlineNative.exportNative)) return 'app needs the rebuild';
+      if (this.music) return 'music is added (web export for now)';
+      const tl = this.transList(segs.length), bad = tl.filter(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak'].indexOf(x) < 0);
+      if (bad.length) return (bad[0] === 'speed' ? 'Speed Ramp' : bad[0]) + ' is not native yet';
+      if (tl.some(x => x && x !== 'cut' && x !== 'none') && !(window.CutlineNative.transitions && window.CutlineFX && window.CutlineFX.at && window.CutlineFX.win)) return 'app build has no native transitions';
+      const k = segs.findIndex(g => !(lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || ''))); if (k >= 0) return 'shot ' + (k + 1) + ' is not a Photos original';
+      return '';
+    } catch (e) { return 'check failed'; }
   }
   // Transition settings for the native (Metal) compositor: one list of 35 numbers per sub-frame sample, only for frames inside a transition.
   nativeTransitions(segs, fps) {
@@ -965,10 +969,10 @@ class Component extends DCLogic {
       try { window.webkit.messageHandlers.native.postMessage(Object.assign({ cmd: 'nativeExport' }, job)); } catch (e) { rej(e); }
     });
   }
-  startExportNative(segs) {
+  startExportNative(segs, low) {
     const s = this.state, lib = this.lib(), t0 = Date.now(); if (s.exp >= 0) return;
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
-    const long = s.res === '4k' ? 3840 : 1920, short = s.res === '4k' ? 2160 : 1080, vert = s.aspect === 'v';
+    const hi = s.res === '4k' && !low, long = hi ? 3840 : 1920, short = hi ? 2160 : 1080, vert = s.aspect === 'v';
     const shots = segs.map(g => ({ id: lib[g.clip].orig.split('/clip/')[1], off: g.off, len: g.len, start: g.start }));
     const job = { shots, w: vert ? short : long, h: vert ? long : short, fps };
     try { Object.assign(job, this.nativeTransitions(segs, fps)); } catch (e) { job.cuts = []; }
@@ -981,10 +985,12 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(e => {
-      this._noNative = true; this.keepAwake(false); const why = (e && e.message) || String(e); this.lastExpErr = 'native: ' + why + '\n';
-      this.say('Using the other export method (' + why.slice(0, 60) + ')', 5000); this.setState({ exp: -1 }); setTimeout(() => this.startExport({ mode: 0 }), 80);
+      this.keepAwake(false); const why = (e && e.message) || String(e); this.setState({ exp: -1 });
+      if (this.state.res === '4k' && !low) { this._nativeNote = '4K native failed (' + why.slice(0, 80) + '), tried 1080p'; this.say('Trying a lighter native export', 4000); setTimeout(() => this.startExportNative(segs, true), 80); return; }
+      this._nativeNote = (this._nativeNote ? this._nativeNote + '; ' : '') + 'native failed: ' + why.slice(0, 100);
+      this.say('Using the other export method', 4000); setTimeout(() => this.startExport({ mode: 0, noNative: true }), 80);
     });
   }
   // keep the phone awake while exporting (a screen lock would pause the export)
