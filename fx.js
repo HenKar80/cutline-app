@@ -63,7 +63,7 @@ window.CutlineFX = (function () {
   // ---- Speed Ramp: the footage itself changes speed around the cut ----
   // v(x) = playback speed relative to normal. Outgoing tail x: 0 -> 1 (window start to the cut), incoming head x: 0 -> 1 (the cut to window end).
   function speedShape() {
-    const c = cfgs.speed, S = 1.5 + 6.5 * c.strength / 100, fast = S, slow = 1 / (1 + (S - 1) * 0.45);
+    const c = cfgs.speed, S = 1.4 + 1.8 * c.strength / 100, fast = S, slow = 1 / (1 + (S - 1) * 0.45);
     return c.shape === 'Slow-in/Fast-out' ? { vo: slow, vi: fast } : c.shape === 'Fast-in/Slow-out' ? { vo: fast, vi: slow } : { vo: fast, vi: fast };
   }
   // pro ramp shape: the speed-up accelerates late so it peaks exactly on the cut, then drops fast and lingers (like an impact)

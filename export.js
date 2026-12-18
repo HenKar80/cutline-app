@@ -250,14 +250,22 @@ window.CutlineExport = (function () {
       let j = fa, useSeek = !c || !!opts.forceSeek;
       if (c) {
         const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start) + shiftOf(j)));
-        let prev = null;
+        let prev = null, prev0 = null;
         let blendCv = null;
         const emitTo = async (lim, nf) => {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
             let f = prev, bw = 0, bsrc = null;
             // slow motion: the source has fewer frames than the output needs, so blend the two neighbouring source frames
             if (nf && lim !== Infinity && (sj(j + 1) - sj(j)) * FP < 0.95) { const t0p = prev.timestamp / 1e6, span = lim - t0p; if (span > 1e-4) bw = Math.max(0, Math.min(1, (sj(j) - t0p) / span)); }
-            if (bw > 0.04 && nf) {
+            const fastGap = (sj(j + 1) - sj(j)) * FP;
+            if (!(bw > 0.04 && nf) && prev0 && fastGap > 1.2) {
+              // fast part of a ramp: source frames are skipped, so smear in the frame before (a motion-blur trail) instead of strobing
+              if (!blendCv) { blendCv = document.createElement('canvas'); blendCv.width = W; blendCv.height = H; }
+              const bx = blendCv.getContext('2d', { alpha: false }); const q = c.rot === 90 || c.rot === 270, rw = q ? f.displayHeight : f.displayWidth, rh = q ? f.displayWidth : f.displayHeight, sc = Math.max(W / rw, H / rh);
+              const dr = (fr, al) => { bx.save(); bx.globalAlpha = al; bx.translate(W / 2, H / 2); bx.rotate(c.rot * Math.PI / 180); bx.drawImage(fr, -f.displayWidth * sc / 2, -f.displayHeight * sc / 2, f.displayWidth * sc, f.displayHeight * sc); bx.restore(); };
+              dr(prev0, 1); dr(prev, Math.min(0.75, 0.45 + 0.15 * (fastGap - 1.2)));
+              paintSrc((c2, x, y, w, h) => c2.drawImage(blendCv, -W / 2, -H / 2, W, H), W, H, 0, eff(j), blendCv, j);
+            } else if (bw > 0.04 && nf) {
               if (!blendCv) { blendCv = document.createElement('canvas'); blendCv.width = W; blendCv.height = H; }
               const bx = blendCv.getContext('2d', { alpha: false }); const q = c.rot === 90 || c.rot === 270, rw = q ? f.displayHeight : f.displayWidth, rh = q ? f.displayWidth : f.displayHeight, sc = Math.max(W / rw, H / rh);
               const dr = (fr, a) => { bx.save(); bx.globalAlpha = a; bx.translate(W / 2, H / 2); bx.rotate(c.rot * Math.PI / 180); bx.drawImage(fr, -f.displayWidth * sc / 2, -f.displayHeight * sc / 2, f.displayWidth * sc, f.displayHeight * sc); bx.restore(); };
@@ -271,17 +279,17 @@ window.CutlineExport = (function () {
         // one retry with a fresh decoder, then hand this shot to the slower but reliable <video> path (never fail the whole export)
         for (let attempt = 0; attempt < 2 && !useSeek; attempt++) {
           try {
-            j = Math.max(j, fa); prev = null;
+            j = Math.max(j, fa); prev = null; prev0 = null;
             await decodeRange(c, sj(j), sj(fb - 1), async (f, tsec) => {
               if (!prev) { prev = f; return; }
-              await emitTo(tsec, f); prev.close(); prev = f;
+              await emitTo(tsec, f); try { if (prev0) prev0.close(); } catch (e9) {} prev0 = prev; prev = f;
             });
-            if (prev) { await emitTo(Infinity); prev.close(); prev = null; }
+            if (prev) { await emitTo(Infinity); prev.close(); prev = null; try { if (prev0) prev0.close(); } catch (e9) {} prev0 = null; }
             else throw new Error('decoder produced no frames');
             break;
           } catch (e) {
             if (e && e.message === 'cancelled') throw e;
-            try { if (prev) prev.close(); } catch (e2) {} prev = null; stats.decErr = (stats.decErr || 0) + 1;
+            try { if (prev) prev.close(); } catch (e2) {} prev = null; try { if (prev0) prev0.close(); } catch (e2) {} prev0 = null; stats.decErr = (stats.decErr || 0) + 1;
             stats.lastErr = (e && e.message) || String(e);
             if (attempt === 1) {
               // the full-quality original cannot be decoded here: use this clip's editing copy for the rest of the export instead of failing everything
