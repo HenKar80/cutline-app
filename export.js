@@ -133,7 +133,7 @@ window.CutlineExport = (function () {
   async function render(opts) {
     if (!window.VideoEncoder || !window.VideoFrame || !window.Mp4Muxer) throw new Error('unsupported');
     const FP = opts.fps || FPS;
-    const SINK = typeof opts.sink === 'function';
+    const tStart = performance.now(); const SINK = typeof opts.sink === 'function';
     const cfg = SINK ? { width: opts.W, height: opts.H } : await pickConfig(opts.vertical, opts.maxEdge || 1920, FP);
     if (!cfg) throw new Error('no encoder');
     const W = cfg.width, H = cfg.height;
@@ -173,6 +173,7 @@ window.CutlineExport = (function () {
     };
     const stage = (txt) => { if (opts.onStage) { try { opts.onStage(txt); } catch (e) {} } };
     const encodeNow = async (j) => {
+      const tE0 = performance.now(); try {
       if (SINK) { opts.sink(j, cv); if (j % 4 === 0) await nap(0); if (opts.isCancelled && opts.isCancelled()) throw new Error('cancelled'); return; }
       const vf = new VideoFrame(cv, { timestamp: Math.round(j * 1e6 / FP), duration: Math.round(1e6 / FP) });
       enc.encode(vf, { keyFrame: j % (FP * 2) === 0 }); vf.close();
@@ -181,6 +182,7 @@ window.CutlineExport = (function () {
       if (j % 6 === 0) stage(curStage + ' · frame ' + (j + 1) + '/' + frames);
       if (opts.onProgress && j % 3 === 0) { opts.onProgress((j + 1) / frames); await nap(0); }
       if (opts.isCancelled && opts.isCancelled()) { try { enc.close(); } catch (e) {} throw new Error('cancelled'); }
+      } finally { stats.tEnc = (stats.tEnc || 0) + performance.now() - tE0; }
     };
     // eff = params from CutlineFX.at. Single-clip transitions draw the clip being decoded; two-clip transitions (slide) also draw the neighbouring clip's frozen edge frame
     let curStage = 'starting';
@@ -208,10 +210,11 @@ window.CutlineExport = (function () {
       if (glx._n >= 3 && glx._s / glx._n > 700) { glx = null; opts.noGL = true; return false; }
       cx.drawImage(glx.canvas, 0, 0); return true;
     };
-    const paintSrc = (draw, dw, dh, rot, eff, gsrc, gj) => {
+    const paintSrc = (draw, dw, dh, rot, eff, gsrc, gj) => { const tP0 = performance.now(); try { return paintSrc0(draw, dw, dh, rot, eff, gsrc, gj); } finally { stats.tPaint = (stats.tPaint || 0) + performance.now() - tP0; } };
+    const paintSrc0 = (draw, dw, dh, rot, eff, gsrc, gj) => {
       if (gsrc && !opts.noGL && eff.zc && eff.L && eff.L.length <= 2 && window.CutlineGL && CutlineGL.TYPES[eff.ty] && glPaint(gsrc, dw, dh, rot, eff, gj)) return;
       const one = mkSrc(draw, dw, dh, rot);
-      if (!window.CutlineFX || !eff.zc || !eff.L) { cx.save(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.translate(W / 2, H / 2); one.draw(cx); cx.restore(); return; }
+      if (!window.CutlineFX || !eff.zc || !eff.L) { cx.save(); cx.translate(W / 2, H / 2); one.draw(cx); cx.restore(); return; }   // cover-fit always fills the frame, no need to clear it first
       let so = one, si_ = one;
       if (eff.dual) { const E = edges[eff.ci] || {}; if (eff.rel < 0) si_ = edgeSrc(E.in) || one; else so = edgeSrc(E.out) || one; }
       CutlineFX.paint(cx, W, H, eff, { out: so, in: si_ }, 40);
@@ -323,7 +326,7 @@ window.CutlineExport = (function () {
     }
     muxer.finalize();
     Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
-    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, lastErr: stats.lastErr || '', seeked: stats.seeked, audio: !!aud };
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, tEnc: Math.round(stats.tEnc || 0), tPaint: Math.round(stats.tPaint || 0), ms: Math.round(performance.now() - tStart), lastErr: stats.lastErr || '', seeked: stats.seeked, audio: !!aud };
   }
   return { render, probe, pickFps, FPS, rangeBlob };
 })();
