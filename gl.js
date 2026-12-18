@@ -88,8 +88,9 @@ void main(){
       float n = fbm(uv * 2.4 + seed * 3.1 + vec2(tm * 0.6, -tm * 0.4)), m2 = fbm(uv * 5.1 + seed + tm * 0.3);
       nn = n; n2 = m2;
       float dd = d + (n - 0.5) * (0.35 + 0.5 * sp) + (m2 - 0.5) * 0.08;
-      float front = env * (0.3 + 1.35 * sp), w = 0.06 + 0.5 * so;
-      float l = 1.0 - smoothstep(front - w, front + w, dd);
+      // one continuous sweep: a band of light enters at the chosen side, crosses the frame and leaves through the far side (it never retreats)
+      float bw = 1.2 + 0.5 * sp, front = -0.3 + tm * (1.7 + bw), back = front - bw, w = 0.06 + 0.5 * so;
+      float l = (1.0 - smoothstep(front - w, front + w, dd)) * smoothstep(back - w, back + w, dd);
       l *= (0.65 + 0.7 * n) * (1.0 + 1.2 * (1.0 - clamp(d, 0.0, 1.0)));
       tot += l * (mode == 4 ? 0.7 : 1.0);
       edge = max(edge, exp(-pow((dd - front) / (0.05 + 0.05 * so), 2.0)));

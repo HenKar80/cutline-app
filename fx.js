@@ -15,9 +15,9 @@ window.CutlineFX = (function () {
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
-    speed: { dur: 0.7, shape: 'Both', strength: 60, speed: 'Smooth', blur: 70, zoom: 30 },
+    speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Smooth', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
-    flash: { dur: 0.3, style: 'Single', treat: 'B&W Negative', timing: 'Fast', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
+    flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
   const cfgs = {}; Object.keys(DEF).forEach(k => { cfgs[k] = Object.assign({}, DEF[k]); });
@@ -35,7 +35,7 @@ window.CutlineFX = (function () {
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
     if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
-    if (type === 'speed') { if (['Both', 'Slow-in/Fast-out', 'Fast-in/Slow-out'].indexOf(t.shape) < 0) t.shape = 'Both'; ['strength', 'zoom'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); }
+    if (type === 'speed') { if (['Both', 'Slow-in/Fast-out', 'Fast-in/Slow-out'].indexOf(t.shape) < 0) t.shape = 'Both'; ['strength', 'zoom', 'impact', 'glow', 'chroma'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); }
     if (type === 'leak') { if (['Left', 'Right', 'Top', 'Bottom', 'Corners', 'Random'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Warm', 'Golden', 'Orange', 'Red', 'White'].indexOf(t.color) < 0) t.color = 'Warm'; ['intensity', 'spread', 'soft', 'burn'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); if (t.random !== 'Off') t.random = 'On'; }
     if (type === 'whip') { if (!(t.intensity in DIST)) t.intensity = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; }
   }
@@ -43,6 +43,7 @@ window.CutlineFX = (function () {
   function spec(type, f) {
     const t = cfgs[type]; if (!t) return null; const D = t.dur * (f === undefined ? 1 : f);
     if (type === 'ramp') { const r = t.dir === 'Reverse' ? 0.36 : 0.5; return { pre: D * r, post: D * (1 - r) }; }
+    if (type === 'whip') return { pre: D * 0.62, post: D * 0.38 };   // slow build, quick settle
     return { pre: D * 0.5, post: D * 0.5 };
   }
   const ZERO = () => ({ k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
@@ -90,22 +91,26 @@ window.CutlineFX = (function () {
       const vel = clamp((sc.f(clamp(u + e, 0, 1)) - sc.f(clamp(u - e, 0, 1))) / (2 * e) / sc.slope, 0, 1.2);
       const D = SLIDE_D[c.dist], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';
       const k = c.edge === 'Fit' ? 1 - 0.1 * Math.sin(Math.PI * X) : 1, oo = sg * D * X, io = -sg * D * (1 - X), ia = D >= 1 ? 1 : clamp(X / 0.55, 0, 1);
-      p.zc = 1; p.dual = 1; p.L = [{ w: 'out', tx: horiz ? oo : 0, ty: horiz ? 0 : oo, k, a: 1, full: c.edge !== 'Fit' }, { w: 'in', tx: horiz ? io : 0, ty: horiz ? 0 : io, k, a: ia, full: false }]; p.ty = 'slide'; p.vel = vel; p.bloom = 0.1 * vel; p.disp = 0.02 * (c.blur / 100) * vel;
-      const bl = (c.blur / 100) * D * vel * 0.55; if (horiz) p.bx = bl; else p.by = bl;
+      p.zc = 1; p.dual = 1; p.L = [{ w: 'out', tx: horiz ? oo : 0, ty: horiz ? 0 : oo, k, a: 1, full: c.edge !== 'Fit' }, { w: 'in', tx: horiz ? io : 0, ty: horiz ? 0 : io, k, a: ia, full: false }]; p.ty = 'slide'; p.vel = 0; p.bloom = 0; p.disp = 0;
+      
     } else if (type === 'flash') {
       const c = cfgs.flash, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
-      const w = { Smooth: 0.17, Fast: 0.11, Aggressive: 0.07 }[c.timing], pulses = c.style === 'Triple' ? [[-0.36, 0.5], [-0.18, 0.75], [0, 1]] : c.style === 'Double' ? [[-0.2, 0.75], [0, 1]] : [[0, 1]];
+      const w = { Smooth: 0.27, Fast: 0.18, Aggressive: 0.1 }[c.timing], pulses = c.style === 'Triple' ? [[-0.36, 0.5], [-0.18, 0.75], [0, 1]] : c.style === 'Double' ? [[-0.2, 0.75], [0, 1]] : [[0, 1]];
       let env = 0; pulses.forEach(([o, a]) => { const x = (u - (uc + o * Math.min(uc, 1 - uc) * 2.2)) / w; env = Math.max(env, a * Math.exp(-x * x * 1.6)); });
       // the settle after the cut is a touch longer than the build, so the incoming shot is revealed smoothly
       if (u > uc) env = Math.max(env * 0, 1 * Math.exp(-Math.pow((u - uc) / (w * 1.35), 2) * 1.6)) * 1;
       env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
       p.zc = 1; p.ty = 'flash'; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
-      p.neg = (c.negStr / 100) * env; p.bw = bw ? Math.pow(env, 0.6) : 0; p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
+      p.neg = (c.negStr / 100) * env; p.bw = bw ? clamp((env - 0.03) / 0.22, 0, 1) : 0;   // fully black and white as soon as the negative starts, so no blue x-ray tint p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
     } else if (type === 'speed') {
       const c = cfgs.speed, out = rel < 0, x = out ? (rel + sp.pre) / sp.pre : rel / sp.post, v = speedAt(out ? 'out' : 'in', x), sh = speedShape();
       const peak = Math.max(sh.vo, sh.vi), fastness = clamp((v - 1) / Math.max(0.01, peak - 1), 0, 1), env = out ? Math.pow(clamp(x, 0, 1), 1.5) : Math.pow(1 - clamp(x, 0, 1), 1.5);
-      p.zc = 1; p.ty = 'speed'; p.remap = true; p.L = [{ w: out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.12 * (c.zoom / 100) * env }];
-      p.zb = (c.blur / 100) * 0.16 * fastness; p.vel = fastness * 0.6; p.disp = 0.012 * (c.blur / 100) * fastness;
+      // impact: a small camera shake that hits at the cut and dies away, scaled by how fast the footage is moving
+      const after = rel > 0 ? Math.exp(-rel * 9) : 0, shk = (c.impact / 100) * (0.006 * fastness * (out ? Math.pow(clamp(x, 0, 1), 3) : 0) + 0.012 * after * fastness);
+      const sx = shk * (Math.sin(rel * 83 + 1.3) + 0.6 * Math.sin(rel * 51)), sy = shk * (Math.sin(rel * 71 + 4.1) + 0.6 * Math.sin(rel * 47 + 2));
+      p.zc = 1; p.ty = 'speed'; p.remap = true; p.L = [{ w: out ? 'out' : 'in', tx: sx, ty: sy, k: 1 + 0.16 * (c.zoom / 100) * env + 2.2 * shk }];
+      p.zb = (c.blur / 100) * 0.2 * fastness; p.vel = fastness * 0.6; p.disp = 0.028 * (c.chroma / 100) * fastness;
+      p.bloom = (c.glow / 100) * 0.9 * fastness * fastness; p.expo = (c.glow / 100) * 0.55 * fastness * fastness;
     } else if (type === 'leak') {
       const c = cfgs.leak, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
       // light builds slower than it clears; peak sits on the cut
@@ -118,7 +123,11 @@ window.CutlineFX = (function () {
       p.flash = 0.55 * env * (c.intensity / 100); p.expo = 0.3 * env;
     } else if (type === 'whip') {
       const c = cfgs.whip, T = tl(rel, sp, c.speed), d = DIST[c.intensity], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';
-      const off = T.out ? sg * d * T.s : -sg * d * T.s, bl = sg * (T.out ? 1 : -1) * 0 + (c.blur / 100) * d * T.vel * 1.1;
+      // snap: a slow, gathering build that whips away at full speed through the cut, then the next shot lands and settles
+      const ex = { Smooth: 2.6, Dynamic: 3.6, Aggressive: 5 }[c.speed] || 3.6, xo = T.u / Math.max(1e-6, T.uc), xi = (T.u - T.uc) / Math.max(1e-6, 1 - T.uc);
+      const sS = T.out ? Math.pow(clamp(xo, 0, 1), ex) : Math.pow(1 - clamp(xi, 0, 1), ex * 0.8), vS = T.out ? Math.pow(clamp(xo, 0, 1), ex - 1) : Math.pow(1 - clamp(xi, 0, 1), ex * 0.8 - 1);
+      T.s = sS; T.vel = clamp(vS, 0, 1);
+      const off = T.out ? sg * d * T.s : -sg * d * T.s, bl = (c.blur / 100) * d * T.vel * 1.25;
       p.zc = 1; p.mir = true; p.L = [{ w: T.out ? 'out' : 'in', tx: horiz ? off : 0, ty: horiz ? 0 : off, k: 1 }];
       if (horiz) p.bx = bl; else p.by = bl;
       p.ty = 'whip'; p.vel = T.vel; p.disp = 0.035 * (c.blur / 100) * T.vel;
