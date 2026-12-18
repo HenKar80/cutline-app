@@ -9,13 +9,18 @@ window.CutlineFX = (function () {
     Dynamic: { f: inOutCubic, slope: 3 },
     Aggressive: { f: x => (x < 0.5 ? 16 * Math.pow(x, 5) : 1 - Math.pow(-2 * x + 2, 5) / 2), slope: 5 }
   };
+  // cubic-bezier easing (same maths as CSS): the pro "snappy" feel is a late, hard start and a long soft landing
+  const bez = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => { x = clamp(x, 0, 1); let t = x; for (let i = 0; i < 6; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } t = clamp(t, 0, 1); let lo = 0, hi = 1; if (Math.abs(X(t) - x) > 1e-4) { for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; } } return Y(t); }; };
+  const SLIDE_E = { Smooth: bez(0.65, 0, 0.25, 1), Dynamic: bez(0.78, 0, 0.12, 1), Aggressive: bez(0.92, 0, 0.06, 1) };
   // ---- settings (one shared set per transition type; the app pushes them in with setCfg) ----
   const DEF = {
     ramp: { dur: 0.5, zoom: 'Medium', blur: 70, speed: 'Dynamic', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
-    speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Smooth', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
+    speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
     flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
   };
@@ -61,7 +66,9 @@ window.CutlineFX = (function () {
     const c = cfgs.speed, S = 1.5 + 6.5 * c.strength / 100, fast = S, slow = 1 / (1 + (S - 1) * 0.45);
     return c.shape === 'Slow-in/Fast-out' ? { vo: slow, vi: fast } : c.shape === 'Fast-in/Slow-out' ? { vo: fast, vi: slow } : { vo: fast, vi: fast };
   }
-  function speedAt(side, x) { const c = cfgs.speed, sh = speedShape(), E = SPEED[c.speed].f(clamp(x, 0, 1)); return side === 'out' ? 1 + (sh.vo - 1) * E : 1 + (sh.vi - 1) * (1 - E); }
+  // pro ramp shape: the speed-up accelerates late so it peaks exactly on the cut, then drops fast and lingers (like an impact)
+  const RAMP_P = { Smooth: 2.2, Dynamic: 3, Aggressive: 4.2 };
+  function speedAt(side, x) { const c = cfgs.speed, sh = speedShape(), pw = RAMP_P[c.speed] || 3; x = clamp(x, 0, 1); return side === 'out' ? 1 + (sh.vo - 1) * Math.pow(x, pw) : 1 + (sh.vi - 1) * Math.pow(1 - x, pw * 0.7); }
   // extra source seconds consumed (+) or saved (-) by the ramp, for shot si at timeline time t
   function srcShift(segs, trans, si, t) {
     let d = 0;
@@ -87,7 +94,7 @@ window.CutlineFX = (function () {
       p.mask = { horiz, lead: cen - B / 2, trail: cen + B / 2, shape: c.shape, soft: c.soft / 100, seed: ci || 0, u };
       p.mb = (c.blur / 100) * 0.22 * T.vel * (sg > 0 ? 1 : -1) * (horiz ? 1 : 1); p.ty = 'mask';
     } else if (type === 'slide') {
-      const c = cfgs.slide, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), sc = SPEED[c.speed], X = sc.f(u), e = 0.01;
+      const c = cfgs.slide, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), sc = { f: SLIDE_E[c.speed] || SLIDE_E.Dynamic, slope: 3 }, X = sc.f(u), e = 0.01;
       const vel = clamp((sc.f(clamp(u + e, 0, 1)) - sc.f(clamp(u - e, 0, 1))) / (2 * e) / sc.slope, 0, 1.2);
       const D = SLIDE_D[c.dist], sg = (c.dir === 'Left' || c.dir === 'Up') ? -1 : 1, horiz = c.dir === 'Left' || c.dir === 'Right';
       const k = c.edge === 'Fit' ? 1 - 0.1 * Math.sin(Math.PI * X) : 1, oo = sg * D * X, io = -sg * D * (1 - X), ia = D >= 1 ? 1 : clamp(X / 0.55, 0, 1);

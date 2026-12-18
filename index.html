@@ -363,7 +363,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 
 <div class="rbk {{rbkOn}}" onClick="{{closePanel}}"></div>
 <div class="rbk rbk2 {{rbk2On}}" onClick="{{closeTpop}}"></div>
-<div class="tpbar {{tpbarOn}}"><sc-for list="{{openOpts}}" as="o" hint-placeholder-count="7"><button class="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.name}}" style="{{o.style}}"><img src="{{o.icon}}" alt="" draggable="false" style="width: 18px; height: 18px; display: block; pointer-events: none"><span>{{o.short}}</span></button></sc-for><button class="rtune {{rtuneOn}}" onClick="{{rcOpen}}">{{rtuneTxt}}</button></div>
+<div class="tpbar {{tpbarOn}}"><sc-for list="{{openOpts}}" as="o" hint-placeholder-count="7"><button class="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.name}}" style="{{o.style}}"><img src="{{o.icon}}" alt="" draggable="false" style="width: 18px; height: 18px; display: block; pointer-events: none"><span>{{o.short}}</span></button></sc-for></div>
 <div class="swbk {{swOn}}" onClick="{{swClose}}"></div>
 <div class="swsh {{swOn}}" role="dialog" aria-label="Replace shot"><div class="swhd"><div><div class="swt">{{swTitle}}</div><div class="swsub">Pick the clip you want. The length and transition stay.</div></div><button class="swx" onClick="{{swClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
 <div class="swgrid"><sc-for list="{{swClips}}" as="c" hint-placeholder-count="6"><button class="swc {{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.name}}"><div class="th {{c.th}}"><sc-if value="{{c.tag}}" hint-placeholder-val="{{false}}"><span class="swtag {{c.tagCls}}">{{c.tag}}</span></sc-if></div><div class="swn"><b>{{c.name}}</b><i>{{c.dur}}</i></div></button></sc-for></div></div>
@@ -734,7 +734,7 @@ class Component extends DCLogic {
     const cm = parseFloat(getComputedStyle(ts).marginBottom) || 0, r = ts.getBoundingClientRect(), tbt = tb.getBoundingClientRect().top;
     const gap0 = tbt - r.bottom - cm, need = ph + 24, m = Math.max(0, Math.round(need - gap0));
     if (m !== this.lastTpm) { this.lastTpm = m; de.style.setProperty('--tpm', m + 'px'); }
-    const top = Math.round(tbt - gap0 - m + 10); if (top !== this.lastTpt) { this.lastTpt = top; de.style.setProperty('--tpt', top + 'px'); }
+    const top = Math.round(Math.min(tbt - ph - 12, r.bottom + 14)); if (top !== this.lastTpt) { this.lastTpt = top; de.style.setProperty('--tpt', top + 'px'); }
   }
   fsFlip() {
     const f = this.rootEl && this.rootEl.querySelector('[data-frame]'); if (!f) return; const r = f.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -2438,7 +2438,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       kit: KIT.map(k => ({
         name: k.name, short: k.short, sub: k.sub,
         on: (s.scope === 'one' ? cut && trans[target] === k.key : this.lookOf() === k.key) ? 'on' : '',
-        isCut: k.key === 'cut', isAuto: k.key === 'auto', isRamp: k.key === 'ramp', isSpeed: k.key === 'speed', useImg: k.key === 'slide', img: k.key === 'slide' ? tiUri('slide', '#F5F5F7') : '', isFlash: k.key === 'flash', isWhip: k.key === 'whip', isPunch: k.key === 'punch', isLeak: k.key === 'leak', isGlitch: k.key === 'glitch',
+        isCut: k.key === 'cut', isAuto: k.key === 'auto', isRamp: k.key === 'ramp', isSpeed: k.key === 'speed', useImg: k.key === 'slide', img: k.key === 'slide' ? tiUri('slide', (s.scope === 'one' ? cut && trans[target] === k.key : this.lookOf() === k.key) ? '#111111' : '#F5F5F7') : '', isFlash: k.key === 'flash', isWhip: k.key === 'whip', isPunch: k.key === 'punch', isLeak: k.key === 'leak', isGlitch: k.key === 'glitch',
         pick: () => {
           if (s.scope === 'one') {
             if (!cut) { this.say('Wait for the cut, then change a transition'); return; }
@@ -2483,7 +2483,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const kk = KIT.find(x => x.key === tr);
         const open = s.tpop === i1, flash = s.tflash === i1;
         const near = (g.start / total) < 0.12 ? 'left: -8px; transform: none;' : (g.start / total) > 0.88 ? 'right: -8px; left: auto; transform: none;' : 'left: 50%; transform: translateX(-50%);';
-        const choose = key => e => { if (e && e.stopPropagation) e.stopPropagation(); const a = trans.slice(); a[i1] = key; clearTimeout(this.tflT); this.setState({ trans: a, tpop: -1, tflash: i1, sel: i1, t: Math.max(0, segs[i1].start - 0.6), playing: true }); this.tflT = setTimeout(() => this.setState({ tflash: -1 }), 700); this.say((KIT.find(x => x.key === key) || {}).name + ' before shot ' + (i1 + 1)); };
+        const choose = key => e => { if (e && e.stopPropagation) e.stopPropagation(); if (trans[i1] === key && TCTL[key] && s.tpop >= 0) { this.rcK = i1; this.rcT = key; this.setState({ rcOpen: true, tpop: -1 }); this.rcPlay(); return; } const a = trans.slice(); a[i1] = key; clearTimeout(this.tflT); this.setState({ trans: a, tpop: -1, tflash: i1, sel: i1, t: Math.max(0, segs[i1].start - 0.6), playing: true }); this.tflT = setTimeout(() => this.setState({ tflash: -1 }), 700); this.say((KIT.find(x => x.key === key) || {}).name + ' before shot ' + (i1 + 1)); };
         return {
           num: i1 + 1, name: kk ? kk.name : 'Straight cut',
           wrap: 'position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: flex; align-items: center; justify-content: center; z-index: ' + (open ? 8 : 4) + '; ' + (s.tpop >= 0 && !open ? 'opacity: 0.28;' : '') + ' left: ' + (g.start / total) * 100 + '%; cursor: pointer;',
