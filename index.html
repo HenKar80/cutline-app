@@ -927,6 +927,7 @@ class Component extends DCLogic {
       if (this.music) return 'music is added (web export for now)';
       const tl = this.transList(segs.length), bad = tl.filter(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak', 'speed'].indexOf(x) < 0);
       if (bad.length) return (bad[0] === 'speed' ? 'Speed Ramp' : bad[0]) + ' is not native yet';
+      if (tl.some(x => x === 'speed') && !window.CutlineNative.speedRamp) return 'Speed Ramp needs the newest rebuild';
       if (tl.some(x => x && x !== 'cut' && x !== 'none') && !(window.CutlineNative.transitions && window.CutlineFX && window.CutlineFX.at && window.CutlineFX.win)) return 'app build has no native transitions';
       const k = segs.findIndex(g => !(lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || ''))); if (k >= 0) return 'shot ' + (k + 1) + ' is not a Photos original';
       return '';
