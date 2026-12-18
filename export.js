@@ -164,11 +164,12 @@ window.CutlineExport = (function () {
     if (enc) enc.configure(Object.assign({}, cfg, { latencyMode: 'realtime' }));
     const stats = { decoded: 0, seeked: 0, stale: 0, stuck: 0 };
     const smc = document.createElement('canvas'); smc.width = 48; smc.height = 27; const sm = smc.getContext('2d', { willReadFrequently: true });
-    const clips = {}, vids = {};
+    const clips = {}, vids = {}, useAlt = {};
     const getClip = async idx => {
       if (clips[idx] !== undefined) return clips[idx];
       let c = null;
-      try { let b = opts.blobs && opts.blobs[idx]; if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
+      try { let b = (useAlt[idx] && opts.alt && opts.alt[idx]) || (opts.blobs && opts.blobs[idx]); if (!b && !/^blob:|^data:/.test(opts.srcs[idx])) { try { b = await rangeBlob(opts.srcs[idx]); } catch (e0) { b = null; } } if (!b) b = await (await fetch(opts.srcs[idx])).blob(); c = await openClip(b); if (!(await canDecode(c))) c = null; } catch (e) { c = null; }
+      if (!c && !useAlt[idx] && opts.alt && opts.alt[idx]) { useAlt[idx] = true; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = 'cannot open original'; return getClip(idx); }
       return (clips[idx] = c);
     };
     const stage = (txt) => { if (opts.onStage) { try { opts.onStage(txt); } catch (e) {} } };
@@ -244,7 +245,7 @@ window.CutlineExport = (function () {
       const shiftOf = j => (window.CutlineFX && CutlineFX.srcShift ? CutlineFX.srcShift(segs, opts.trans, si, j / FP) : 0);
       const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · opening'; stage(curStage);
-      const c = await getClip(g.clip);
+      let c = await getClip(g.clip);
       curStage = 'shot ' + (si + 1) + '/' + segs.length + (c && !opts.forceSeek ? ' · decoding' : ' · slow seek');
       let j = fa, useSeek = !c || !!opts.forceSeek;
       if (c) {
@@ -281,7 +282,12 @@ window.CutlineExport = (function () {
           } catch (e) {
             if (e && e.message === 'cancelled') throw e;
             try { if (prev) prev.close(); } catch (e2) {} prev = null; stats.decErr = (stats.decErr || 0) + 1;
-            stats.lastErr = (e && e.message) || String(e); if (attempt === 1) { if (opts.strict) throw e; useSeek = true; } else await nap(150);
+            stats.lastErr = (e && e.message) || String(e);
+            if (attempt === 1) {
+              // the full-quality original cannot be decoded here: use this clip's editing copy for the rest of the export instead of failing everything
+              if (opts.alt && opts.alt[g.clip] && !useAlt[g.clip]) { useAlt[g.clip] = true; delete clips[g.clip]; stats.altUsed = (stats.altUsed || 0) + 1; stats.altWhy = stats.lastErr; const c2 = await getClip(g.clip); if (c2) { c = c2; curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · using copy'; stage(curStage); attempt = -1; continue; } }
+              if (opts.strict) throw e; useSeek = true;
+            } else await nap(150);
           }
         }
       }
@@ -326,7 +332,7 @@ window.CutlineExport = (function () {
     }
     muxer.finalize();
     Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); });
-    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, tEnc: Math.round(stats.tEnc || 0), tPaint: Math.round(stats.tPaint || 0), ms: Math.round(performance.now() - tStart), lastErr: stats.lastErr || '', seeked: stats.seeked, audio: !!aud };
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), width: W, height: H, frames, fps: FP, seconds: frames / FP, stale: stats.stale, stuck: stats.stuck, decoded: stats.decoded, decErr: stats.decErr || 0, tEnc: Math.round(stats.tEnc || 0), tPaint: Math.round(stats.tPaint || 0), ms: Math.round(performance.now() - tStart), lastErr: stats.lastErr || '', seeked: stats.seeked, altUsed: stats.altUsed || 0, altWhy: stats.altWhy || '', audio: !!aud };
   }
   return { render, probe, pickFps, FPS, rangeBlob };
 })();

@@ -334,7 +334,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6"></rect>
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" pathLength="100" style="stroke-dasharray: {{dash}}; transition: stroke-dasharray .6s linear; will-change: stroke-dasharray"></rect>
 </svg>
-<div style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 24px); text-align: center; padding: 10px 20px; border-radius: 24px; background: rgba(18,18,20,0.7); backdrop-filter: blur(16px); font-size: 17px; font-weight: 600; white-space: nowrap">{{expLabel}}<sc-if value="{{expStage}}" hint-placeholder-val="{{''}}"><div style="font-size: 12px; font-weight: 500; opacity: 0.6; margin-top: 3px; max-width: 300px; overflow: hidden; text-overflow: ellipsis">{{expStage}}</div></sc-if></div>
+<div style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 24px); text-align: center; padding: 10px 20px; border-radius: 24px; background: rgba(18,18,20,0.7); backdrop-filter: blur(16px); font-size: 17px; font-weight: 600; white-space: nowrap">{{expLabel}}<sc-if value="{{expStage}}" hint-placeholder-val="{{''}}"><div style="font-size: 12px; font-weight: 500; opacity: 0.6; margin-top: 3px; white-space: normal; min-width: 170px">{{expStage}}</div></sc-if></div>
 </sc-if>
 
 <sc-if value="{{analyzing}}" hint-placeholder-val="{{false}}">
@@ -896,8 +896,8 @@ class Component extends DCLogic {
     this.expCancel = false; this.lastCur = -1;
     this.keepAwake(true);
     this.expLive = false; this.expStage = ''; this.expBeat = Date.now(); if (opts0.mode === 0) this.lastExpErr = ''; this.setState({ exp: 0, playing: false });
-    const t0 = Date.now(); const tag = ['', 'editing copies', 'editing copies, slow'][opts0.mode];
-    window.CutlineExport.render({ forceSeek: opts0.mode === 2, strict: opts0.mode === 0 && lib.some(c => c.orig), onStage: t => { this.expStage = (tag ? tag + ' · ' : '') + t; this.expBeat = Date.now(); if (!this._expIv) this._expIv = setInterval(() => { if (this.state.exp >= 0 && !this.expLive) this.setState({ expTick: Date.now() }); }, 1000); },  segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: this.music ? { buffer: this.music.buf, offset: this.musicStart() } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) }).then(async r => {
+    const t0 = Date.now(); const tag = ['', 'copies', 'slow'][opts0.mode];
+    window.CutlineExport.render({ alt: fromOrig ? lib.map(c => (c.orig && c.file) || null) : null, forceSeek: opts0.mode === 2, strict: opts0.mode === 0 && lib.some(c => c.orig), onStage: t => { this.expStage = (tag ? tag + ' · ' : '') + t; this.expBeat = Date.now(); if (!this._expIv) this._expIv = setInterval(() => { if (this.state.exp >= 0 && !this.expLive) this.setState({ expTick: Date.now() }); }, 1000); },  segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: this.music ? { buffer: this.music.buf, offset: this.musicStart() } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) }).then(async r => {
       this.keepAwake(false);
       const blob = r.blob;
       // check the finished file: right length and frame rate, so a slow or wrong-speed export is caught here instead of in your gallery
@@ -906,13 +906,13 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (e && e.message === 'cancelled') { this.keepAwake(false); this.setState({ exp: -1 }); return; }
       const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
       if (opts0.mode < 2) {
         const nx = opts0.mode === 0 ? 1 : 2;
-        this.say(nx === 1 ? 'Full quality export stopped (' + why + '). Retrying from the editing copies, slightly lower quality.' : 'Retrying frame by frame, this is slower.', 6000);
+        this.say(nx === 1 ? 'Retrying with smaller copies.' : 'Retrying, a bit slower.', 6000);
         this.setState({ exp: 0 }); this.startExport({ mode: nx }); return;
       }
       this.keepAwake(false); this.setState({ exp: -1 }); this.say('Export problem: ' + why + '. Switching to live recording, keep the app open.', 8000); this.startExportLive();
