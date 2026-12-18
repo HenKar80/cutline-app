@@ -908,7 +908,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build E' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build F' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (e && e.message === 'cancelled') { this.keepAwake(false); this.setState({ exp: -1 }); return; }
       const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
@@ -925,7 +925,7 @@ class Component extends DCLogic {
     try {
       const lib = this.lib(); if (!(window.CutlineNative && window.CutlineNative.exportNative)) return 'app needs the rebuild';
       if (this.music) return 'music is added (web export for now)';
-      const tl = this.transList(segs.length), bad = tl.filter(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak'].indexOf(x) < 0);
+      const tl = this.transList(segs.length), bad = tl.filter(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak', 'speed'].indexOf(x) < 0);
       if (bad.length) return (bad[0] === 'speed' ? 'Speed Ramp' : bad[0]) + ' is not native yet';
       if (tl.some(x => x && x !== 'cut' && x !== 'none') && !(window.CutlineNative.transitions && window.CutlineFX && window.CutlineFX.at && window.CutlineFX.win)) return 'app build has no native transitions';
       const k = segs.findIndex(g => !(lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || ''))); if (k >= 0) return 'shot ' + (k + 1) + ' is not a Photos original';
@@ -940,8 +940,22 @@ class Component extends DCLogic {
       const ty = trans[ci]; if (!ty || ty === 'cut' || ty === 'none') continue;
       const w = FX.win(segs, trans, ci); if (w) cuts.push({ ci, t0: w.t0, t1: w.t1, dual: ty === 'slide' });
     }
-    if (!cuts.length) return { cuts: [], params: {}, total };
-    const ok = q => !!(q && q.zc && q.L && q.L.length <= 2 && q.ty && ['ramp', 'whip', 'slide', 'flash', 'leak'].indexOf(q.ty) >= 0);
+    if (!cuts.length) return { cuts: [], params: {}, maps: [], total };
+    // Speed Ramp: the footage itself changes speed around the cut. For each shot with a ramp, give the native side a timeline to source-time map in short pieces.
+    const maps = [], NP = 10;
+    for (let k = 0; k < segs.length; k++) {
+      const hd = k > 0 && trans[k] === 'speed' ? FX.win(segs, trans, k) : null, tl = k + 1 < segs.length && trans[k + 1] === 'speed' ? FX.win(segs, trans, k + 1) : null;
+      if (!hd && !tl) continue;
+      const g = segs[k], end = g.start + g.len, cd = (this.lib()[g.clip].dur || 8) - 0.05;
+      const src = t => Math.max(0, Math.min(cd, g.off + (t - g.start) + FX.srcShift(segs, trans, k, t)));
+      const cuts2 = [g.start]; if (hd) for (let i = 1; i <= NP; i++) cuts2.push(g.start + (Math.min(hd.t1, end) - g.start) * i / NP);
+      const midStart = cuts2[cuts2.length - 1], tailStart = tl ? Math.max(midStart, tl.t0) : end;
+      if (tailStart > midStart + 1e-4) cuts2.push(tailStart);
+      if (tl) for (let i = 1; i <= NP; i++) cuts2.push(tailStart + (end - tailStart) * i / NP);
+      const pieces = []; for (let i = 0; i + 1 < cuts2.length; i++) { const a0 = cuts2[i], b0 = cuts2[i + 1]; if (b0 - a0 < 1e-4) continue; pieces.push([+a0.toFixed(5), +b0.toFixed(5), +src(a0).toFixed(5), +src(b0).toFixed(5)]); }
+      maps.push({ k, pieces });
+    }
+    const ok = q => !!(q && q.zc && q.L && q.L.length <= 2 && q.ty && ['ramp', 'whip', 'slide', 'flash', 'leak', 'speed'].indexOf(q.ty) >= 0);
     const pack = p => {
       const v = new Array(35).fill(0), vel = p.vel || 0, blurred = (p.zb || 0) > 0.004 || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002;
       v[0] = p.neg || 0; v[1] = p.bw || 0; v[2] = p.contrast || 0; v[3] = p.flash || 0; v[4] = p.expo || 0; v[5] = p.bx || 0; v[6] = p.by || 0; v[7] = p.zb || 0; v[8] = blurred ? 1 : 0;
@@ -956,7 +970,7 @@ class Component extends DCLogic {
       for (let m = 0; m < Mx; m++) { let pe = e; if (Mx > 1) { const q = FX.at(segs, trans, (j + ((m + 0.5) / Mx - 0.5) * 0.5) / fps); if (ok(q) && q.ty === e.ty) pe = q; } arr.push(pack(pe)); }
       params[j] = arr;
     }
-    return { cuts, params, total };
+    return { cuts, params, maps, total };
   }
   // sends the whole job (shots, cuts, per-frame transition settings) straight to the native side, so it works with any rebuilt app
   nativeRun(job, onProgress) {
@@ -985,7 +999,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build E · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build F · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(e => {
       this.keepAwake(false); const why = (e && e.message) || String(e); this.setState({ exp: -1 });
       if (this.state.res === '4k' && !low) { this._nativeNote = '4K native failed (' + why.slice(0, 80) + '), tried 1080p'; this.say('Trying a lighter native export', 4000); setTimeout(() => this.startExportNative(segs, true), 80); return; }
