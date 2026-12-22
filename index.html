@@ -13,6 +13,7 @@
 <script src="./music.js"></script>
 <script src="./sfx.js"></script>
 <script src="./export.js"></script>
+<script src="./scrub.js"></script>
 </head>
 <body>
 <x-dc>
@@ -328,7 +329,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{fsOn}}" hint-placeholder-val="{{false}}"><button class="fsx" onClick="{{fsClose}}" aria-label="Close fullscreen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
 <div style="position: absolute; inset: 0; {{fx}}">
 <sc-for list="{{vids}}" as="v" hint-placeholder-count="8"><video data-v="{{v.i}}" class="fill" src="{{v.src}}" autoplay muted loop playsinline style="{{v.style}}"></video></sc-for>
-<canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas><canvas class="zbg" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
+<canvas class="scb fill" style="display: none; pointer-events: none"></canvas><canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas><canvas class="zbg" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
 </div>
 <sc-if value="{{exporting}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; pointer-events: none; background: rgba(10,10,12,0.5)"></div>
@@ -803,13 +804,79 @@ class Component extends DCLogic {
     const ent = { key, t0: w.t0, fr: [], W, H, done: false, fail: false }; ent.bytes = W * H * 4 * nfr; { const B = this._pcm, ks = Object.keys(B).sort((x, y) => Math.abs(B[y].t0 - this.state.t) - Math.abs(B[x].t0 - this.state.t)); let tot = ent.bytes; ks.forEach(k => { tot += B[k].bytes || 0; }); for (let q = 0; q < ks.length && tot > 130e6; q++) { tot -= B[ks[q]].bytes || 0; delete B[ks[q]]; } this._pcMax = Math.max(1, Math.floor(130e6 / ent.bytes)); }
     this._pcm[key] = ent; const lib = this.lib();
     const sg = segs.map(g => Object.assign({}, g));
-    ent.pr = EX.render({ segs: sg, trans: tr.slice(), srcs: lib.map(c => c.src), blobs: lib.map(c => c.file || null), fps: 30, W, H, range: [Math.max(0, w.t0), w.t1], sink: (j, cv) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', { alpha: false }).drawImage(cv, 0, 0); ent.fr[j - Math.round(Math.max(0, w.t0) * 30)] = c; }, isCancelled: () => false })
+    ent.pr = EX.render({ segs: sg, trans: tr.slice(), srcs: lib.map(c => c.src), blobs: lib.map(c => c.file || null), fps: 30, W, H, range: [Math.max(0, w.t0), w.t1], sink: (j, cv) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', { alpha: false }).drawImage(cv, 0, 0); ent.fr[j - Math.round(Math.max(0, w.t0) * 30)] = c; }, isCancelled: () => this.state.playing || this._scOk === false || this.state.exp >= 0 })   // never compete with playback or with the finger
       .then(() => { ent.t0 = Math.round(Math.max(0, w.t0) * 30) / 30; ent.done = ent.fr.length > 2 && ent.fr.every(Boolean); ent.fail = !ent.done; return ent; })
-      .catch(() => { ent.fail = true; return ent; });
+      .catch(e => { ent.fail = true; if (e && e.message === 'cancelled') delete this._pcm[key]; return ent; });
     return ent.pr;
+  }
+  // ---- moving back and forth: the picture follows the finger from ready-made frames (scrub.js), then settles on the exact frame ----
+  scrubTo(t) {
+    const s = this.state, segs = this.build(), now = performance.now(); let a = 0, b = 0; segs.forEach((g, k) => { if (s.t >= g.start) a = k; if (t >= g.start) b = k; });
+    // moving only redraws the picture; the rest of the screen catches up when the shot changes or a few times a second
+    if (!s.playing && a === b && now - (this._scR || 0) < 120) { s.t = t; return; }
+    this._scR = now; this.setState({ t, playing: false });
+  }
+  srcAt(segs, tr, k, t) {
+    const g = segs[k], FX = window.CutlineFX, cd = this.lib()[g.clip].dur || 8; let x = g.off + Math.max(0, Math.min(g.len, t - g.start));
+    if (tr[k] === 'speed' || tr[k + 1] === 'speed') { try { x += (FX && FX.srcShift ? FX.srcShift(segs, tr, k, t) : 0) || 0; } catch (e) {} }
+    return Math.max(0, Math.min(cd - 0.05, x));
+  }
+  scrubPic(segs, tr, k, t) { const S = this._scS, g = segs[k]; return S && g ? S.get(this.lib()[g.clip].src, this.srcAt(segs, tr, k, t)) : null; }
+  // The first transition used to stall while the GPU program was being built. Build and run it once up front, while the clips are being analysed.
+  warmGL() {
+    const c = this.rootEl.querySelector('canvas.zbg'), FX = window.CutlineFX; if (!c || !c.parentElement.clientWidth || !FX || this._glOff || !window.CutlineGL || !CutlineGL.supported()) return;
+    this._gw = true;
+    try {
+      if (!this._g || this._g.canvas !== c) this._g = this.newGL(c); if (!this._g) return;
+      const d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(c.parentElement.clientWidth * d), H = Math.round(c.parentElement.clientHeight * d), x = document.createElement('canvas'); x.width = 36; x.height = 64; x.getContext('2d').fillRect(0, 0, 36, 64);
+      ['ramp', 'whip', 'slide', 'flash', 'leak'].forEach(ty => { const p = FX.at([{ slot: 0, clip: 0, off: 0, start: 0, len: 2 }, { slot: 1, clip: 1, off: 0, start: 2, len: 2 }], ['none', ty], 2.02); if (!p.zc || !p.L) return; this._g.clear('out'); this._g.clear('in'); p.L.forEach(l => this._g.set(l.w, x, 36, 64, 0)); this._g.draw(p, W, H, p.L.length > 1 ? 28 : 24, 1, true); });
+      this._g.gl.flush();
+    } catch (e) { this._glWarmErr = String(e && e.message || e); }
+  }
+  newGL(c) {
+    if (!c._cl) { c._cl = 1; c.addEventListener('webglcontextlost', e => { e.preventDefault(); this._g = null; this._glLost = true; }); c.addEventListener('webglcontextrestored', () => { this._glLost = false; this._g = null; }); }
+    return CutlineGL.create(c);
+  }
+  scrubFrame() {
+    const s = this.state, root = this.rootEl, scb = root.querySelector('canvas.scb'); if (!scb || !window.CutlineScrub) return;
+    if (s.step === 'edit' && !this._gw) this.warmGL();
+    const hide = () => { if (scb.style.display !== 'none') scb.style.display = 'none'; };
+    if (s.phase !== 'cut' || s.step !== 'edit' || s.trim || s.exp >= 0) { this._scT = undefined; this._scOk = true; return hide(); }
+    const segs = this.build(), tr = this.transList(segs.length), t = s.t, now = performance.now(), S = this._scS = this._scS || new CutlineScrub.Store(); if (!segs.length) return;
+    let cur = 0; segs.forEach((g, k) => { if (t >= g.start) cur = k; });
+    const g = segs[cur], lib = this.lib(), v = root.querySelector('video[data-v="' + g.clip + '"]'), want = this.srcAt(segs, tr, cur, t);
+    if (s.playing) {
+      // the still stays up until the player shows the same moment, so starting never flashes another frame
+      if (!this._scOk || scb.style.display !== 'none') { if ((v && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - want) < 0.3) || now - (this._scPl = this._scPl || now) > 500) { hide(); this._scOk = true; this._scPl = 0; } }
+      this._scT = undefined; return;
+    }
+    this._scPl = 0; if (!v) return hide();
+    if (this._scT === undefined) { this._scT = t; this._scK = cur; this._scOk = v.readyState < 1 || Math.abs(v.currentTime - want) < 0.25; this._scAt = now; this._scQ = now; }
+    if (t !== this._scT || segs !== this._scG) { if (t !== this._scT || Math.abs(v.currentTime - want) > 0.25) { this._scOk = false; this._scAt = now; this._scQ = now; this._scN = 0; this.lastCur = -1; } this._scT = t; this._scG = segs; }
+    if (cur !== this._scK) { this._scK = cur; this.setState({ t }); }
+    if (!this._scOk) {
+      const moving = now - this._scAt < 100, pic = S.get(lib[g.clip].src, want);
+      if (pic) { if (scb.width !== pic.width || scb.height !== pic.height) { scb.width = pic.width; scb.height = pic.height; } if (this._scP !== pic || scb.style.display === 'none') { scb.getContext('2d', { alpha: false }).drawImage(pic, 0, 0); this._scP = pic; } if (scb.style.display !== 'block') scb.style.display = 'block'; }
+      else if (!S.has(lib[g.clip].src, want)) hide();
+      // look a little ahead in both directions so the next pictures are already unpacked
+      for (let q = 1; q <= 5; q++) { S.get(lib[g.clip].src, want + q / CutlineScrub.FPS); S.get(lib[g.clip].src, want - q / CutlineScrub.FPS); }
+      // one seek at a time: a new one only starts when the last has landed, so they never pile up
+      const off = Math.abs(v.currentTime - want);
+      if ((!moving || !pic) && !v.seeking && off > 0.02 && v.readyState > 0) { try { v.currentTime = want; } catch (e) {} this._scN = 0; }
+      else if (!moving && !v.seeking && v.readyState >= 2 && ++this._scN > 3) { this._scOk = true; hide(); this.setState({ t }); }
+      if (!moving && now - this._scAt > 2500) { this._scOk = true; hide(); }
+      return;
+    }
+    // idle: prepare the shots nearest the playhead
+    if (now - (this._scQ || 0) > 350 && !this._pcBusy && !s.dragging && window.VideoDecoder && window.CutlineExport) {
+      const used = {}; segs.forEach(x => { used[lib[x.clip].src] = 1; }); if (!S.trim(used)) return;
+      let best = null; segs.forEach((x, k) => { const l = lib[x.clip]; if (!l.src || l.broken) return; const m = S.missing(l.src, x.off, Math.min(x.off + x.len, (l.dur || 8) - 0.05)); if (!m) return; const d = k === cur ? 0 : Math.min(Math.abs(x.start - t), Math.abs(x.start + x.len - t)); if (!best || d < best.d) best = { d, l, m }; });
+      if (best) { this._pcBusy = true; const src = best.l.src, done = () => { this._pcBusy = false; }; S.fill(src, best.l.file, best.l.asp || 1.78, best.m, () => this.state.playing || !this._scOk || this.state.exp >= 0 || !!this.state.trim).then(done, done); }
+    }
   }
   zbFrame() {
     this.zbRaf = requestAnimationFrame(() => this.zbFrame());
+    if (this.rootEl) { try { this.scrubFrame(); } catch (e) { this._scErr = String(e && e.message || e); } }
     const root = this.rootEl, s = this.state, FX = window.CutlineFX; if (!root || !FX) return;
     const cv = root.querySelector('canvas.zbc'); if (!cv) return;
     const gcv = root.querySelector('canvas.zbg');
@@ -821,7 +888,7 @@ class Component extends DCLogic {
     const p = FX.at(segs, tr, t);
     if (!p.zc || !p.L) {
       // while paused and idle, quietly pre-render the transitions nearest the playhead (never while playing: that would steal frames)
-      if (!s.playing && !s.dragging && !this._pcBusy) {
+      if (!s.playing && !s.dragging && !this._pcBusy && this._scOk !== false) {
         const w = this._pcw = this._pcw || { at: performance.now(), t }; if (Math.abs(w.t - t) > 0.02) { w.t = t; w.at = performance.now(); }
         if (performance.now() - w.at > 500) {
           const cand = [], live = {}; for (let k = 1; k < segs.length; k++) { if (tr[k] && tr[k] !== 'cut' && tr[k] !== 'none' && !(!this._glOff && window.CutlineGL && CutlineGL.TYPES[tr[k]] && tr[k] !== 'speed' && CutlineGL.supported())) { const key = this.pcKey(segs, tr, k); if (key) { live[key] = 1; cand.push([Math.abs(segs[k].start - t), k, key]); } } }
@@ -834,35 +901,37 @@ class Component extends DCLogic {
       return hide();
     }
     // GPU path: live multi-tap blur on the GPU for every shader transition, no frame cache needed
-    if (gcv && !this._glOff && window.CutlineGL && CutlineGL.TYPES[p.ty] && !p.remap && p.L.length <= 2 && CutlineGL.supported()) {
+    if (gcv && !this._glOff && !this._glLost && window.CutlineGL && CutlineGL.TYPES[p.ty] && !p.remap && p.L.length <= 2 && CutlineGL.supported()) {
       try {
         const vv2 = w => root.querySelector('video[data-v="' + (segs[w === 'out' ? p.ci - 1 : p.ci] || {}).clip + '"]');
         const need = []; p.L.forEach(l => { if (need.indexOf(l.w) < 0) need.push(l.w); });
-        const vids2 = need.map(w => [w, vv2(w)]); const ready = vids2.every(x => x[1] && x[1].readyState >= 2 && x[1].videoWidth);
+        const still = w => s.playing ? null : this.scrubPic(segs, tr, w === 'out' ? p.ci - 1 : p.ci, t);
+        const vids2 = need.map(w => [w, still(w) || vv2(w)]); const ready = vids2.every(x => x[1] && (x[1].getContext ? true : x[1].readyState >= 2 && x[1].videoWidth));
         if (ready) {
-          if (!this._g || this._g.canvas !== gcv) this._g = CutlineGL.create(gcv);
+          if (!this._g || this._g.canvas !== gcv) this._g = this.newGL(gcv);
           const dpr2 = Math.min(2, window.devicePixelRatio || 1), cw2 = gcv.parentElement.clientWidth, ch2 = gcv.parentElement.clientHeight;
           if (this._g && cw2 && ch2) {
             // preview only: if this phone cannot keep up, draw the moving part a little smaller instead of dropping frames
             const nowG = performance.now(), gap = nowG - (this._gqAt || 0); this._gqAt = nowG; this._gq = this._gq || 1;
-            if (s.playing && gap < 150) { this._gqA = (this._gqA || 16) * 0.9 + gap * 0.1; if (++this._gqN > 14 && this._gqA > 40 && this._gq > 0.7) { this._gq = Math.max(0.7, this._gq - 0.15); this._gqN = 0; this._gqA = 16; } } else { this._gqN = 0; this._gqA = 16; }
-            const W2 = Math.round(cw2 * dpr2 * this._gq), H2 = Math.round(ch2 * dpr2 * this._gq);
+            if (s.playing && this._gqC === p.ci) { this._gqA = (this._gqA || 16) * 0.85 + Math.min(200, gap) * 0.15; if (++this._gqN > 5 && this._gqA > 40 && this._gq > 0.5) { this._gq = Math.max(0.5, this._gq - 0.2); this._gqN = 0; this._gqA = 16; } } else { this._gqN = 0; this._gqA = 16; } this._gqC = s.playing ? p.ci : -1;
+            const mv = !s.playing && this._scOk === false, q2 = mv ? 0.5 : this._gq;   // while the finger moves, light and quick; full quality the moment it rests
+            const W2 = Math.round(cw2 * dpr2 * q2), H2 = Math.round(ch2 * dpr2 * q2);
             this._g.clear('out'); this._g.clear('in');
-            vids2.forEach(x => this._g.set(x[0], x[1], x[1].videoWidth, x[1].videoHeight, 0));
-            if (this._g.draw(p, W2, H2, p.L.length > 1 ? 28 : 24, 1, true)) { if (gcv.style.display !== 'block') gcv.style.display = 'block'; if (cv.style.display !== 'none') cv.style.display = 'none'; this._pcOnAt = performance.now(); return; }
+            vids2.forEach(x => this._g.set(x[0], x[1], x[1].videoWidth || x[1].width, x[1].videoHeight || x[1].height, 0));
+            if (this._g.draw(p, W2, H2, mv ? 12 : p.L.length > 1 ? 28 : 24, 1, true)) { if (gcv.style.display !== 'block') gcv.style.display = 'block'; if (cv.style.display !== 'none') cv.style.display = 'none'; this._pcOnAt = performance.now(); return; }
           }
         }
       } catch (e) { this._glOff = true; this._glErr = String(e && e.message || e); }
     }
     { const key = this.pcKey(segs, tr, p.ci), ent = this._pcm && this._pcm[key];
       if (ent && ent.done) { const idx = Math.max(0, Math.min(ent.fr.length - 1, Math.round((t - ent.t0) * 30))); if (cv.width !== ent.W || cv.height !== ent.H) { cv.width = ent.W; cv.height = ent.H; } cv.getContext('2d', { alpha: false }).drawImage(ent.fr[idx], 0, 0); this._pcOnAt = performance.now(); if (cv.style.display !== 'block') cv.style.display = 'block'; return; }
-      if (!ent && !this._pcBusy && s.playing === false) { this._pcBusy = true; const done = () => { this._pcBusy = false; }; this.pcStart(segs, tr, p.ci).then(done, done); } }
-    const vid = si => { const g = segs[si]; return g ? root.querySelector('video[data-v="' + g.clip + '"]') : null; };
-    const ok = v => v && v.readyState >= 2 && v.videoWidth;
+      if (!ent && !this._pcBusy && s.playing === false && this._scOk !== false && performance.now() - (this._scQ || 0) > 350) { this._pcBusy = true; const done = () => { this._pcBusy = false; }; this.pcStart(segs, tr, p.ci).then(done, done); } }
+    const vid = si => { const g = segs[si], pic = g && !s.playing ? this.scrubPic(segs, tr, si, t) : null; return pic ? pic : g ? root.querySelector('video[data-v="' + g.clip + '"]') : null; };
+    const ok = v => v && (v.getContext || (v.readyState >= 2 && v.videoWidth));
     const dpr = Math.min(1.5, window.devicePixelRatio || 1), cw = cv.parentElement.clientWidth, ch = cv.parentElement.clientHeight; if (!cw || !ch) return hide();
     const rsc = p.dual ? 0.6 : 1, W = Math.round(cw * dpr * rsc), H = Math.round(ch * dpr * rsc); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     this._zs = this._zs || {};
-    const mk = (v, key) => { const va = v.videoWidth / v.videoHeight, ta = W / H; let sw = v.videoWidth, sh = v.videoHeight; if (va > ta) sw = sh * ta; else sh = sw / ta; const sx = (v.videoWidth - sw) / 2, sy = (v.videoHeight - sh) / 2;
+    const mk = (v, key) => { const vw0 = v.videoWidth || v.width, vh0 = v.videoHeight || v.height, va = vw0 / vh0, ta = W / H; let sw = vw0, sh = vh0; if (va > ta) sw = sh * ta; else sh = sw / ta; const sx = (vw0 - sw) / 2, sy = (vh0 - sh) / 2;
       // snapshot the video once per frame, then every blur pass draws from the cheap snapshot instead of re-reading the video
       let sc2 = this._zs[key]; if (!sc2) sc2 = this._zs[key] = document.createElement('canvas'); if (sc2.width !== W || sc2.height !== H) { sc2.width = W; sc2.height = H; }
       try { sc2.getContext('2d', { alpha: false }).drawImage(v, sx, sy, sw, sh, 0, 0, W, H); } catch (e) {}
@@ -915,9 +984,9 @@ class Component extends DCLogic {
       if (!on(e)) return; const el = e.target;
       if (Math.abs(el.scrollLeft - (this.lastSet === undefined ? -99 : this.lastSet)) < 1.5) return;
       const host = el.querySelector('.tlin'), total = this.curTotal || 0; if (!host || !total) return;
-      this.lastUserScroll = performance.now();
+      this.lastUserScroll = performance.now(); this.lastSet = undefined;
       const t = Math.max(0, Math.min(total - 0.05, (el.scrollLeft / host.clientWidth) * total));
-      this.setState({ t, playing: false });
+      this.scrubTo(t);
     }, true);
     const st = e => { if (e.target.closest && e.target.closest('.tlsec.cmode')) { this.cEnd(); this.tdrag = true; if (this.state.playing) this.setState({ playing: false }); } };
     const en = () => { this.tdrag = false; };
@@ -964,7 +1033,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build M' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build N' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (this.expCancel || (e && e.message === 'cancelled')) { this.expCancelled(); return; }
       const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
@@ -1076,7 +1145,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build M · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build N · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -1448,7 +1517,7 @@ class Component extends DCLogic {
       this.setState({ k, p, n });
       return;
     }
-    if (!s.playing) { this._sfxPrev = undefined; if (s.phase === 'cut' && n % 5 !== 0) { s.n = n; return; } this.setState({ n }); return; }
+    if (!s.playing) { this._sfxPrev = undefined; if (s.phase === 'cut' && (n % 5 !== 0 || performance.now() - (this.lastUserScroll || 0) < 150)) { s.n = n; return; } this.setState({ n }); return; }
     const total = s.phase === 'cut' ? this.cutTotal() : 8;
     const nowT = performance.now(); const dtS = Math.min(0.25, Math.max(0.005, (nowT - (this.lastTickAt || nowT)) / 1000)); this.lastTickAt = nowT;
     let t = s.t + dtS;
@@ -2663,7 +2732,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       headDown: e => {
         if (this.rootEl && this.rootEl.querySelector('.tlsec.cmode')) return;
         const host = this.rootEl && this.rootEl.querySelector('.tlin'); if (!host) return; e.preventDefault();
-        const was = this.state.playing; const move = ev => { const r = host.getBoundingClientRect(); this.setState({ t: Math.max(0, Math.min(total - 0.05, ((ev.clientX - r.left) / r.width) * total)), playing: false }); };
+        const was = this.state.playing; const move = ev => { const r = host.getBoundingClientRect(); this.scrubTo(Math.max(0, Math.min(total - 0.05, ((ev.clientX - r.left) / r.width) * total))); };
         this.rootEl.classList.add('tgrab'); move(e);
         const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); this.rootEl.classList.remove('tgrab'); };
         window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -2673,7 +2742,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const el = this.rootEl && this.rootEl.querySelector('.tlsec.cmode'); if (!el) return; e.preventDefault(); e.stopPropagation();
         this.cEnd(); this.tdrag = true; if (this.state.playing) this.setState({ playing: false });
         const x0 = e.clientX, s0 = el.scrollLeft;
-        const mv = ev => { el.scrollLeft = s0 + (ev.clientX - x0); this.lastUserScroll = performance.now(); const host = el.querySelector('.tlin'), tot = this.curTotal || 1; this.setState({ t: Math.max(0, Math.min(tot - 0.05, (el.scrollLeft / host.clientWidth) * tot)), playing: false }); };
+        const mv = ev => { el.scrollLeft = s0 + (ev.clientX - x0); this.lastUserScroll = performance.now(); const host = el.querySelector('.tlin'), tot = this.curTotal || 1; this.scrubTo(Math.max(0, Math.min(tot - 0.05, (el.scrollLeft / host.clientWidth) * tot))); };
         const up = () => { this.tdrag = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },

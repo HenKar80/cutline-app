@@ -137,6 +137,7 @@ window.CutlineExport = (function () {
     return null;
   }
   // opts: segs [{clip,start,len,off}], trans [], srcs [url per clip], blobs [Blob|File per clip], fps, vertical, onProgress(0..1), isCancelled()
+  let prevGL = null;   // previews share one GPU context: phones only allow a handful, and making one is slow
   async function render(opts) {
     if (!window.VideoEncoder || !window.VideoFrame || !window.Mp4Muxer) throw new Error('unsupported');
     const FP = opts.fps || FPS;
@@ -216,7 +217,7 @@ window.CutlineExport = (function () {
     // GPU path for Zoom Flow and Whip Pan: multi-tap blur on the GPU with sub-frame accumulation (a 180 degree shutter), drawn into the export canvas
     let glx;
     const glPaint = (src, dw, dh, rot, eff, j) => {
-      if (glx === undefined) { glx = null; try { if (window.CutlineGL && CutlineGL.supported()) { const gc = document.createElement('canvas'); gc.width = W; gc.height = H; glx = CutlineGL.create(gc); } } catch (e) { glx = null; } }
+      if (glx === undefined) { glx = null; try { if (window.CutlineGL && CutlineGL.supported()) { if (SINK && prevGL && !prevGL.gl.isContextLost()) glx = prevGL; else { const gc = document.createElement('canvas'); gc.width = W; gc.height = H; glx = CutlineGL.create(gc); if (SINK) prevGL = glx; } if (glx) { glx._n = 0; glx._s = 0; } } } catch (e) { glx = null; } }
       if (!glx) return false;
       const t0g = performance.now();
       glx.clear('out'); glx.clear('in');
@@ -314,13 +315,13 @@ window.CutlineExport = (function () {
                 if (isH) stats.hdrKept = (stats.hdrKept || 0) + 1;
               }
               if (!prev) { prev = f; return; }
-              await emitTo(tsec, f); try { if (prev0) prev0.close(); } catch (e9) {} prev0 = prev; prev = f;
+              try { await emitTo(tsec, f); } catch (e9) { try { f.close(); } catch (e8) {} throw e9; } try { if (prev0) prev0.close(); } catch (e9) {} prev0 = prev; prev = f;
             });
             if (prev) { await emitTo(Infinity); prev.close(); prev = null; try { if (prev0) prev0.close(); } catch (e9) {} prev0 = null; }
             else throw new Error('decoder produced no frames');
             break;
           } catch (e) {
-            if (e && e.message === 'cancelled') throw e;
+            if (e && e.message === 'cancelled') { [prev, prev0].forEach(x => { try { if (x) x.close(); } catch (e2) {} }); throw e; }
             try { if (prev) prev.close(); } catch (e2) {} prev = null; try { if (prev0) prev0.close(); } catch (e2) {} prev0 = null; stats.decErr = (stats.decErr || 0) + 1;
             stats.lastErr = (e && e.message) || String(e);
             if (e && e.hdr) attempt = 1;
