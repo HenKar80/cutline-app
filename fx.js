@@ -22,7 +22,7 @@ window.CutlineFX = (function () {
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
     speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
-    flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 70, negStr: 100, contrast: 60, expo: 0 }
+    flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 0, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
   const cfgs = {}; Object.keys(DEF).forEach(k => { cfgs[k] = Object.assign({}, DEF[k]); });
@@ -108,7 +108,8 @@ window.CutlineFX = (function () {
       if (u > uc) env = Math.max(env * 0, 1 * Math.exp(-Math.pow((u - uc) / (w * 1.35), 2) * 1.6)) * 1;
       env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
       p.zc = 1; p.ty = 'flash'; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
-      p.neg = (c.negStr / 100) * env; p.bw = bw ? clamp((env - 0.03) / 0.22, 0, 1) : 0;   // fully black and white as soon as the negative starts, so no blue x-ray tint p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
+      p.neg = (c.negStr / 100) * env; p.bw = bw ? clamp((env - 0.03) / 0.22, 0, 1) : 0;   // fully black and white as soon as the negative starts, so no blue x-ray tint
+      p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
     } else if (type === 'speed') {
       const c = cfgs.speed, out = rel < 0, x = out ? (rel + sp.pre) / sp.pre : rel / sp.post, v = speedAt(out ? 'out' : 'in', x), sh = speedShape();
       const peak = Math.max(sh.vo, sh.vi), fastness = clamp((v - 1) / Math.max(0.01, peak - 1), 0, 1), env = out ? Math.pow(clamp(x, 0, 1), 1.5) : Math.pow(1 - clamp(x, 0, 1), 1.5);
