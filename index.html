@@ -2474,7 +2474,7 @@ class Component extends DCLogic {
     const key = i + '|' + l.src;
     if (this.fmap[key] !== undefined) { if (urgent) { const k = this.fq.findIndex(j => j.key === key); if (k > 0) this.fq.unshift(this.fq.splice(k, 1)[0]); } return; }
     this.fmap[key] = null;
-    const job = { key, src: l.src, d: l.dur || 8, sz: l.file && l.file.size ? l.file.size : 0 };
+    const job = { key, gen: this.gen, src: l.src, d: l.dur || 8, sz: l.file && l.file.size ? l.file.size : 0 };
     if (urgent) this.fq.unshift(job); else { this.fq.push(job); this.fq.sort((x, y) => x.sz - y.sz); }
     this.pumpFrames();
   }
@@ -2499,7 +2499,7 @@ class Component extends DCLogic {
   async frameWorker() {
     const W = 288, H = 180, N = 24;
     const order = [12]; [6, 3, 1].forEach(st => { for (let j = 0; j < N; j += st) if (order.indexOf(j) < 0) order.push(j); });
-    const job = this.fq.shift(); if (!job) return;
+    const job = this.fq.shift(); if (!job) return; const old = () => job.gen !== this.gen;   // another film was opened: stop, so its pictures do not have to wait
     const rec = { d: job.d, N, arr: [], urls: [], done: false };
     const fill = () => {
       const have = []; for (let j = 0; j < N; j++) if (rec.arr[j]) have.push(j); if (!have.length) return;
@@ -2514,9 +2514,10 @@ class Component extends DCLogic {
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       let k = 0;
       for (const j of order) {
+        if (old()) break;
         if (k >= 4 && this.isMobile()) { const w0 = Date.now(); while (this.state.step === 'edit' && this.state.phase === 'cut' && this.state.playing && Date.now() - w0 < 700) await new Promise(r => setTimeout(r, 100)); }   // playback goes first
         const t0 = Math.min(d - 0.05, (j + 0.5) / N * d);
-        const p = once('seeked', 3500); try { v.currentTime = t0; } catch (e) {} await p; await this.rvfc(v, 900);
+        const p = once('seeked', 3500); try { v.currentTime = t0; } catch (e) {} await p; if (old()) break; await this.rvfc(v, 900);
         const vw = v.videoWidth, vh = v.videoHeight; if (!vw) break;
         let tries = 0; while (this.blackFrame(v) && tries < 2) { tries++; const p2 = once('seeked', 3500); try { v.currentTime = Math.min(d - 0.05, t0 + 0.2 * tries); } catch (e) {} await p2; await this.rvfc(v, 900); }
         if (this.blackFrame(v)) continue;
@@ -2533,6 +2534,7 @@ class Component extends DCLogic {
       }
       v.removeAttribute('src'); v.load();
     } catch (e) {}
+    if (old()) return;
     rec.done = true; this.fmap[job.key] = rec.urls.length ? rec : { d: rec.d, urls: [], done: true };
     try { const sh = (rec.sh || []).filter(v => v !== undefined); if (sh.length >= 8) { const med = sh.slice().sort((p, q) => p - q)[sh.length >> 1]; this.qmap = this.qmap || {}; this.qmap[job.key] = { N, d: rec.d, bad: Array.from({ length: N }, (_, j) => rec.sh[j] !== undefined && rec.sh[j] < 0.62 * med) }; this.qver = (this.qver || 0) + 1; } } catch (e) {}
     this.setState({ fv: (this.state.fv || 0) + 1 });
