@@ -784,13 +784,17 @@ class Component extends DCLogic {
   // an opened film starts to play when its picture is there, not before
   // that still lies over the player until the film really moves: the iPhone shows black while a video is getting ready
   stillShow(still, clip, gen) {
-    const h = document.documentElement, t0 = performance.now(), c = this.lib()[clip]; let was = false, f0 = -1;
+    const h = document.documentElement, t0 = performance.now(), c = this.lib()[clip]; let was = false, f0 = -1, rw = null;
     this._hold = true; h.style.setProperty('--stl', 'url(' + still + ')'); h.style.setProperty('--stly', (50 + 50 * (c ? this.cropY(c) : 0)).toFixed(1) + '%'); h.classList.add('stl');
     const f = () => {
       const s = this.state, el = this.pvOn ? this.pvEl() : this.rootEl && this.rootEl.querySelector('video[data-v="' + clip + '"]'), o = (this.build()[0] || {}).off || 0; was = was || s.playing; if (el && el.np && f0 < 0) f0 = el.frames;
       const moves = s.playing && el && !el.seeking && el.readyState >= 2 && !el.paused && el.currentTime > (this.pvOn ? 0 : o) + 0.06 && (!el.np || (el.run && el.frames > f0 + 2));
-      if (moves || gen !== this.gen || s.step !== 'edit' || (was && !s.playing) || s.t > 1.5 || this.tdrag || performance.now() - t0 > 9000) { this._hold = false; h.classList.remove('stl'); h.style.removeProperty('--stl'); h.style.removeProperty('--stly'); return; }
-      if (performance.now() - t0 > 6000) this._hold = false;
+      // it runs: go back to the very start under the still, and only then show it, so nothing of the first shot is missed
+      if (rw && rw.el !== el) { rw = null; this._rew = false; }
+      if (moves && !rw && this._hold) { rw = { el, at: performance.now(), f: el.np ? el.frames : 0 }; this._rew = true; el.pause(); try { el.currentTime = this.pvOn ? s.t : o; } catch (e) {} }
+      const back = rw && !el.seeking && el.readyState >= 2 && (!el.np || el.frames > rw.f || performance.now() - rw.at > 500);
+      if (back || (moves && !this._hold) || gen !== this.gen || s.step !== 'edit' || (was && !s.playing) || s.t > 1.5 || this.tdrag || performance.now() - t0 > 9000) { this._hold = this._rew = false; if (rw && s.playing && el === rw.el) { this.lastTickAt = performance.now(); const p = el.play(); if (p && p.catch) p.catch(() => {}); } this.vids(); h.classList.remove('stl'); h.style.removeProperty('--stl'); h.style.removeProperty('--stly'); return; }
+      if (performance.now() - t0 > 6000) this._hold = this._rew = false;
       setTimeout(f, 40);
     };
     f();
@@ -1060,6 +1064,7 @@ class Component extends DCLogic {
       if (el.currentTime < g.at + 0.02) return null;
       this.pvEng = null; this.pvOn = true; el.style.display = 'block'; this.vids(); this._pvT = undefined; this.lastCur = -1; this.deck = null; return (this._pvT = Math.max(t, el.currentTime));
     }
+    if (this._hold) { if (!this._rew) play(); return (this._pvT = s.t); }
     if (this._pvT === undefined ? Math.abs(s.t - el.currentTime) > 0.06 : Math.abs(s.t - this._pvT) > 0.001) { if (Math.abs(el.currentTime - s.t) > 0.04) { try { el.currentTime = s.t; } catch (e) {} } this._pvT = s.t; play(); return s.t; }   // jumped somewhere else while playing
     if (el.seeking) return (this._pvT = s.t);
     play(); if (el.ended || el.currentTime >= end) { try { el.currentTime = 0; } catch (e) {} this._pvT = 0; play(); return 0; }
@@ -1823,17 +1828,17 @@ class Component extends DCLogic {
     const play = this.state.step !== 'edit' || this.state.playing;
     const only = this.state.step === 'edit' && this.curVidIdx !== undefined ? String(this.curVidIdx) : null;
     const film = this.pvOn && this.pvOk(), fe = this.pvEl();
-    if (fe && fe.np) { if (fe.ready && fe.vol !== this.state.vc) { fe.vol = this.state.vc; fe.post('npVol', { v: fe.vol / 100 }); } } else if (fe) fe.muted = !(film && this.state.playing && this.state.vc > 0);
+    if (fe && fe.np) { if (fe.ready && fe.vol !== (this._hold ? 0 : this.state.vc)) { fe.vol = this._hold ? 0 : this.state.vc; fe.post('npVol', { v: fe.vol / 100 }); } } else if (fe) fe.muted = !(film && this.state.playing && this.state.vc > 0);
     this.rootEl.querySelectorAll('video').forEach(v => {
       if (v === fe || v.classList.contains('flm')) return; if (film && v.getAttribute('data-v') !== null) { const g = this._cg && this._cg.get(v); if (g) g.gain.value = 0; if (!v.paused) v.pause(); return; }
       const dv = v.getAttribute('data-v'), st0 = this.state;
       const live = dv !== null && st0.step === 'edit' && st0.phase === 'cut' && st0.playing && !st0.trim && st0.exp < 0 && String(this.curVidIdx) === dv && st0.vc > 0;
       const dk = this.deck, soon = !live && dv !== null && dk && String(dk.clip) === dv && st0.playing && st0.phase === 'cut' && st0.step === 'edit' && st0.vc > 0;
-      if (live || soon) { const g = this.clipGain(v); if (g) { g.gain.value = live ? st0.vc / 100 : 0; v.volume = 1; if (v.muted) v.muted = false; } else { v.volume = Math.min(1, st0.vc / 100); v.muted = !live; } }
+      if (live || soon) { const g = this.clipGain(v); if (g) { g.gain.value = live && !this._hold ? st0.vc / 100 : 0; v.volume = 1; if (v.muted) v.muted = false; } else { v.volume = Math.min(1, st0.vc / 100); v.muted = !live; } }
       else { const g = this._cg && this._cg.get(v); if (g) g.gain.value = 0; if (!v.muted && (v.paused || !g)) v.muted = true; }
       // only the shot on screen (and the one about to cut in) decodes; 16 hidden 4K videos playing at once starve the visible one
       const wait = dk && String(dk.clip) === dv && !dk.rolling, allowed = dv === null || only === null || ((dv === only || (dk && dv === String(dk.clip))) && !wait);
-      if (play && allowed && v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); }); }
+      if (play && allowed && v.paused && !this._rew) { const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); }); }
       if (dv !== null && ((!play && !v.paused) || (play && !allowed && !v.paused))) v.pause();
     });
   }
