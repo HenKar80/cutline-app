@@ -16,7 +16,7 @@ window.CutlineFX = (function () {
   const SLIDE_E = { Smooth: bez(0.65, 0, 0.25, 1), Dynamic: bez(0.78, 0, 0.12, 1), Aggressive: bez(0.92, 0, 0.06, 1) };
   // ---- settings (one shared set per transition type; the app pushes them in with setCfg) ----
   const DEF = {
-    ramp: { dur: 0.5, zoom: 'Medium', blur: 70, speed: 'Dynamic', dir: 'Forward' },
+    ramp: { dur: 0.5, zoom: 'Medium', land: 115, blur: 70, speed: 'Dynamic', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
@@ -29,7 +29,7 @@ window.CutlineFX = (function () {
   const RAMP_DEF = DEF.ramp;
   const cfgs = {}; Object.keys(DEF).forEach(k => { cfgs[k] = Object.assign({}, DEF[k]); });
   const cfg = cfgs.ramp; // kept for older callers
-  const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
+  const ZOOM = { Off: 0, Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
   const LIM = { pop: [0.1, 0.5], dirf: [0.08, 0.5], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
@@ -38,7 +38,7 @@ window.CutlineFX = (function () {
     Object.keys(d).forEach(k => { t[k] = c[k] !== undefined ? c[k] : d[k]; });   // a setting that was undone goes back to its default
     t.dur = clamp(Number(t.dur) || d.dur, LIM[type][0], LIM[type][1]); t.blur = clamp(Number(t.blur), 0, 100); if (isNaN(t.blur)) t.blur = d.blur;
     if (!(t.speed in SPEED)) t.speed = d.speed;
-    if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; }
+    if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; t.land = clamp(Number(t.land) || d.land, 100, 150); }
     if (type === 'dirf') { if (t.dir !== 'Vertical') t.dir = 'Horizontal'; t.neg = clamp(Number(t.neg), 0, 100); if (isNaN(t.neg)) t.neg = d.neg; }
     if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative') t.flash = 'White'; }
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
@@ -90,12 +90,14 @@ window.CutlineFX = (function () {
     const p = ZERO(), sp = spec(type, f); if (!sp) return p;
     p.ci = ci; p.rel = rel;
     if (type === 'ramp') {
-      const c = cfgs.ramp, T = tl(rel, sp, c.speed), Z = ZOOM[c.zoom];
+      const c = cfgs.ramp, T = tl(rel, sp, c.speed); T.out = rel < -1e-4;   // the frame on the cut already belongs to the next clip
+      const Z = T.out ? ZOOM[c.zoom] : c.land / 100 - 1;   // old clip zooms in; next clip starts at c.land % and settles at 100 %
+      if (!Z) T.vel = 0;   // that side stands still: no blur or glow either
       p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + Z * T.s }]; p.k = 1 + Z * T.s; p.zb = (c.blur / 100) * Z * 0.9 * T.vel; p.ty = 'ramp'; p.vel = T.vel; p.disp = 0.02 * (c.blur / 100) * T.vel;
     } else if (type === 'dirf') {
       // Directional Flash: light and dark swap places (colours stay), strongest on the cut, while a blur along one direction keeps growing until the effect ends
       const c = cfgs.dirf, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1), bl = 0.2 * (c.blur / 70) * Math.pow(u, 1.5);
-      p.zc = 1; p.ty = 'dirf'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < 0 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
+      p.zc = 1; p.ty = 'dirf'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < -1e-4 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
       p.neg = -(c.neg / 100) * (1 - Math.abs(2 * u - 1));   // below zero = swap lightness only
       if (c.dir === 'Vertical') p.by = bl; else p.bx = bl;
     } else if (type === 'pop') {
