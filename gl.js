@@ -10,7 +10,7 @@ precision highp float;
 in vec2 v; out vec4 o;
 uniform sampler2D T0; uniform sampler2D T1;
 uniform vec2 R;
-uniform vec2 TS[2]; uniform mat2 TM[2]; uniform float TC[2];
+uniform vec2 TS[2]; uniform mat2 TM[2]; uniform float TC[2]; uniform float OY[2];
 uniform int NL; uniform int LT[2]; uniform int LF[2]; uniform float LK[2]; uniform vec2 LO[2]; uniform float LA[2];
 uniform vec2 B; uniform float Z; uniform float N; uniform float D; uniform float G; uniform float X; uniform float A;
 uniform int MON; uniform int MH; uniform float ML; uniform float MT; uniform float MS; uniform int MK; uniform float MP; uniform float MB;
@@ -37,6 +37,7 @@ vec4 layer(int li, vec2 cc, float t, float z){
   if (LF[li] == 0) { vec2 a2 = abs(s); cov = (a2.x <= 0.5 && a2.y <= 0.5) ? 1.0 : 0.0; }
   vec2 d = s * R;
   int ti = LT[li];
+  d.y += OY[ti];
   vec2 q = (TM[ti] * d) / TC[ti] + TS[ti] * 0.5;
   vec3 c = (ti == 0) ? texture(T0, q / TS[0]).rgb : texture(T1, q / TS[1]).rgb;
   return vec4(c, cov);
@@ -120,17 +121,17 @@ void main(){
     gl.useProgram(pr);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE', 'LON', 'LV', 'LW', 'LCI'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'OY', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE', 'LON', 'LV', 'LW', 'LCI'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
     const mk = unit => { gl.activeTexture(gl.TEXTURE0 + unit); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     const tex = [mk(0), mk(1)], IDX = { out: 0, in: 1 }, info = [null, null];
     gl.uniform1i(U.T0, 0); gl.uniform1i(U.T1, 1);
     return {
       gl, canvas,
       // upload a frame (video element, VideoFrame, ImageBitmap or canvas) of size w x h, stored rotated by rot degrees
-      set(which, source, w, h, rot) {
+      set(which, source, w, h, rot, oy) {
         const i = IDX[which]; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-        info[i] = { w, h, rot: rot || 0 };
+        info[i] = { w, h, rot: rot || 0, oy: oy || 0 };
       },
       clear(which) { info[IDX[which]] = null; },
       has(which) { return !!info[IDX[which]]; },
@@ -140,12 +141,12 @@ void main(){
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         gl.viewport(0, 0, W, H);
         gl.uniform2f(U.R, W, H);
-        const TS = new Float32Array(4), TM = new Float32Array(8), TC = new Float32Array(2);
+        const TS = new Float32Array(4), TM = new Float32Array(8), TC = new Float32Array(2), OY = new Float32Array(2);
         for (let i = 0; i < 2; i++) {
           const I = info[i] || info[1 - i]; const q = I.rot === 90 || I.rot === 270, rw = q ? I.h : I.w, rh = q ? I.w : I.h, th = I.rot * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
-          TS[i * 2] = I.w; TS[i * 2 + 1] = I.h; TC[i] = Math.max(W / rw, H / rh); TM.set([c, -s, s, c], i * 4);
+          TS[i * 2] = I.w; TS[i * 2 + 1] = I.h; TC[i] = Math.max(W / rw, H / rh); OY[i] = I.oy * (rh * TC[i] - H) / 2; TM.set([c, -s, s, c], i * 4);
         }
-        gl.uniform2fv(U.TS, TS); gl.uniformMatrix2fv(U.TM, false, TM); gl.uniform1fv(U.TC, TC);
+        gl.uniform2fv(U.TS, TS); gl.uniformMatrix2fv(U.TM, false, TM); gl.uniform1fv(U.TC, TC); gl.uniform1fv(U.OY, OY);
         const LT = [0, 0], LF = [1, 1], LK = [1, 1], LO = [0, 0, 0, 0], LA = [1, 1];
         ls.forEach((L, i) => { let ti = IDX[L.w] === undefined ? 0 : IDX[L.w]; if (!info[ti]) ti = 1 - ti; LT[i] = ti; LF[i] = L.full === false ? 0 : 1; LK[i] = L.k; LO[i * 2] = L.tx || 0; LO[i * 2 + 1] = L.ty || 0; LA[i] = L.a === undefined ? 1 : L.a; });
         // texture 1 must exist for the shader even when only one frame was uploaded (it then mirrors the other one)
@@ -171,5 +172,5 @@ void main(){
   }
   let ok = null;
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
-  return { create, supported, TYPES: { ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
+  return { create, supported, TYPES: { pop: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
 })();
