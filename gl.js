@@ -106,6 +106,7 @@ void main(){
   }
   // photographic grade
   if (GR.x > 0.003) col = mix(col, vec3(1.0) - col, GR.x);
+  else if (GR.x < -0.003) { col = clamp(col, 0.0, 1.0); col = col - GR.x * (1.0 - max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))); }   // Directional Flash: lightness only
   if (GR.y > 0.003) col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))), GR.y);
   if (GR.z > 0.003) { vec3 cc2 = (col - 0.5) * (1.0 + 1.6 * GR.z) + 0.5; vec3 sc = col * col * (3.0 - 2.0 * col); col = mix(col, mix(cc2, sc, 0.5), min(1.0, 0.4 + GR.z)); }
   if (abs(GE) > 0.003) { col *= exp2(GE); col = mix(col, vec3(0.8) + 0.2 * tanh((col - 0.8) / 0.2), step(vec3(0.8), col)); }   // exposure in stops with a soft shoulder
@@ -172,5 +173,5 @@ void main(){
   }
   let ok = null;
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
-  return { create, supported, TYPES: { pop: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
+  return { create, supported, TYPES: { pop: 1, dirf: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
 })();
