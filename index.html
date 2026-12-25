@@ -785,11 +785,12 @@ class Component extends DCLogic {
   // that still lies over the player until the film really moves: the iPhone shows black while a video is getting ready
   stillShow(still, clip, gen) {
     const h = document.documentElement, t0 = performance.now(), c = this.lib()[clip]; let was = false, f0 = -1;
-    h.style.setProperty('--stl', 'url(' + still + ')'); h.style.setProperty('--stly', (50 + 50 * (c ? this.cropY(c) : 0)).toFixed(1) + '%'); h.classList.add('stl');
+    this._hold = true; h.style.setProperty('--stl', 'url(' + still + ')'); h.style.setProperty('--stly', (50 + 50 * (c ? this.cropY(c) : 0)).toFixed(1) + '%'); h.classList.add('stl');
     const f = () => {
       const s = this.state, el = this.pvOn ? this.pvEl() : this.rootEl && this.rootEl.querySelector('video[data-v="' + clip + '"]'), o = (this.build()[0] || {}).off || 0; was = was || s.playing; if (el && el.np && f0 < 0) f0 = el.frames;
       const moves = s.playing && el && !el.seeking && el.readyState >= 2 && !el.paused && el.currentTime > (this.pvOn ? 0 : o) + 0.06 && (!el.np || (el.run && el.frames > f0 + 2));
-      if (moves || gen !== this.gen || s.step !== 'edit' || (was && !s.playing) || s.t > 1.5 || this.tdrag || performance.now() - t0 > 9000) { h.classList.remove('stl'); h.style.removeProperty('--stl'); h.style.removeProperty('--stly'); return; }
+      if (moves || gen !== this.gen || s.step !== 'edit' || (was && !s.playing) || s.t > 1.5 || this.tdrag || performance.now() - t0 > 9000) { this._hold = false; h.classList.remove('stl'); h.style.removeProperty('--stl'); h.style.removeProperty('--stly'); return; }
+      if (performance.now() - t0 > 6000) this._hold = false;
       setTimeout(f, 40);
     };
     f();
@@ -1047,6 +1048,10 @@ class Component extends DCLogic {
   pvTick(s, total) {
     const el = this.pvEl(), F = this.pv; if (!el || !F || !this.pvOk() || el.readyState < 1) return null;
     const end = Math.min(F.total, isFinite(el.duration) && el.duration > 0 ? el.duration : F.total) - 0.03, play = () => { if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { el.muted = true; const p2 = el.play(); if (p2 && p2.catch) p2.catch(() => {}); }); } };
+    if (!this.pvOn && this._hold) {   // nothing is running yet: the film itself starts, from here
+      if (el.seeking) return null; if (Math.abs(el.currentTime - s.t) > 0.04) { try { el.currentTime = s.t; } catch (e) {} return null; }
+      this.pvEng = null; this.pvOn = true; el.style.display = 'block'; this.vids(); this.lastCur = -1; this.deck = null; this._pvT = s.t; play(); return s.t;
+    }
     if (!this.pvOn) {
       // the clips are already running: line the film up a moment ahead and take over when they meet
       const g = this.pvEng, t = s.t;
@@ -1271,7 +1276,7 @@ class Component extends DCLogic {
     const total = this.curTotal || 0, W = (this.lay && this.lay.W) || host.clientWidth; if (!total || !W) return;
     const now = performance.now();
     if (this.jd) { if (s.playing || s.trim || s.phase !== 'cut') this.cEnd(); else { this.jdFrame(host, total, W, now); return; } }
-    const want = !!(s.playing && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
+    const want = !!(s.playing && !this._hold && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
     if (!want) { this.cEnd(); return; }
     if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; this.jdStart = this.jdStart || (e => this.jdDown(e)); el.addEventListener('touchstart', this.jdStart, { passive: false }); }   // the strip stays scrollable: a drag that starts while the film plays must work at once
     // The strip glides as one long animation that the phone runs by itself, so it stays smooth even while the page is busy.
@@ -1888,7 +1893,8 @@ class Component extends DCLogic {
     let cutNow = false;
     // while music plays, the audio clock is the master: timeline follows it (minus device output latency), so cuts never drift off the beat
     const film = s.phase === 'cut' && !s.trim ? this.pvTick(s, total) : null; if (film !== null) t = film;
-    if (film === null && this.asrc && s.phase === 'cut' && !s.trim) { const ct = this.ensureCtx(); if (ct && ct.state === 'running') { const ta = ct.currentTime - this.aBase - (ct.outputLatency || 0); if (Math.abs(ta - t) < 0.6 && ta > s.t - 0.002) t = ta; } }
+    if (this._hold && film === null) t = s.t;   // an opened film: the clock waits until the picture moves
+    else if (film === null && this.asrc && s.phase === 'cut' && !s.trim) { const ct = this.ensureCtx(); if (ct && ct.state === 'running') { const ta = ct.currentTime - this.aBase - (ct.outputLatency || 0); if (Math.abs(ta - t) < 0.6 && ta > s.t - 0.002) t = ta; } }
     if (t >= total) t = 0;
     if (s.phase === 'cut') {
       const segs = this.build();
@@ -1920,7 +1926,7 @@ class Component extends DCLogic {
       if (this.deck && this.deck.covered && this.deck.k === cur && t >= this.deck.at) this.deck = null;
       }
     }
-    if (this.music && s.phase === 'cut' && !s.trim && (film === null || t > s.t)) this.audioSync(t);
+    if (this.music && s.phase === 'cut' && !s.trim && !this._hold && (film === null || t > s.t)) this.audioSync(t);
     // Full re-renders are the expensive part of playback. Away from a cut/transition only ~10 per second are needed
     // (time label, shot highlight); the smooth timeline motion is driven by cFrame, not by renders.
     // The picture itself (transitions, timeline motion) runs on its own, so a render is only needed the moment the shot changes.
