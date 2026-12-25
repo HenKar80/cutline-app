@@ -193,6 +193,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+html.stl [data-frame]::after{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;background:#000 var(--stl) center/cover no-repeat;background-position:50% var(--stly,50%)}
 html.np body,html.np .root{background:transparent!important}html.np [data-frame]{background:transparent!important}html.np [data-frame] video,html.np [data-frame] canvas{visibility:hidden}
 html.np .pl.fs{background:transparent!important;animation:none!important}html.np .pl.fs [data-frame]{box-shadow:0 0 0 3000px #000!important;clip-path:none!important}html.np .root:has(.pl.fs) *{visibility:hidden}html.np .pl.fs [data-frame],html.np .pl.fs .fsx,html.np .pl.fs .fsx *{visibility:visible!important}
 @keyframes pvd { from { opacity: 1 } to { opacity: .25 } }
@@ -781,8 +782,20 @@ class Component extends DCLogic {
     } catch (e) { return ''; } finally { v.removeAttribute('src'); v.load(); }
   }
   // an opened film starts to play when its picture is there, not before
+  // that still lies over the player until the film really moves: the iPhone shows black while a video is getting ready
+  stillShow(still, clip, gen) {
+    const h = document.documentElement, t0 = performance.now(), c = this.lib()[clip]; let was = false, f0 = -1;
+    h.style.setProperty('--stl', 'url(' + still + ')'); h.style.setProperty('--stly', (50 + 50 * (c ? this.cropY(c) : 0)).toFixed(1) + '%'); h.classList.add('stl');
+    const f = () => {
+      const s = this.state, el = this.pvOn ? this.pvEl() : this.rootEl && this.rootEl.querySelector('video[data-v="' + clip + '"]'), o = (this.build()[0] || {}).off || 0; was = was || s.playing; if (el && el.np && f0 < 0) f0 = el.frames;
+      const moves = s.playing && el && !el.seeking && el.readyState >= 2 && !el.paused && el.currentTime > (this.pvOn ? 0 : o) + 0.06 && (!el.np || (el.run && el.frames > f0 + 2));
+      if (moves || gen !== this.gen || s.step !== 'edit' || (was && !s.playing) || s.t > 1.5 || this.tdrag || performance.now() - t0 > 9000) { h.classList.remove('stl'); h.style.removeProperty('--stl'); h.style.removeProperty('--stly'); return; }
+      setTimeout(f, 40);
+    };
+    f();
+  }
   openPlay() {
-    const gen = this.gen, t0 = performance.now(), clip = (this.build()[0] || {}).clip, still = this._still; this._still = '';
+    const gen = this.gen, t0 = performance.now(), clip = (this.build()[0] || {}).clip, still = this._still; this._still = ''; if (still) this.stillShow(still, clip, gen);
     const f = () => {
       if (gen !== this.gen || this.state.phase !== 'cut' || this.state.step !== 'edit' || this.state.playing || this.state.t > 0.05 || this.tdrag) return;
       const v = this.rootEl && this.rootEl.querySelector('video[data-v="' + clip + '"]'); if (v && still && !v.poster) { v.poster = still; v.addEventListener('playing', () => v.removeAttribute('poster'), { once: true }); }
