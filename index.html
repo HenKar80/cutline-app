@@ -1286,7 +1286,7 @@ class Component extends DCLogic {
     if (!this.cPlay || !this.cEl) return; const host = this.cEl.querySelector('.tlin'), total = this.curTotal || 0, W = (this.lay && this.lay.W) || (host && host.clientWidth); if (!host || !total || !W) return;
     if (e.cancelable) e.preventDefault();
     const now = performance.now(), T = e.touches[0]; if (!this.jd) this.cT = Math.max(0, Math.min(total - 0.05, this.cPos(now)));
-    const tap = this.state.playing ? e.target : null;
+    const tap = this.state.playing || !this.jd ? e.target : null;   // a tap that stops a swing does nothing else
     this.jd = { id: T.identifier, x0: T.clientX, t0: this.cT, moved: false, down: true, v: 0, at: now, pts: [[now, T.clientX]], tap };
     this.jdPaint(host, total, W); if (this.cAn) { this.cAn.cancel(); this.cAn = null; }
     this.tdrag = true; this.lastUserScroll = now; this.state.t = this.cT; if (this.state.playing) this.setState({ playing: false, t: this.cT });
