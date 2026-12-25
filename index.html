@@ -1035,7 +1035,7 @@ class Component extends DCLogic {
       if (s.phase === 'cut' && segs.length) {
         let cur = 0; segs.forEach((g, k) => { if (s.t >= g.start) cur = k; }); add(segs[cur].clip);
         if (!this.pvOn && !s.trim && s.exp < 0 && !s.dragging && !this.tdrag) { if (this.deck) add(this.deck.clip); if (cur > 0) add(segs[cur - 1].clip); add((segs[cur + 1] || segs[0]).clip); }
-      } else { add(this.curVidIdx === undefined ? 0 : this.curVidIdx); if (s.phase === 'assemble' && segs[s.k + 1]) add(segs[s.k + 1].clip); }
+      } else { add(this.curVidIdx === undefined ? 0 : this.curVidIdx); if (s.phase === 'assemble') for (let q = -1; q <= 2; q++) if (segs[s.k + q]) add(segs[s.k + q].clip); }
     }
     root.querySelectorAll('video[data-v]').forEach(v => {
       const c = v.getAttribute('data-v'), src = v.getAttribute('data-src') || '';
@@ -1049,7 +1049,13 @@ class Component extends DCLogic {
     });
   }
   // exactly one clip is visible, whoever changed it last
-  showOnly(c) { if (c === undefined) return; this.rootEl.querySelectorAll('video[data-v]').forEach(x => { const o = x.getAttribute('data-v') === String(c) ? '1' : '0'; if (x.style.opacity !== o) x.style.opacity = o; }); }
+  showOnly(c) {
+    if (c === undefined) return;
+    // a shot whose video is still opening shows nothing yet: keep the one before it on screen until its picture is there (a second at most)
+    const q = x => this.rootEl.querySelector('video[data-v="' + x + '"]'), now = performance.now(), v = q(c);
+    if (v && v.readyState < 2 && this._shc !== undefined && this._shc !== c) { const o = q(this._shc); if (!this._shAt) this._shAt = now; if (o && o.readyState >= 2 && now - this._shAt < 1000) c = this._shc; else this._shAt = 0; } else this._shAt = 0;
+    this._shc = c;
+    this.rootEl.querySelectorAll('video[data-v]').forEach(x => { const o = x.getAttribute('data-v') === String(c) ? '1' : '0'; if (x.style.opacity !== o) x.style.opacity = o; }); }
   scrubFrame() {
     const s = this.state, root = this.rootEl, scb = root.querySelector('canvas.scb'); if (!scb || !window.CutlineScrub) return;
     this.vload();
