@@ -212,8 +212,9 @@ window.CutlineExport = (function () {
     // eff = params from CutlineFX.at. Single-clip transitions draw the clip being decoded; two-clip transitions (slide) also draw the neighbouring clip's frozen edge frame
     let curStage = 'starting';
     const edges = {};
-    const mkSrc = (draw, dw, dh, rot) => { const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh; const sc = Math.max(W / rw, H / rh); return { draw: c2 => { c2.save(); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } }; };
-    const edgeSrc = ed => ed && mkSrc((c2, x, y, w, h) => c2.drawImage(ed.bmp, x, y, w, h), ed.dw, ed.dh, ed.rot);
+    let curOy = 0; const oyOf = si => (opts.oy && segs[si] && opts.oy[segs[si].clip]) || 0;   // which part of a clip taller than the film is shown
+    const mkSrc = (draw, dw, dh, rot, oy) => { const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh; const sc = Math.max(W / rw, H / rh); return { draw: c2 => { c2.save(); c2.translate(0, -(oy || 0) * (rh * sc - H) / 2); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } }; };
+    const edgeSrc = ed => ed && mkSrc((c2, x, y, w, h) => c2.drawImage(ed.bmp, x, y, w, h), ed.dw, ed.dh, ed.rot, ed.oy);
     // GPU path for Zoom Flow and Whip Pan: multi-tap blur on the GPU with sub-frame accumulation (a 180 degree shutter), drawn into the export canvas
     let glx;
     const glPaint = (src, dw, dh, rot, eff, j) => {
@@ -223,11 +224,11 @@ window.CutlineExport = (function () {
       glx.clear('out'); glx.clear('in');
       if (eff.dual) {
         const E = edges[eff.ci] || {}, cur = eff.rel < 0 ? 'out' : 'in', oth = eff.rel < 0 ? 'in' : 'out';
-        glx.set(cur, src, dw, dh, rot); const e2 = E[oth]; if (e2) glx.set(oth, e2.bmp, e2.dw, e2.dh, e2.rot);
-      } else glx.set('out', src, dw, dh, rot);
+        glx.set(cur, src, dw, dh, rot, curOy); const e2 = E[oth]; if (e2) glx.set(oth, e2.bmp, e2.dw, e2.dh, e2.rot, e2.oy);
+      } else glx.set('out', src, dw, dh, rot, curOy);
       const big = W * H > 2.5e6, prev = typeof opts.sink === 'function', M = !prev && (eff.vel || 0) > 0.03 ? (big ? 3 : 4) : 1; let n = 0;
       for (let m = 0; m < M; m++) {
-        let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length <= 2 && q.ty === eff.ty) pe = q; }
+        let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length <= 2 && q.ty === eff.ty && q.L[0].w === eff.L[0].w) pe = q; }
         if (!glx.draw(pe, W, H, prev ? 16 : big ? 20 : 28, 1 / (n + 1), n === 0)) return false; n++;
       }
       // speed guard: if the GPU path is slow on this device, hand the rest of the export to the 2D renderer
@@ -238,7 +239,7 @@ window.CutlineExport = (function () {
     const paintSrc = (draw, dw, dh, rot, eff, gsrc, gj) => { const tP0 = performance.now(); try { return paintSrc0(draw, dw, dh, rot, eff, gsrc, gj); } finally { stats.tPaint = (stats.tPaint || 0) + performance.now() - tP0; } };
     const paintSrc0 = (draw, dw, dh, rot, eff, gsrc, gj) => {
       if (gsrc && !opts.noGL && eff.zc && eff.L && eff.L.length <= 2 && window.CutlineGL && CutlineGL.TYPES[eff.ty] && glPaint(gsrc, dw, dh, rot, eff, gj)) return;
-      const one = mkSrc(draw, dw, dh, rot);
+      const one = mkSrc(draw, dw, dh, rot, curOy);
       if (!window.CutlineFX || !eff.zc || !eff.L) { cx.save(); cx.translate(W / 2, H / 2); one.draw(cx); cx.restore(); return; }   // cover-fit always fills the frame, no need to clear it first
       let so = one, si_ = one;
       if (eff.dual) { const E = edges[eff.ci] || {}; if (eff.rel < 0) si_ = edgeSrc(E.in) || one; else so = edgeSrc(E.out) || one; }
@@ -257,10 +258,10 @@ window.CutlineExport = (function () {
           const v = vids[g2.clip]; await seek(v, Math.max(0, g2.off)); bmp = await createImageBitmap(v); dw = v.videoWidth || 1; dh = v.videoHeight || 1;
         }
       } catch (e) { bmp = null; }
-      if (bmp) edges[ci] = Object.assign(edges[ci] || {}, { in: { bmp, dw, dh, rot } });
+      if (bmp) edges[ci] = Object.assign(edges[ci] || {}, { in: { bmp, dw, dh, rot, oy: oyOf(ci) } });
     };
     for (let si = 0; si < segs.length; si++) {
-      const g = segs[si];
+      const g = segs[si]; curOy = oyOf(si);
       let fa = Math.round(g.start * FP), fb = si === segs.length - 1 ? frames : Math.min(frames, Math.round((g.start + g.len) * FP));
       if (opts.range) { fa = Math.max(fa, Math.round(opts.range[0] * FP)); fb = Math.min(fb, Math.round(opts.range[1] * FP)); }
       if (fb <= fa) continue;
@@ -297,7 +298,7 @@ window.CutlineExport = (function () {
               dr(prev, 1); dr(nf, bw);
               paintSrc((c2, x, y, w, h) => c2.drawImage(blendCv, -W / 2, -H / 2, W, H), W, H, 0, eff(j), blendCv, j);
             } else paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j), f, j);
-            if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(f), dw: f.displayWidth, dh: f.displayHeight, rot: c.rot } }); } catch (e3) {} }
+            if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(f), dw: f.displayWidth, dh: f.displayHeight, rot: c.rot, oy: oyOf(si) } }); } catch (e3) {} }
             await encodeNow(j); j++; stats.decoded++;
           }
         };
@@ -348,7 +349,7 @@ window.CutlineExport = (function () {
             if (tries) { stats.stale++; if (same()) stats.stuck++; }
           }
           prevPx = new Uint8ClampedArray(px); prevSrc = srcT; stats.seeked++;
-          if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(v), dw: v.videoWidth || 1, dh: v.videoHeight || 1, rot: 0 } }); } catch (e3) {} }
+          if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(v), dw: v.videoWidth || 1, dh: v.videoHeight || 1, rot: 0, oy: oyOf(si) } }); } catch (e3) {} }
           await encodeNow(j);
         }
       }

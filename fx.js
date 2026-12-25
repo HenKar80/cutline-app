@@ -16,27 +16,31 @@ window.CutlineFX = (function () {
   const SLIDE_E = { Smooth: bez(0.65, 0, 0.25, 1), Dynamic: bez(0.78, 0, 0.12, 1), Aggressive: bez(0.92, 0, 0.06, 1) };
   // ---- settings (one shared set per transition type; the app pushes them in with setCfg) ----
   const DEF = {
-    ramp: { dur: 0.5, zoom: 'Medium', blur: 70, speed: 'Dynamic', dir: 'Forward' },
+    ramp: { dur: 0.5, zoom: 'Medium', land: 125, blur: 70, speed: 'Dynamic', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
     speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
+    pop: { dur: 0.2, way: 'Next clip in', flash: 'White' },
+    dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
     flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 0, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
   const cfgs = {}; Object.keys(DEF).forEach(k => { cfgs[k] = Object.assign({}, DEF[k]); });
   const cfg = cfgs.ramp; // kept for older callers
-  const ZOOM = { Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
+  const ZOOM = { Off: 0, Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
+  const LIM = { pop: [0.1, 0.5], dirf: [0.08, 0.5], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
-    Object.keys(d).forEach(k => { if (c[k] !== undefined) t[k] = c[k]; });
+    Object.keys(d).forEach(k => { t[k] = c[k] !== undefined ? c[k] : d[k]; });   // a setting that was undone goes back to its default
     t.dur = clamp(Number(t.dur) || d.dur, LIM[type][0], LIM[type][1]); t.blur = clamp(Number(t.blur), 0, 100); if (isNaN(t.blur)) t.blur = d.blur;
     if (!(t.speed in SPEED)) t.speed = d.speed;
-    if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; }
+    if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; t.land = clamp(Number(t.land) || d.land, 100, 150); }
+    if (type === 'dirf') { if (t.dir !== 'Vertical') t.dir = 'Horizontal'; t.neg = clamp(Number(t.neg), 0, 100); if (isNaN(t.neg)) t.neg = d.neg; }
+    if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative') t.flash = 'White'; }
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
     if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
@@ -48,6 +52,7 @@ window.CutlineFX = (function () {
   function spec(type, f) {
     const t = cfgs[type]; if (!t) return null; const D = t.dur * (f === undefined ? 1 : f);
     if (type === 'ramp') { const r = t.dir === 'Reverse' ? 0.36 : 0.5; return { pre: D * r, post: D * (1 - r) }; }
+    if (type === 'pop') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only
     if (type === 'whip') return { pre: D * 0.62, post: D * 0.38 };   // slow build, quick settle
     return { pre: D * 0.5, post: D * 0.5 };
   }
@@ -85,8 +90,22 @@ window.CutlineFX = (function () {
     const p = ZERO(), sp = spec(type, f); if (!sp) return p;
     p.ci = ci; p.rel = rel;
     if (type === 'ramp') {
-      const c = cfgs.ramp, T = tl(rel, sp, c.speed), Z = ZOOM[c.zoom];
+      const c = cfgs.ramp, T = tl(rel, sp, c.speed); T.out = rel < -1e-4;   // the frame on the cut already belongs to the next clip
+      const Z = T.out ? ZOOM[c.zoom] : c.land / 100 - 1;   // old clip zooms in; next clip starts at c.land % and settles at 100 %
+      if (!Z) T.vel = 0;   // that side stands still: no blur or glow either
       p.zc = 1; p.L = [{ w: T.out ? 'out' : 'in', tx: 0, ty: 0, k: 1 + Z * T.s }]; p.k = 1 + Z * T.s; p.zb = (c.blur / 100) * Z * 0.9 * T.vel; p.ty = 'ramp'; p.vel = T.vel; p.disp = 0.02 * (c.blur / 100) * T.vel;
+    } else if (type === 'dirf') {
+      // Directional Flash: light and dark swap places (colours stay), strongest on the cut, while a blur along one direction keeps growing until the effect ends
+      const c = cfgs.dirf, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1), bl = 0.2 * (c.blur / 70) * Math.pow(u, 1.5);
+      p.zc = 1; p.ty = 'dirf'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < -1e-4 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
+      p.neg = -(c.neg / 100) * (1 - Math.abs(2 * u - 1));   // below zero = swap lightness only
+      if (c.dir === 'Vertical') p.by = bl; else p.bx = bl;
+    } else if (type === 'pop') {
+      // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. White: normal, white, normal, white. Negative: normal, then negative.
+      // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else the same beats are drawn as plain flashes.
+      const c = cfgs.pop, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, stay = c.way === 'Old clip stays', neg = c.flash === 'Negative', hit = neg ? u >= 0.4 : (u >= 0.3 && u < 0.5) || u >= 0.8;
+      p.zc = 1; p.ty = 'pop'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: stay ? 'in' : 'out', tx: 0, ty: 0, k: 1 }]; p.pop = { w: stay ? 'out' : 'in', mode: !hit ? 1 : neg ? 3 : 2 };
+      if (hit) { if (neg) { p.neg = 1; p.bw = 0.55; } else p.flash = 0.7; }
     } else if (type === 'mask') {
       const c = cfgs.mask, T = tl(rel, sp, c.speed), sc = SPEED[c.speed], u = T.u, X = sc.f(u), horiz = c.dir === 'Left' || c.dir === 'Right', sg = (c.dir === 'Left' || c.dir === 'Up') ? 1 : -1, B = 1.3;
       const cen = sg * (1 + B / 2) * (1 - 2 * X);
@@ -196,7 +215,7 @@ window.CutlineFX = (function () {
   // photographic-negative treatment, built from blend modes so it behaves the same in every browser
   function grade(cx, W, H, p) {
     const fill = (op, col, a) => { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = op; cx.globalAlpha = clamp(a, 0, 1); cx.fillStyle = col; cx.fillRect(0, 0, W, H); cx.restore(); };
-    if (p.neg > 0.003) fill('difference', '#fff', p.neg);
+    if (p.neg > 0.003) fill('difference', '#fff', p.neg); else if (p.neg < -0.003) { fill('difference', '#fff', -p.neg); fill('saturation', '#808080', -p.neg * 0.6); }
     if (p.bw > 0.003) fill('saturation', '#808080', p.bw);
     if (p.contrast > 0.003) { const n = 1 + Math.round(p.contrast * 2); for (let i = 0; i < n; i++) { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = clamp(0.5 + p.contrast, 0, 1); cx.drawImage(cx.canvas, 0, 0); cx.restore(); } }
     if (p.expo > 0.003) fill('screen', '#fff', p.expo); else if (p.expo < -0.003) fill('multiply', '#000', -p.expo * 0.8);
