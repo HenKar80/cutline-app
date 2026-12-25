@@ -193,6 +193,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pvd { from { opacity: 1 } to { opacity: .25 } }
 @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 .in{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
@@ -329,7 +330,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{fsOn}}" hint-placeholder-val="{{false}}"><button class="fsx" onClick="{{fsClose}}" aria-label="Close fullscreen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
 <div style="position: absolute; inset: 0; {{fx}}">
 <sc-for list="{{vids}}" as="v" hint-placeholder-count="8"><video data-v="{{v.i}}" class="fill" src="{{v.src}}" autoplay muted loop playsinline style="{{v.style}}"></video></sc-for>
-<canvas class="scb fill" style="display: none; pointer-events: none"></canvas><canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas><canvas class="zbg" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
+<video class="flm fill" playsinline preload="auto" style="display: none; pointer-events: none"></video><canvas class="scb fill" style="display: none; pointer-events: none"></canvas><canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas><canvas class="zbg" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
 </div>
 <sc-if value="{{exporting}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; pointer-events: none; background: rgba(10,10,12,0.5)"></div>
@@ -359,7 +360,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <sc-if value="{{playing}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg></sc-if>
 <sc-if value="{{paused}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"></path></svg></sc-if>
 </button>
-<span class="tm" style="font-size: 15px; font-variant-numeric: tabular-nums; color: #8E8E93; min-width: 96px; flex-shrink: 0">{{timeLabel}}</span>
+<span class="tm" style="font-size: 15px; font-variant-numeric: tabular-nums; color: #8E8E93; min-width: 96px; flex-shrink: 0; position: relative">{{timeLabel}}<i role="img" aria-label="Preparing smooth playback" style="position: absolute; left: 0; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: #0A84FF; animation: pvd 1s ease-in-out infinite alternate; display: {{prepDot}}"></i></span>
 </div>
 <sc-if value="{{selBar}}" hint-placeholder-val="{{false}}"><div class="selbar" style="flex-shrink: 0; display: flex; justify-content: center; gap: 8px; animation: pop .4s var(--ease) both"><button class="sbtn" onClick="{{selTrim}}">Trim</button><button class="sbtn" onClick="{{swap}}">Swap</button><button class="sbtn" onClick="{{dropShot}}">Delete</button><button class="sbtn dim" onClick="{{selDone}}" aria-label="Done">Done</button></div></sc-if>
 </main>
@@ -751,7 +752,7 @@ class Component extends DCLogic {
   }
   newProject() {
     if (this.state.exp >= 0) { this.setState({ newAsk: false }); this.say('Your film is still exporting. Cancel the export first.'); return; }
-    this.projSave(true); clearTimeout(this.dirT); this.dirTok = (this.dirTok || 0) + 1; this.needSong = null; this._sK = null; this.aspTouched = false; this._pcm = {}; this.openP = null;
+    this.pvStop(); this.pvDrop(); this._pvBad = 0; this.projSave(true); clearTimeout(this.dirT); this.dirTok = (this.dirTok || 0) + 1; this.needSong = null; this._sK = null; this.aspTouched = false; this._pcm = {}; this.openP = null;
     this.audioStop && this.audioStop(); this.gen = (this.gen || 0) + 1; this.music = null; this.fmap = {}; this.fq = []; this.qmap = {}; this.smap = {}; this.sq = []; this.hist = []; this.redoS = []; this.stats = {}; this.pending = 0; this.active = 0; this.queue = []; this.chat = []; this.file = null; this.estQ = []; this.esq = {}; this.stillOk = {}; this.aiScore = null; this.lastCur = -1;
     this.setState(Object.assign(this.cleanSlate(), { n: this.state.n, newAsk: false }));
   }
@@ -837,11 +838,107 @@ class Component extends DCLogic {
     if (!c._cl) { c._cl = 1; c.addEventListener('webglcontextlost', e => { e.preventDefault(); this._g = null; this._glLost = true; }); c.addEventListener('webglcontextrestored', () => { this._glLost = false; this._g = null; }); }
     return CutlineGL.create(c);
   }
+  // ---- the preview film: the whole timeline, transitions included, as one light 720p file ----
+  // Switching between a dozen clip players at every cut is what made the timeline stutter on the phone. The app's own export engine (the one that makes
+  // the finished films) renders the timeline from the light editing copies in the background; the timeline then plays and scrubs that single file.
+  // Until it is ready, and right after an edit, the clips play directly as before.
+  pvCan() {
+    const N = window.CutlineNative, s = this.state; if (!(N && N.exportNative && N.transitions && N.speedRamp && window.webkit && window.webkit.messageHandlers && window.CutlineScrub)) return false;
+    if ((this._pvBad || 0) >= 3 || (s.phase !== 'cut' && s.phase !== 'assemble') || s.step !== 'edit') return false;
+    const segs = this.build(), lib = this.lib(), tl = this.transList(segs.length);
+    return segs.length > 0 && segs.every(g => lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || '')) && tl.every(x => !x || ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak', 'speed'].indexOf(x) >= 0);
+  }
+  // everything that changes the picture; worked out again only when one of these changed
+  pvKey() {
+    const s = this.state, segs = this.build(), k = [segs, s.trans, s.look, s.vibe, s.tc, s.rc, s.aspect, s.n >> 4], o = this._pkK;
+    if (o && k.every((x, i) => x === o[i])) return this._pkV;
+    this._pkK = k; const lib = this.lib(); return (this._pkV = JSON.stringify([s.aspect, segs.map(g => [lib[g.clip].src, +g.off.toFixed(3), +g.len.toFixed(3)]), this.transList(segs.length), window.CutlineFX && CutlineFX.cfgs]));
+  }
+  pvEl() { return this.rootEl && this.rootEl.querySelector('video.flm'); }
+  pvOk() { const F = this.pv, s = this.state; return !!(F && s.phase === 'cut' && s.step === 'edit' && !s.trim && s.exp < 0 && F.key === this.pvKey()); }
+  // called a few times a second: starts a new preview film when the timeline has been still for a moment
+  pvWatch() {
+    const s = this.state, now = Date.now(); if (s.step === 'name' || s.step === 'clips') { if (this.pv && !this.state.user) this.pvDrop(); return; }
+    if (s.exp >= 0 || s.trim || s.dragging || this.tdrag || document.hidden || !this.pvCan()) return;
+    const key = this.pvKey(); if (key !== this._pvW) { this._pvW = key; this._pvWAt = now; }
+    if (this.pvJob) { if (this.pvJob.key !== key && !this.pvJob.stop) this.pvStop(); return; }
+    if ((this.pv && this.pv.key === key) || now - this._pvWAt < (this.pv ? 700 : 150)) return;
+    // app builds without clean-up keep every preview file until the app is reopened: stop before that fills the phone
+    if ((this._pvSum || 0) > 2.5e9 && !window.CutlineNative.previewClean) { this._pvBad = 3; this.say('Close and reopen Cutline to keep playback smooth', 8000); return; }
+    this.pvMake(key);
+  }
+  pvStop() { const j = this.pvJob; if (!j) return Promise.resolve(); if (j.stopP) return j.stopP; j.stop = true; const go = () => { if (this.pvJob !== j) return; try { window.webkit.messageHandlers.native.postMessage({ cmd: 'nativeExportCancel' }); } catch (e) {} setTimeout(go, 250); }; go(); return j.stopP = Promise.race([j.pr, new Promise(r => setTimeout(r, 20000))]); }
+  pvDrop() { const el = this.pvEl(); if (el) { el.pause(); el.removeAttribute('src'); el.load(); el.style.display = 'none'; } if (this.pv) { if (this._scS) this._scS.drop(this.pv.url); URL.revokeObjectURL(this.pv.url); } this.pv = null; this.pvOn = false; this.pvEng = null; }
+  pvMake(key) {
+    const s = this.state, segs = this.build(), lib = this.lib(), v = s.aspect === 'v', fps = 30, last = segs[segs.length - 1];
+    const job = { shots: segs.map(g => ({ id: lib[g.clip].orig.split('/clip/')[1] + 'p', off: g.off, len: g.len, start: g.start })), w: v ? 720 : 1280, h: v ? 1280 : 720, fps };
+    const j = this.pvJob = { key, stop: false }, t0 = Date.now();
+    j.pr = (async () => {
+      try {
+        Object.assign(job, this.nativeTransitions(segs, fps)); job.mix = { music: 0, clip: 1, fx: false }; job.preview = true;
+        const blob = await this.nativeRun(job, () => {});
+        if (j.stop || this.gen !== j.gen) return;
+        this._pvSum = (this._pvSum || 0) + blob.size; this._pvBad = 0; this._pvMs = Date.now() - t0;
+        const el = this.pvEl(); if (!el) return; const old = this.pv, url = URL.createObjectURL(blob);
+        this.pvOn = false; this.pvEng = null; el.pause(); el.style.display = 'none'; el.muted = true; el.src = url; el.load();
+        if (old) { if (this._scS) this._scS.drop(old.url); URL.revokeObjectURL(old.url); }
+        this.pv = { key, blob, url, total: last.start + last.len, asp: job.w / job.h };
+      } catch (e) {
+        if (j.stop || document.hidden || this._pvLeft > t0) return;
+        this._pvBad = (this._pvBad || 0) + 1; this._pvErr = String(e && e.message || e).slice(0, 120); if (this._pvBad === 3) this.say('Smooth preview could not be made: ' + this._pvErr, 8000);
+      } finally { if (this.pvJob === j) this.pvJob = null; }
+    })();
+    j.gen = this.gen;
+  }
+  // playing: returns the film's own time (it leads, everything else follows) or null while the clips are playing directly
+  pvTick(s, total) {
+    const el = this.pvEl(), F = this.pv; if (!el || !F || !this.pvOk() || el.readyState < 1) return null;
+    const end = Math.min(F.total, isFinite(el.duration) && el.duration > 0 ? el.duration : F.total) - 0.03, play = () => { if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { el.muted = true; const p2 = el.play(); if (p2 && p2.catch) p2.catch(() => {}); }); } };
+    if (!this.pvOn) {
+      // the clips are already running: line the film up a moment ahead and take over when they meet
+      const g = this.pvEng, t = s.t;
+      if (!g || t < g.t0 - 0.05 || t > g.at + 0.6) { const at = Math.min(end - 0.3, t + 0.6); if (at <= t + 0.2) { this.pvEng = null; return null; } this.pvEng = { t0: t, at, run: false }; try { el.currentTime = at; } catch (e) {} return null; }
+      if (!g.run) { if (!el.seeking && el.readyState >= 2 && t >= g.at - 0.04) { g.run = true; play(); } return null; }
+      if (el.currentTime < g.at + 0.02) return null;
+      this.pvEng = null; this.pvOn = true; el.style.display = 'block'; this.vids(); this._pvT = undefined; this.lastCur = -1; this.deck = null; return (this._pvT = Math.max(t, el.currentTime));
+    }
+    if (this._pvT === undefined ? Math.abs(s.t - el.currentTime) > 0.06 : Math.abs(s.t - this._pvT) > 0.001) { if (Math.abs(el.currentTime - s.t) > 0.04) { try { el.currentTime = s.t; } catch (e) {} } this._pvT = s.t; play(); return s.t; }   // jumped somewhere else while playing
+    if (el.seeking) return (this._pvT = s.t);
+    play(); if (el.ended || el.currentTime >= end) { try { el.currentTime = 0; } catch (e) {} this._pvT = 0; play(); return 0; }
+    return (this._pvT = el.currentTime);
+  }
+  // every screen refresh: true while the film (or its ready-made scrub pictures) is what you see
+  pvFrame(scb) {
+    const s = this.state, el = this.pvEl(), F = this.pv; if (!el) return false; const now = performance.now(), t = s.t;
+    const pic0 = () => { if (scb.style.display !== 'none') scb.style.display = 'none'; };
+    if (!this.pvOk()) { if (this.pvOn || el.style.display !== 'none') { el.pause(); el.style.display = 'none'; this.pvOn = false; this.lastCur = -1; this.deck = null; this._scT = undefined; pic0(); if (s.playing) this.vids(); } this.pvEng = null; return false; }
+    if (s.playing) { if (this.pvOn && !el.seeking && scb.style.display !== 'none') pic0(); F.t = undefined; return !!this.pvOn; }
+    this.pvEng = null; this._pvT = undefined; if (!el.paused) el.pause(); if (el.readyState < 1) return !!this.pvOn;
+    const S = this._scS = this._scS || new CutlineScrub.Store(), want = Math.max(0, Math.min(t, (el.duration || F.total) - 0.04)), off = Math.abs(el.currentTime - want), R = CutlineScrub.FPS;
+    if (F.t === undefined) { F.t = t; F.at = now; F.ok = this.pvOn && off < 0.1; F.n = 0; }
+    if (F.t !== t) { F.t = t; F.at = now; F.ok = false; F.n = 0; }
+    if (F.ok) {
+      // resting: unpack light pictures of the film around the playhead, then the rest of it
+      if (now - F.at > 350 && !this._pcBusy && !this.pvJob && window.VideoDecoder && S.trim({ [F.url]: 1 })) {
+        const e1 = F.total - 0.05, m = S.missing(F.url, Math.max(0, t - 1.5), Math.min(e1, t + 1.5)) || S.missing(F.url, 0, e1);
+        if (m) { this._pcBusy = true; const done = () => { this._pcBusy = false; }; S.fill(F.url, F.blob, F.asp, [m[0], Math.min(m[1], m[0] + 59)], () => this.state.playing || !F.ok || this.state.exp >= 0 || !!this.state.trim || this.pv !== F).then(done, done); }
+      }
+      return true;
+    }
+    const moving = now - F.at < 100, pic = S.get(F.url, want);
+    if (pic) { if (scb.width !== pic.width || scb.height !== pic.height) { scb.width = pic.width; scb.height = pic.height; this._scP = null; } if (this._scP !== pic || scb.style.display === 'none') { scb.getContext('2d', { alpha: false }).drawImage(pic, 0, 0); this._scP = pic; } if (scb.style.display !== 'block') scb.style.display = 'block'; }
+    else if (!S.has(F.url, want)) pic0();
+    for (let q = 1; q <= 5; q++) { S.get(F.url, want + q / R); S.get(F.url, want - q / R); }
+    if ((!moving || !pic) && !el.seeking && off > 0.015) { try { el.currentTime = want; } catch (e) {} F.n = 0; }
+    else if (!el.seeking && el.readyState >= 2 && off <= 0.015) { if (!this.pvOn) { this.pvOn = true; el.style.display = 'block'; } if (!moving && ++F.n > 3) { F.ok = true; pic0(); this.setState({ t }); } }
+    return !!(this.pvOn || pic);
+  }
   // exactly one clip is visible, whoever changed it last
   showOnly(c) { if (c === undefined) return; this.rootEl.querySelectorAll('video[data-v]').forEach(x => { const o = x.getAttribute('data-v') === String(c) ? '1' : '0'; if (x.style.opacity !== o) x.style.opacity = o; }); }
   scrubFrame() {
     const s = this.state, root = this.rootEl, scb = root.querySelector('canvas.scb'); if (!scb || !window.CutlineScrub) return;
     if (s.step === 'edit' && !this._gw) this.warmGL();
+    this.pvSeen = this.pvFrame(scb); if (this.pvSeen) { this._scT = undefined; return; }
     const hide = () => { if (scb.style.display !== 'none') scb.style.display = 'none'; };
     if (s.phase !== 'cut' || s.step !== 'edit' || s.trim || s.exp >= 0) { this._scT = undefined; this._scOk = true; this.showOnly(this.curVidIdx); return hide(); }
     const segs = this.build(), tr = this.transList(segs.length), t = s.t, now = performance.now(), S = this._scS = this._scS || new CutlineScrub.Store(); if (!segs.length) return;
@@ -870,7 +967,8 @@ class Component extends DCLogic {
       if (!moving && now - this._scAt > 2500) { this._scOk = true; hide(); }
       return;
     }
-    // idle: prepare the shots nearest the playhead
+    // idle: prepare the shots nearest the playhead (not needed when a preview film is on its way)
+    if (this.pvCan()) return;
     if (now - (this._scQ || 0) > 350 && !this._pcBusy && !s.dragging && window.VideoDecoder && window.CutlineExport) {
       const used = {}; segs.forEach(x => { used[lib[x.clip].src] = 1; }); if (!S.trim(used)) return;
       let best = null; segs.forEach((x, k) => { const l = lib[x.clip]; if (!l.src || l.broken) return; const m = S.missing(l.src, x.off, Math.min(x.off + x.len, (l.dur || 8) - 0.05)); if (!m) return; const d = k === cur ? 0 : Math.min(Math.abs(x.start - t), Math.abs(x.start + x.len - t)); if (!best || d < best.d) best = { d, l, m }; });
@@ -900,6 +998,7 @@ class Component extends DCLogic {
     const cv = root.querySelector('canvas.zbc'); if (!cv) return;
     const gcv = root.querySelector('canvas.zbg');
     const hide = () => { if (cv.style.display !== 'none') cv.style.display = 'none'; if (gcv && gcv.style.display !== 'none') gcv.style.display = 'none'; };
+    if (this.pvSeen) return hide();
     if (s.phase !== 'cut' || s.step !== 'edit' || s.trim || s.exp >= 0) return hide();
     const segs = this.build(), n = segs.length; if (n < 2) return hide();
     const tr = this.transList(n); if (!tr.some(x => x && x !== 'cut' && x !== 'none')) return hide();
@@ -907,7 +1006,7 @@ class Component extends DCLogic {
     const p = FX.at(segs, tr, t);
     if (!p.zc || !p.L) {
       // while paused and idle, quietly pre-render the transitions nearest the playhead (never while playing: that would steal frames)
-      if (!s.playing && !s.dragging && !this._pcBusy && this._scOk !== false) {
+      if (!s.playing && !s.dragging && !this._pcBusy && this._scOk !== false && !this.pvCan()) {
         const w = this._pcw = this._pcw || { at: performance.now(), t }; if (Math.abs(w.t - t) > 0.02) { w.t = t; w.at = performance.now(); }
         if (performance.now() - w.at > 500) {
           const cand = [], live = {}; for (let k = 1; k < segs.length; k++) { if (tr[k] && tr[k] !== 'cut' && tr[k] !== 'none' && !(!this._glOff && window.CutlineGL && CutlineGL.TYPES[tr[k]] && tr[k] !== 'speed' && CutlineGL.supported())) { const key = this.pcKey(segs, tr, k); if (key) { live[key] = 1; cand.push([Math.abs(segs[k].start - t), k, key]); } } }
@@ -951,7 +1050,7 @@ class Component extends DCLogic {
     }
     { const key = this.pcKey(segs, tr, p.ci), ent = this._pcm && this._pcm[key];
       if (ent && ent.done) { this.pcLoad(ent); const pic = this.pcPic(ent, t); if (pic) { if (cv.width !== ent.W || cv.height !== ent.H) { cv.width = ent.W; cv.height = ent.H; } cv.getContext('2d', { alpha: false }).drawImage(pic, 0, 0); this._pcOnAt = performance.now(); if (cv.style.display !== 'block') cv.style.display = 'block'; if (gcv && gcv.style.display !== 'none') gcv.style.display = 'none'; return; } }
-      if (!ent && !this._pcBusy && s.playing === false && this._scOk !== false && performance.now() - (this._scQ || 0) > 350) { this._pcBusy = true; const done = () => { this._pcBusy = false; }; this.pcStart(segs, tr, p.ci).then(done, done); } }
+      if (!ent && !this._pcBusy && s.playing === false && this._scOk !== false && performance.now() - (this._scQ || 0) > 350 && !this.pvCan()) { this._pcBusy = true; const done = () => { this._pcBusy = false; }; this.pcStart(segs, tr, p.ci).then(done, done); } }
     const vid = si => { const g = segs[si], pic = g && !s.playing ? this.scrubPic(segs, tr, si, t) : null; return pic ? pic : g ? root.querySelector('video[data-v="' + g.clip + '"]') : null; };
     const ok = v => v && (v.getContext || (v.readyState >= 2 && v.videoWidth));
     const dpr = Math.min(1.5, window.devicePixelRatio || 1), cw = cv.parentElement.clientWidth, ch = cv.parentElement.clientHeight; if (!cw || !ch) return hide();
@@ -1043,6 +1142,7 @@ class Component extends DCLogic {
     const segs = this.build(); if (!segs.length) return;
     if (opts0.mode === 0 && !opts0.noNative) this._nativeNote = '';
     if (opts0.mode === 0 && !opts0.noNative) { const nw = this.nativeWhy(segs); if (!nw) { this.startExportNative(segs, false); return; } this._nativeNote = 'native skipped: ' + nw; }
+    this.pvStop();
     const lib = this.lib(); const fromOrig = opts0.mode === 0; // mode 0: full-quality originals; 1: the small editing copies via the fast decoder; 2: editing copies, frame-by-frame seek
     const srcs = lib.map(c => fromOrig ? (c.orig || c.src) : c.src); const blobs = lib.map(c => fromOrig && c.orig ? null : (c.file || null));
     const fps = window.CutlineExport.pickFps(lib.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur })));
@@ -1061,7 +1161,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build O' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build P' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (this.expCancel || (e && e.message === 'cancelled')) { this.expCancelled(); return; }
       const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
@@ -1159,6 +1259,7 @@ class Component extends DCLogic {
     if (this.music && this.music.file) job.music = { offset: this.musicStart() };
     const totalT = segs.length ? segs[segs.length - 1].start + segs[segs.length - 1].len : 0;
     Promise.resolve().then(async () => {
+      await this.pvStop();
       if (this.music && this.music.file) await this.nativeSendMusic(this.music.file);
       let fx = null; try { fx = await this.renderFx(totalT, segs, false); } catch (e) {}
       if (fx) await this.nativeSendFx(fx);
@@ -1173,7 +1274,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build O · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build P · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -1460,7 +1561,7 @@ class Component extends DCLogic {
   componentDidMount() {
     this.onKey = e => { if (e.key === 'Escape') { if (this.state.tpop >= 0) this.setState({ tpop: -1 }); else if (this.state.trim) this.closeTrim(false); else if (this.state.sheet) this.setState({ sheet: false }); } else if (e.key === 'Enter' && this.state.trim) this.closeTrim(true); else if ((e.key === 'Delete' || e.key === 'Backspace') && !this.state.trim && this.state.phase === 'cut' && this.state.sel >= 0 && !/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) { const sg = this.build(), g = sg[this.state.sel]; if (g) { e.preventDefault(); this.removeShot(g.slot); } } };
     window.addEventListener('keydown', this.onKey);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.projSave(true); });   // leaving the app saves right away
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this._pvLeft = Date.now(); this.projSave(true); } });   // leaving the app saves right away
     { let d0 = 0, done = false; const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), inTl = e => e.target && e.target.closest && e.target.closest('.tlsec');
       this.tS = e => { if (e.touches.length === 2 && inTl(e)) { d0 = dist(e.touches); done = false; } };
       this.tM = e => { if (e.touches.length === 2 && d0 && !done && inTl(e)) { const r = dist(e.touches) / d0; if (r > 1.18) { done = true; const mx = this.state.dur >= 30 ? 2 : 1, c = this.curTz(); if (c < mx) this.setState({ tz: c + 1 }); } else if (r < 0.85) { done = true; const c = this.curTz(); if (c > 0) this.setState({ tz: c - 1 }); } } };
@@ -1468,6 +1569,7 @@ class Component extends DCLogic {
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
     ['pointerdown', 'touchend', 'click'].forEach(t => window.addEventListener(t, this.unlock, true));
+    try { if (localStorage.getItem('cutline-build') !== 'P') { localStorage.setItem('cutline-build', 'P'); setTimeout(() => this.say('Cutline updated: build P, smooth playback', 6000), 900); } } catch (e) {}
     this.lastTickAt = performance.now();
     this.iv = setInterval(() => this.tick(), 24);
     this.onDrag = e => {
@@ -1486,7 +1588,10 @@ class Component extends DCLogic {
     if (!this.rootEl) return;
     const play = this.state.step !== 'edit' || this.state.playing;
     const only = this.state.step === 'edit' && this.curVidIdx !== undefined ? String(this.curVidIdx) : null;
+    const film = this.pvOn && this.pvOk(), fe = this.pvEl();
+    if (fe) { const on = film && this.state.playing && this.state.vc > 0, g = on || (this._cg && this._cg.has(fe)) ? this.clipGain(fe) : null; if (g) { g.gain.value = on ? this.state.vc / 100 : 0; if (on && fe.muted) fe.muted = false; } else fe.muted = !on; }
     this.rootEl.querySelectorAll('video').forEach(v => {
+      if (v === fe) return; if (film && v.getAttribute('data-v') !== null) { const g = this._cg && this._cg.get(v); if (g) g.gain.value = 0; if (!v.paused) v.pause(); return; }
       const dv = v.getAttribute('data-v'), st0 = this.state;
       const live = dv !== null && st0.step === 'edit' && st0.phase === 'cut' && st0.playing && !st0.trim && st0.exp < 0 && String(this.curVidIdx) === dv && st0.vc > 0;
       const dk = this.deck, soon = !live && dv !== null && dk && String(dk.clip) === dv && st0.playing && st0.phase === 'cut' && st0.step === 'edit' && st0.vc > 0;
@@ -1519,6 +1624,7 @@ class Component extends DCLogic {
     if (this.music && s.phase === 'cut') this.drawWave();
     this.initCenter(); if (!this.zbRaf) this.zbFrame(); if (!this.cRaf) this.cFrame(); this.syncScroll();
     if (n % 40 === 0) this.projSave(false);
+    if (n % 8 === 0) { try { this.pvWatch(); const pr = s.phase === 'cut' && s.exp < 0 && !s.trim && this.pvCan() && !this.pvOk(); if (pr !== !!s.prep) this.setState({ prep: pr }); } catch (e) { this._pvErr = String(e && e.message || e); } }
     if (n % 10 === 0 && s.step === 'edit' && !(this.pending > 0)) { const L = this.lib(); for (let q = 0; q < L.length; q++) this.wantFrames(q); }
     if (s.playing !== this.lastPl) { this.lastPl = s.playing; this.vids(); }
     if (n % 12 === 0) this.vids();
@@ -1552,13 +1658,16 @@ class Component extends DCLogic {
     let t = s.t + dtS;
     let cutNow = false;
     // while music plays, the audio clock is the master: timeline follows it (minus device output latency), so cuts never drift off the beat
-    if (this.asrc && s.phase === 'cut' && !s.trim) { const ct = this.ensureCtx(); if (ct && ct.state === 'running') { const ta = ct.currentTime - this.aBase - (ct.outputLatency || 0); if (Math.abs(ta - t) < 0.6 && ta > s.t - 0.002) t = ta; } }
+    const film = s.phase === 'cut' && !s.trim ? this.pvTick(s, total) : null; if (film !== null) t = film;
+    if (film === null && this.asrc && s.phase === 'cut' && !s.trim) { const ct = this.ensureCtx(); if (ct && ct.state === 'running') { const ta = ct.currentTime - this.aBase - (ct.outputLatency || 0); if (Math.abs(ta - t) < 0.6 && ta > s.t - 0.002) t = ta; } }
     if (t >= total) t = 0;
     if (s.phase === 'cut') {
       const segs = this.build();
       this.sfxTick(this._sfxPrev, t, segs); this._sfxPrev = t;
       let cur = 0;
       segs.forEach((g, k) => { if (t >= g.start) cur = k; });
+      if (film !== null) { this.curVidIdx = segs[cur].clip; this.lastCur = -1; this.deck = null; }
+      else {
       const qv = c => this.rootEl && this.rootEl.querySelector('video[data-v="' + c + '"]');
       const trs = this.transList(segs.length), FX = window.CutlineFX, play = v => { if (v && v.paused) { const pp = v.play(); if (pp && pp.catch) pp.catch(() => { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); }); } };
       if (this.deck && (this.deck.k < cur || this.deck.k > cur + 1 || (this.deck.segs !== segs && !this.deckOk(segs, trs)))) this.deck = null;
@@ -1580,8 +1689,9 @@ class Component extends DCLogic {
       }
       if (this.deck && !this.deck.rolling && t >= this.deck.at - this.deck.roll) { this.deck.rolling = true; play(qv(this.deck.clip)); }
       if (this.deck && this.deck.covered && this.deck.k === cur && t >= this.deck.at) this.deck = null;
+      }
     }
-    if (this.music && s.phase === 'cut' && !s.trim) this.audioSync(t);
+    if (this.music && s.phase === 'cut' && !s.trim && (film === null || t > s.t)) this.audioSync(t);
     // Full re-renders are the expensive part of playback. Away from a cut/transition only ~10 per second are needed
     // (time label, shot highlight); the smooth timeline motion is driven by cFrame, not by renders.
     // The picture itself (transitions, timeline motion) runs on its own, so a render is only needed the moment the shot changes.
@@ -2827,6 +2937,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       panelOpen: !!s.panel, tpopOpen: s.tpop >= 0, closePanel: () => this.setState({ panel: false }), closeTpop: () => this.setState({ tpop: -1 }),
       fsOn: !!s.fs, fsCls: s.fs ? 'fs' + (s.fsOut ? ' out' : '') : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); },
       frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (!s.fs) this.fsFlip(); if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); } else this.setState({ fs: true }); },
+      prepDot: s.prep ? 'block' : 'none',
       timeLabel: this.fmt(s.t) + ' / ' + this.fmt(total),
       mascotCls: this.mood(),
       mascotTitle: ({ 'm-think': 'Thinking…', 'm-busy': 'Cutting your film', 'm-joy': 'Done.', 'm-idle': 'Tell me what to change' })[this.mood()],
