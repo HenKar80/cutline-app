@@ -16,7 +16,7 @@ window.CutlineFX = (function () {
   const SLIDE_E = { Smooth: bez(0.65, 0, 0.25, 1), Dynamic: bez(0.78, 0, 0.12, 1), Aggressive: bez(0.92, 0, 0.06, 1) };
   // ---- settings (one shared set per transition type; the app pushes them in with setCfg) ----
   const DEF = {
-    ramp: { dur: 0.5, zoom: 'Medium', land: 115, blur: 70, speed: 'Dynamic', dir: 'Forward' },
+    ramp: { dur: 0.5, zoom: 'Medium', land: 125, blur: 70, speed: 'Dynamic', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
