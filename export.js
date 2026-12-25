@@ -228,7 +228,7 @@ window.CutlineExport = (function () {
       } else glx.set('out', src, dw, dh, rot, curOy);
       const big = W * H > 2.5e6, prev = typeof opts.sink === 'function', M = !prev && (eff.vel || 0) > 0.03 ? (big ? 3 : 4) : 1; let n = 0;
       for (let m = 0; m < M; m++) {
-        let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length <= 2 && q.ty === eff.ty) pe = q; }
+        let pe = eff; if (M > 1) { const q = CutlineFX.at(segs, opts.trans, (j + ((m + 0.5) / M - 0.5) * 0.5) / FP); if (q && q.zc && q.L && q.L.length <= 2 && q.ty === eff.ty && q.L[0].w === eff.L[0].w) pe = q; }
         if (!glx.draw(pe, W, H, prev ? 16 : big ? 20 : 28, 1 / (n + 1), n === 0)) return false; n++;
       }
       // speed guard: if the GPU path is slow on this device, hand the rest of the export to the 2D renderer
