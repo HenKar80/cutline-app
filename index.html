@@ -846,8 +846,8 @@ class Component extends DCLogic {
   // Until it is ready, and right after an edit, the clips play directly as before.
   pvCan() { return !this.pvWhy(); }
   // the iPhone's own video player plays the timeline live (newest app build); otherwise a preview film is made first
-  // Off for now: on Henrik's iPhone the picture stayed black (build Q). pvReport() tests it out of sight and shows what the phone answers.
-  npOn() { const N = window.CutlineNative; return !!(N && N.player && window.__npTry && (this._npBad || 0) < 2); }
+  // App 0.4 has the player too, but there the page covers the picture, so it uses the preview film instead.
+  npOn() { const N = window.CutlineNative; return !!(N && N.player2 && (this._npBad || 0) < 2); }
   // '' = smooth playback is possible, otherwise the reason why the clips are played one by one
   pvWhy() {
     const N = window.CutlineNative, s = this.state; if (!(N && N.exportNative && window.webkit && window.webkit.messageHandlers)) return 'not in the iPhone app';
@@ -889,7 +889,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build R · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build S · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -899,7 +899,7 @@ class Component extends DCLogic {
   }
   // runs the iPhone's player out of sight and without sound for two seconds and reports what it did
   npTest(done) {
-    const N = window.CutlineNative; if (!(N && N.player) || this._npT || this.pvWhy() || this.npOn()) return; this._npT = true;
+    const N = window.CutlineNative; if (!(N && N.player2) || this._npT || this.pvWhy() || this.npOn()) return; this._npT = true;
     const s = this.state, segs = this.build(), lib = this.lib(), v = s.aspect === 'v', t0 = Date.now(), tk = 900000 + (this._npTc = (this._npTc || 0) + 1), post = (cmd, o) => window.webkit.messageHandlers.native.postMessage(Object.assign({ cmd }, o || {})); let a = null, b = null;
     const end = m => { if (!this._npT) return; this._npT = false; clearTimeout(to); window.__npReady = window.__npFail = window.__npState = null; try { post('npOff'); } catch (e) {} done(m); }, to = setTimeout(() => end('no answer in 9 s'), 9000);
     window.__npFail = (id, m) => { if (id === tk) end('failed: ' + m); };
@@ -1285,7 +1285,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build R' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build S' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (this.expCancel || (e && e.message === 'cancelled')) { this.expCancelled(); return; }
       const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
@@ -1398,7 +1398,7 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build R · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build S · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -1693,7 +1693,7 @@ class Component extends DCLogic {
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
     ['pointerdown', 'touchend', 'click'].forEach(t => window.addEventListener(t, this.unlock, true));
-    try { if (localStorage.getItem('cutline-build') !== 'R') { localStorage.setItem('cutline-build', 'R'); setTimeout(() => this.say('Cutline updated: build R. Tap the time to check playback', 6000), 900); } } catch (e) {}
+    try { if (localStorage.getItem('cutline-build') !== 'S') { localStorage.setItem('cutline-build', 'S'); setTimeout(() => this.say('Cutline updated: build S. Tap the time to check playback', 6000), 900); } } catch (e) {}
     this.lastTickAt = performance.now();
     this.iv = setInterval(() => this.tick(), 24);
     this.onDrag = e => {
@@ -2887,7 +2887,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build R · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build S · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
