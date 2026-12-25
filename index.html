@@ -1190,6 +1190,7 @@ class Component extends DCLogic {
     const tk = (this._rcTk = (this._rcTk || 0) + 1);
     this.setState({ t: Math.max(0, sg[k].start - sp.pre - 0.7), playing: false, sel: k });
     Promise.race([this.pcStart(sg, tr, k), new Promise(r => setTimeout(r, 3000))]).then(() => { if (tk === this._rcTk) go(); }, () => { if (tk === this._rcTk) go(); }); }
+  cPos(now) { return this.cA.t + (now - this.cA.at) / 1000 * this.cA.v; }
   cEnd() {
     if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
     const x = Math.max(0, Math.min(host.clientWidth, (this.cT / total) * host.clientWidth)); this.cReset(el, host); this.lastSet = x; el.scrollLeft = x; this.lastSet = el.scrollLeft;
@@ -1205,18 +1206,21 @@ class Component extends DCLogic {
     const now = performance.now();
     const want = !!(s.playing && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
     if (!want) { this.cEnd(); return; }
-    if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; el.style.overflowX = 'hidden'; }
+    if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; el.style.overflowX = 'hidden'; }
     // The strip glides as one long animation that the phone runs by itself, so it stays smooth even while the page is busy.
     // It is only started again when it drifts from the film (after a jump, a loop, a stall or an edit).
     if (s.t !== this.cLast) {
-      const e = s.t - (this.cA.t + (now - this.cA.at) / 1000); this.cLast = s.t; this.cE = (this.cE || 0) * 0.9 + e * 0.1;
-      if (Math.abs(e) > 0.15) { this.cA = { t: s.t, at: now }; this.cE = 0; this.cKey = ''; } else if (Math.abs(this.cE) > 0.04) { this.cA = { t: this.cA.t + (now - this.cA.at) / 1000 + this.cE, at: now }; this.cE = 0; this.cKey = ''; }
+      const e = s.t - this.cPos(now); this.cLast = s.t; this.cE = (this.cE || 0) * 0.9 + e * 0.1;
+      if (Math.abs(e) > 0.15) { this.cA = { t: s.t, at: now, v: 1 }; this.cE = 0; this.cKey = ''; }
+      // a small difference is closed by running a little faster or slower for two seconds: no visible step, never backwards
+      else if (this.cA.v === 1 && Math.abs(this.cE) > 0.04) { this.cA = { t: this.cPos(now), at: now, v: 1 + this.cE / 2 }; this.cE = 0; this.cKey = ''; }
     }
-    this.cT = Math.min(total, this.cA.t + (now - this.cA.at) / 1000);
+    if (this.cA.v !== 1 && now - this.cA.at > 2000) { this.cA = { t: this.cPos(now), at: now, v: 1 }; this.cE = 0; this.cKey = ''; }
+    this.cT = Math.min(total, this.cPos(now));
     const key = total + '|' + W + '|' + this.cS0;
     if (!this.cAn || this.cKey !== key || this.cHost !== host) {
       const X = t => 'translate3d(' + (-((t / total) * W - this.cS0)).toFixed(2) + 'px,0,0)', old = this.cAn;
-      this.cAn = host.animate([{ transform: X(this.cT) }, { transform: X(total) }], { duration: Math.max(1, (total - this.cT) * 1000), easing: 'linear', fill: 'forwards' }); if (old) old.cancel(); this.cKey = key; this.cHost = host;
+      this.cAn = host.animate([{ transform: X(this.cT) }, { transform: X(total) }], { duration: Math.max(1, (total - this.cT) * 1000 / this.cA.v), easing: 'linear', fill: 'forwards' }); if (old) old.cancel(); this.cKey = key; this.cHost = host;
     }
   }
   syncScroll() {
