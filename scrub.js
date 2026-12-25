@@ -42,10 +42,6 @@
       sink: function (k, cv) { var i = m[0] + k; got++; wait.push(new Promise(function (ok) { cv.toBlob(function (b) { if (b && !c.j[i]) { c.j[i] = { b: b }; self.bytes += b.size; } ok(); }, 'image/jpeg', 0.8); })); }
     }).then(function () { if (!got) c.bad++; }, function (e) { if (!(e && e.message === 'cancelled')) c.bad++; }).then(function () { return Promise.all(wait); });
   };
-  Store.prototype.drop = function (src) {
-    var c = this.clips[src], self = this; if (!c) return; c.j.forEach(function (r) { if (r) self.bytes -= r.b.size; }); delete this.clips[src];
-    Array.from(this.dec.keys()).forEach(function (k) { if (k.indexOf(src + '#') === 0) { self.pool.push(self.dec.get(k)); self.dec.delete(k); } });
-  };
   // forget clips that are no longer in the film when memory gets tight
   Store.prototype.trim = function (used) {
     if (this.bytes < MAXB) return true; var self = this;
