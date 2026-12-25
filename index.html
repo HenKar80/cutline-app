@@ -194,7 +194,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 html.np body,html.np .root{background:transparent!important}html.np [data-frame]{background:transparent!important}html.np [data-frame] video,html.np [data-frame] canvas{visibility:hidden}
-html.np .pl.fs{background:transparent!important;animation:none!important}html.np .pl.fs [data-frame]{box-shadow:0 0 0 3000px #000}html.np .root:has(.pl.fs) *{visibility:hidden}html.np .pl.fs [data-frame],html.np .pl.fs .fsx,html.np .pl.fs .fsx *{visibility:visible!important}
+html.np .pl.fs{background:transparent!important;animation:none!important}html.np .pl.fs [data-frame]{box-shadow:0 0 0 3000px #000!important;clip-path:none!important}html.np .root:has(.pl.fs) *{visibility:hidden}html.np .pl.fs [data-frame],html.np .pl.fs .fsx,html.np .pl.fs .fsx *{visibility:visible!important}
 @keyframes pvd { from { opacity: 1 } to { opacity: .25 } }
 @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -1212,7 +1212,7 @@ class Component extends DCLogic {
     const now = performance.now();
     const want = !!(s.playing && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
     if (!want) { this.cEnd(); return; }
-    if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; el.style.overflowX = 'hidden'; }
+    if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; }   // the strip stays scrollable: a drag that starts while the film plays must work at once
     // The strip glides as one long animation that the phone runs by itself, so it stays smooth even while the page is busy.
     // It is only started again when it drifts from the film (after a jump, a loop, a stall or an edit).
     if (s.t !== this.cLast) {
@@ -2608,7 +2608,8 @@ class Component extends DCLogic {
   restoreH(h) {
     const o = Object.assign({}, h), m = o._m; delete o._m; this._hTag = null; this.lastCur = -1;
     if (m !== undefined && m !== (this.music || null)) { this.audioStop(); this.music = m; o.mus = m ? { name: m.name, bpm: Math.round(m.a.bpm) } : null; }
-    this.setState(Object.assign(o, { t: 0, playing: true, sel: -1, tpop: -1 }));
+    // stay where you are: undo must not throw you back to the start
+    const end = o.fz && o.fz.length ? o.fz.reduce((a, g) => a + g.len, 0) : o.dur || 0; this.setState(Object.assign(o, { t: Math.max(0, Math.min(this.state.t, end - 0.05)), sel: -1, tpop: -1 }));
   }
   snap() { const s = this.state; return JSON.parse(JSON.stringify({ fz: s.fz || null, sfx: s.sfx || {}, rc: s.rc || null, tc: s.tc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, aspect: s.aspect, bias: s.bias || 0 })); }
   async agent(raw) {
@@ -2950,7 +2951,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       setV: () => { if (cut && s.aspect !== 'v') this.histPush(); this.setState({ aspect: 'v' });  },
       aspCls: s.aspect === 'v' ? 'plv' : 'plh', panelCls: (s.panel ? 'open ' : '') + 'p-' + (s.ptab === 'tr' ? 'tr' : 'ai'), panelBtn: s.panel ? 'Done' : 'Edit', togglePanel: () => this.setState({ panel: !s.panel }),
       toggleTl: () => this.setState({ tl: !s.tl }), tlBtn: s.tl ? 'Hide timeline' : 'Show timeline',
-      saveLabel: window.CutlineNative ? 'Save or share' : 'Save to Downloads', cancelExp: e => { if (e && e.stopPropagation) e.stopPropagation(); this.cancelExport(); }, readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
+      saveLabel: window.CutlineNative ? 'Save or share' : 'Save to Downloads', cancelExp: e => { if (e && e.stopPropagation) e.stopPropagation(); this.cancelExport(); }, readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(!window.CutlineNative && this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
       exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%', expPct: Math.round(Math.max(0, s.exp)) + '%', expStage: s.exp < 0 ? '' : this.expCancel ? 'Cancelling…' : (this.expLive ? 'Keep Cutline open' : (this.expBeat && Date.now() - this.expBeat > 10000 ? (this.expStage || 'Working') + ' · still working, ' + Math.round((Date.now() - this.expBeat) / 1000) + 's' : (this.lastExpErr ? 'Using another method' : ''))),
       frW: this.fr().w, frH: this.fr().h, frIW: Math.max(10, this.fr().w - 6), frIH: Math.max(10, this.fr().h - 6),
       dash: Math.max(0, s.exp).toFixed(2) + ' 100',
