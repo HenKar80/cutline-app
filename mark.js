@@ -140,14 +140,16 @@
       var G = A && A.peaks, at0 = G ? a.musicStart() + (m.ph % 16) * m.P : 0;
       for (var i = 0; i < 5; i++) {
         var v = G ? G[Math.min(G.length - 1, Math.floor(Math.max(0, at0 - i * 0.05) / A.peaksHop))] || 0 : 0.35 + 0.35 * Math.sin(t * 9 - i * 1.1) * Math.sin(t * 3.7 - i * 0.6), h = (4 + 24 * v * (1 - i * 0.13)) * cl((t - 0.3 - i * 0.05) / 0.25) * (1 - cl(out * 2)); if (h <= 0.5) continue;
-        c.save(); c.globalAlpha *= 0.62 - 0.11 * i; c.fillStyle = W; [-1, 1].forEach(function (q) { c.beginPath(); c.roundRect(x + q * (44 + i * 8) - 1.5, y - h / 2, 3, h, 1.5); c.fill(); }); c.restore();
+        c.save(); c.globalAlpha *= 0.62 - 0.11 * i; c.fillStyle = W; [-1, 1].forEach(function (q) { c.beginPath(); c.roundRect(x + q * (52 + i * 8) - 1.5, y - h / 2, 3, h, 1.5); c.fill(); }); c.restore();
       }
       c.save(); c.translate(x + 4 * side, y - 2 + 7 * nod); c.scale(z, z); c.rotate(tilt);
       draw(c, pose(e, { lx: m.lx * cl(e), ly: m.ly * cl(e), k: 1 - 0.27 * cl(hp), y: 7 * nod + 6 * cl(hp), oL: op, oR: op, joy: dig ? 0.8 * cl(e) : 0, top: 9 * Math.max(0, m.ly), sy: 1 - 0.09 * nod }));
       if (hp > 0.02) {
-        // headphones: a true half circle and two soft pads, nothing else; they follow the nod a touch later than the eyes
-        c.globalAlpha *= cl(hp); c.translate(17 * m.lx, -34 * (1 - hp) + 4 * nod + 10 * m.ly); c.strokeStyle = c.fillStyle = W; c.lineWidth = 6; c.lineCap = 'butt';
-        c.beginPath(); c.arc(0, -8, 67, PI, 0); c.stroke(); [-1, 1].forEach(function (q) { c.beginPath(); c.roundRect(q * 67 - 10.5, -16, 21, 54, 10.5); c.fill(); });
+        // headphones (Henrik's drawing): one half circle and two half-moon pads, flat toward the head, round outside; they follow the nod a touch later than the eyes
+        c.globalAlpha *= cl(hp); c.translate(17 * m.lx, -34 * (1 - hp) + 4 * nod + 10 * m.ly); c.fillStyle = W;
+        c.beginPath(); c.moveTo(-69, 2); c.lineTo(-69, -10); c.arc(0, -10, 69, PI, 0); c.lineTo(69, 2); c.lineTo(62.5, 2); c.lineTo(62.5, -10); c.arc(0, -10, 62.5, 0, PI, true); c.lineTo(-62.5, 2); c.closePath();
+        [[62.5, -15, 39, 1], [-62.5, 39, -15, -1]].forEach(function (q) { var x = q[0], a = q[1], b = q[2], z = q[3]; c.moveTo(x, a + 4 * z); c.quadraticCurveTo(x, a, x + 4 * z, a); c.bezierCurveTo(x + 36 * z, a, x + 36 * z, b, x + 4 * z, b); c.quadraticCurveTo(x, b, x, b - 4 * z); c.closePath(); });
+        c.fill();   // one shape in one go, so nothing shows double while it fades
       }
       c.restore();
     },

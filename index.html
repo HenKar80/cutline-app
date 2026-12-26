@@ -730,18 +730,20 @@ class Component extends DCLogic {
     n.off = +Math.max(0, Math.min(mid - S / 2, cd - S - 0.02)).toFixed(3); fz[i] = n;
     this.histPush(); this.lastCur = -1; this.setState({ fz, spd: false }); this.say(f === 1 ? 'Back to normal speed' : (this.slowM || {})[this.slowKey(n)] ? f * 100 + '% slow motion' : 'Making ' + f * 100 + '% slow motion. You can keep editing.', 4000);
   }
+  expSlowMsg() { const p = Math.round((this.slowP || 0) * 100); return 'Finishing your slow motion' + (this._slRun && p > 0 ? ' · ' + p + '%' : '') + '. The export starts by itself.'; }
   slowPost(cmd, o) { try { window.webkit.messageHandlers.native.postMessage(Object.assign({ cmd }, o || {})); } catch (e) {} }
   slowLeft() { return this.build().filter(g => g.slowW || (g.slowM && g.slowM.quick)); }   // not made yet, or only the quick version so far
   // called a few times a second: asks the app for slow shots that are not made yet, one at a time, once the timeline has been still for a moment
   // Every shot comes in two steps: a quick version (key ends in #q) that can be played within seconds, then the final one, which takes its place unnoticed.
   slowWatch() {
-    const s = this.state, M = this.slowM || (this.slowM = {}); if (s.phase !== 'cut' || s.step !== 'edit') { if (this._slRun) { this.slowPost('slowStop', {}); this._slRun = ''; } return; }
+    const s = this.state, M = this.slowM || (this.slowM = {}); if (s.phase !== 'cut' || s.step !== 'edit') { if (this._expSlow) { this._expSlow = false; this._expMsg = ''; this.say('', 1); this.keepAwake(false); } if (this._slRun) { this.slowPost('slowStop', {}); this._slRun = ''; } return; }
     if (this._slNew && !s.playing) { Object.assign(M, this._slNew); this._slNew = null; this.lastCur = -1; this.setState({ slv: (s.slv || 0) + 1 }); return; }   // final versions wait for a pause in the playing
     const two = !!window.CutlineNative.slowQuick && !this._expSlow, left = this.slowLeft().filter(g => !(this._slNew && this._slNew[this.slowKey(g)])), first = two ? left.filter(g => g.slowW) : [], want = first.length ? first : left;
     const keyOf = g => this.slowKey(g) + (two && g.slowW ? '#q' : ''), keys = want.map(keyOf), sig = left.map(g => this.slowKey(g)).join(), now = Date.now();
     if (sig !== this._slSig) { this._slSig = sig; this._slSt = now; }
     if (this._slRun && keys.indexOf(this._slRun) < 0) { this.slowPost('slowStop', {}); this._slRun = ''; }
-    if (!want.length) { if (this._expSlow && !this._slNew) { this._expSlow = false; this.startExport(); } return; }
+    if (this._expSlow && want.length) { const m = this.expSlowMsg(); if (m !== this._expMsg || !s.toast) { this._expMsg = m; this.say(m, 180000); } }   // stays until the export starts
+    if (!want.length) { if (this._expSlow && !this._slNew) { this._expSlow = false; this._expMsg = ''; this.say('', 1); this.startExport(); } return; }
     if (this._slRun || s.exp >= 0 || s.trim || this.tdrag || document.hidden || now - this._slSt < 300) return;
     const g = want.find(x => x.slot === ((this.build()[s.sel] || {}).slot)) || want[0], key = keyOf(g); this._slRun = key; this.slowP = 0;
     window.__nativeSlowP = (k, p) => { if (k === this._slRun) { this.slowP = p; this.setState({ slp: Math.round(p * 100) }); } };
@@ -754,7 +756,7 @@ class Component extends DCLogic {
       }
       if (had) { M[k] = Object.assign({}, had, { quick: false }); this.setState({ slv: (this.state.slv || 0) + 1 }); this.say('The finest version of a slow shot could not be made, so the quick one is used.', 6000); return; }
       // it could not be made: the shot goes back to normal speed, and we say so
-      this._expSlow = false; this.lastCur = -1; this.setState({ fz: this.freeze().map(x => { if (!x.slow || this.slowKey(x) !== k) return x; const y = Object.assign({}, x), S = this.need(x), cd = this.lib()[x.clip].dur || 8; delete y.slow; y.off = Math.max(0, Math.min(x.off + (S - x.len) / 2, cd - x.len - 0.02)); return y; }) }); this.say('This shot could not be slowed down: ' + (o.why || 'unknown reason'), 8000);
+      if (this._expSlow) this.keepAwake(false); this._expSlow = false; this._expMsg = ''; this.lastCur = -1; this.setState({ fz: this.freeze().map(x => { if (!x.slow || this.slowKey(x) !== k) return x; const y = Object.assign({}, x), S = this.need(x), cd = this.lib()[x.clip].dur || 8; delete y.slow; y.off = Math.max(0, Math.min(x.off + (S - x.len) / 2, cd - x.len - 0.02)); return y; }) }); this.say('This shot could not be slowed down: ' + (o.why || 'unknown reason'), 8000);
     };
     this.slowPost('slowMake', { key, id: this.lib()[g.clip].orig.split('/clip/')[1], off: g.slowW ? g.off0 : g.off, len: this.slowM0(g), f: g.slowW || g.slow, fps: this.slowFps(), quick: key.slice(-2) === '#q' });
   }
@@ -1470,7 +1472,7 @@ class Component extends DCLogic {
     if ((s.exp >= 0 && opts0.mode === 0) || !this.rootEl) return;
     if (!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer && window.CutlineExport)) { this.startExportLive(); return; }
     let segs = this.build(); if (!segs.length) return;
-    if (opts0.mode === 0 && !opts0.noNative && this.slowLeft().length) { this._expSlow = true; this.setState({ playing: false }); this.say('Finishing your slow motion first. The export starts by itself.', 6000); return; }
+    if (opts0.mode === 0 && !opts0.noNative && this.slowLeft().length) { this._expSlow = true; this.setState({ playing: false }); this.keepAwake(true); this._expMsg = this.expSlowMsg(); this.say(this._expMsg, 180000); return; }
     if (opts0.mode === 0 && !opts0.noNative) this._nativeNote = '';
     if (opts0.mode === 0 && !opts0.noNative) { const nw = this.nativeWhy(segs); if (!nw) { this.startExportNative(segs, false); return; } this._nativeNote = 'native skipped: ' + nw; }
     this.pvStop();
