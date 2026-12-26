@@ -113,6 +113,33 @@
       if (!s.hold && s.p >= 0.84 ? s.k > m.k : s.k - 1 > m.k) { m.k = s.p >= 0.84 ? s.k : s.k - 1; feel('cut'); }   // the blades close now
       c.globalAlpha = cl(t / 0.12); at(c, m.x, y, z * cl(0.4 + t / 0.2), Object.assign({}, BASE, { rot: 90 * D, gap: gap, sx: 1 + sq, sy: 1 - sq }));
     },
+    // A song was added: it steps out of the play button, puts headphones on and nods while the song is read.
+    // Then it nods to the song's own beat and watches the shots move onto it, and goes back into the button when the film starts.
+    listen: function (c, t, d, a, m, cv) {
+      var s = a.state, pb = a.rootEl.querySelector('.pbtn'); if (!pb) return; var r = pb.getBoundingClientRect(), b = cv.getBoundingClientRect(), A = s.mw > 1 && a.music && a.music.a;
+      if (m.ph === undefined) { m.ph = 0; m.P = 0.52; m.lx = m.ly = 0; m.o = 1; m.w = 0; m.n = 0; }
+      if (A && m.t2 === undefined) { m.t2 = t; m.PT = A.period; while (m.PT < 0.4) m.PT *= 2; }
+      if (s.mw === 3 && m.t3 === undefined) m.t3 = t;
+      m.P = near(m.P, m.PT || 0.52, d, 0.12); m.ph += d / m.P;
+      var u = A ? t - m.t2 : 0, out = m.t3 === undefined ? 0 : io(cl((t - m.t3) / 0.24)), e = kf(t, 0, [0, 0.36, 1, bk]) * (1 - out), hp = kf(t, 0, [0.24, 0.52, 1, bk]) * (1 - cl(out * 2)), f = m.ph % 1, nod = Math.pow(0.5 + 0.5 * Math.cos(2 * PI * f), 2) * cl(t / 0.5) * (1 - out), side = Math.sin(PI * m.ph) * cl(t / 0.6) * (1 - out);
+      var see = A && u > 0.05 ? 1 : 0; m.lx = near(m.lx, see ? mix(-0.6, 0.6, sn(cl((u - 0.1) / 0.6))) : 0, d, 0.05); m.ly = near(m.ly, see * 0.7, d, 0.05); m.o = near(m.o, see ? 0.86 : t > 0.45 ? 0.13 : 1, d, 0.06);
+      if (A) while (m.n < 4 && u > 0.2 + m.n * 0.07 * 2) { m.n++; feel('cut'); }   // the shots click into place
+      var x = r.left + r.width / 2 - b.left, y = r.top + r.height / 2 - b.top, z = mix(0.23, 0.42, cl(e, 0, 1.1)), tilt = 0.09 * side, op = m.o * (see ? shut(blink(u, 0.72)) : 1);
+      c.globalAlpha = cl(t / 0.1) * (1 - cl((out - 0.6) / 0.4));
+      // the sound around it: small bars, from the song itself as soon as it is known
+      var G = A && A.peaks, at0 = G ? a.musicStart() + (m.ph % 16) * m.P : 0;
+      for (var i = 0; i < 5; i++) {
+        var v = G ? G[Math.min(G.length - 1, Math.floor(Math.max(0, at0 - i * 0.05) / A.peaksHop))] || 0 : 0.35 + 0.35 * Math.sin(t * 9 - i * 1.1) * Math.sin(t * 3.7 - i * 0.6), h = (4 + 24 * v * (1 - i * 0.13)) * cl((t - 0.3 - i * 0.05) / 0.25) * (1 - cl(out * 2)); if (h <= 0.5) continue;
+        c.save(); c.globalAlpha *= 0.62 - 0.11 * i; c.fillStyle = W; [-1, 1].forEach(function (q) { c.beginPath(); c.roundRect(x + q * (44 + i * 8) - 1.5, y - h / 2, 3, h, 1.5); c.fill(); }); c.restore();
+      }
+      c.save(); c.translate(x, y + 3.5 * nod); c.scale(z, z); c.rotate(tilt);
+      draw(c, pose(e, { lx: m.lx * cl(e), ly: m.ly * cl(e), y: 5 * nod, oL: op, oR: op, joy: see ? 0 : 0.8 * cl(e), top: 9 * Math.max(0, m.ly), sy: 1 - 0.05 * nod }));
+      if (hp > 0.02) {
+        c.globalAlpha *= cl(hp); c.translate(17 * m.lx, -34 * (1 - hp) + 5 * nod + 10 * m.ly); c.strokeStyle = c.fillStyle = '#8E8E93'; c.lineWidth = 8; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-60, -14); c.bezierCurveTo(-60, -88, 60, -88, 60, -14); c.stroke(); [-1, 1].forEach(function (q) { c.beginPath(); c.roundRect(q * 61 - 10, -22, 20, 48, 9); c.fill(); });
+      }
+      c.restore();
+    },
     // Exporting: the eyes follow the real line around the film; from 80 % it can't wait.
     exp: function (c, t, d, a, m) {
       var s = a.state, to = cl(s.exp / 100), F = a.fr(), w = F.w, h = F.h; if (m.p === undefined) { m.p = to; m.lx = m.ly = m.hx = m.hy = 0; m.ph = 0; }
@@ -198,7 +225,7 @@
     raf = 0; if (!app || !app.rootEl) { live = []; return; } if (half() && (odd = !odd)) { raf = requestAnimationFrame(loop); return; } var n = now(), d = Math.min(0.05, Math.max(0.001, n - last)); last = n; var busy = false;
     live = live.filter(function (L) { return L.cv.isConnected; });
     live.forEach(function (L) {
-      if (L.off) return; if (calm()) { if (L.calm && L.key !== 'exp' && L.key !== 'ask' && L.key !== 'cut' && L.key !== 'watch') return; L.calm = true; }
+      if (L.off) return; if (calm()) { if (L.calm && L.key !== 'exp' && L.key !== 'ask' && L.key !== 'cut' && L.key !== 'watch' && L.key !== 'listen') return; L.calm = true; }
       var c = ctx(L.cv); if (!c) return; var t = calm() ? 60 : n - L.t0, r;
       try { r = S[L.key](c, t, d, app, L.m, L.cv); } catch (e) { L.off = true; return; }
       if (r === false) { L.off = true; if (L.key === 'ask') L.sleep = true; } else busy = true;
@@ -206,7 +233,7 @@
     if (busy) raf = requestAnimationFrame(loop);
   }
   function wake() { if (!raf && live.some(function (L) { return !L.off; })) { last = now() - 0.016; raf = requestAnimationFrame(loop); } }
-  function sig(s) { return [s.step, s.phase, s.exp >= 0, !!s.ready, !!s.imp, s.added > 0, s.panel && s.ptab !== 'tr', s.playing, s.sel, s.slv, s.fz ? s.fz.map(function (g) { return g.slow || 1; }).join() : ''].join('|'); }
+  function sig(s) { return [s.step, s.phase, s.exp >= 0, !!s.ready, !!s.imp, s.mw, s.added > 0, s.panel && s.ptab !== 'tr', s.playing, s.sel, s.slv, s.fz ? s.fz.map(function (g) { return g.slow || 1; }).join() : ''].join('|'); }
   var was = '', beat = 0, asked = '', hadReady = false, ph = '';
   // called by the app's own clock (many times a second), so this must stay light
   function sync(a) {
@@ -215,7 +242,7 @@
     if (!!s.ready !== hadReady) { hadReady = !!s.ready; if (hadReady && s.ready.name) feel('done'); }
     if (s.phase === 'analyzing' && ph !== 'analyzing') feel('ready'); ph = s.phase;
     was = k; var askNew = ask !== asked; asked = ask;
-    document.documentElement.classList.toggle('mk-asm', s.step === 'edit' && s.phase === 'assemble');
+    document.documentElement.classList.toggle('mk-asm', s.step === 'edit' && s.phase === 'assemble'); document.documentElement.classList.toggle('mk-mus', s.mw === 1 || s.mw === 2);
     a.rootEl.querySelectorAll('canvas[data-mk]').forEach(function (cv) {
       var key = cv.getAttribute('data-mk'); if (!S[key]) return; var L = live.find(function (x) { return x.cv === cv; });
       if (key === 'ask') {
