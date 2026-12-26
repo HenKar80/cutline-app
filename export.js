@@ -197,10 +197,14 @@ window.CutlineExport = (function () {
       return (clips[idx] = c);
     };
     const stage = (txt) => { if (opts.onStage) { try { opts.onStage(txt); } catch (e) {} } };
+    let lcv = null;
     const encodeNow = async (j) => {
       const tE0 = performance.now(); try {
       if (SINK) { opts.sink(j, cv); if (j % 4 === 0) await nap(0); if (opts.isCancelled && opts.isCancelled()) throw new Error('cancelled'); return; }
-      const vf = new VideoFrame(cv, { timestamp: Math.round(j * 1e6 / FP), duration: Math.round(1e6 / FP) });
+      // the logo goes on a copy: the picture itself may be used for more than one frame
+      let pic = cv; const lg = opts.logo, la = lg ? lg.alpha(j / FP) : 0;
+      if (la > 0) { if (!lcv) { lcv = document.createElement('canvas'); lcv.width = W; lcv.height = H; } const lx = lcv.getContext('2d'); lx.globalAlpha = 1; lx.drawImage(cv, 0, 0); lx.globalAlpha = la; lx.imageSmoothingQuality = 'high'; lx.drawImage(lg.img, (lg.x - lg.w / 2) * W, (lg.y - lg.h / 2) * H, lg.w * W, lg.h * H); pic = lcv; }
+      const vf = new VideoFrame(pic, { timestamp: Math.round(j * 1e6 / FP), duration: Math.round(1e6 / FP) });
       enc.encode(vf, { keyFrame: j % (FP * 2) === 0 }); vf.close();
       { const w0 = Date.now(); while (enc.encodeQueueSize > 6) { await nap(3); if (Date.now() - w0 > 15000) throw new Error('encoder stalled'); } }
       if (err) throw err;
