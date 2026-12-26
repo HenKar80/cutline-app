@@ -972,7 +972,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build V · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build W · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1914,7 +1914,7 @@ class Component extends DCLogic {
       this.setState({ k, p, n });
       return;
     }
-    if (!s.playing) { this._sfxPrev = undefined; if (s.phase === 'cut' && (n % 5 !== 0 || performance.now() - (this.lastUserScroll || 0) < 150)) { s.n = n; return; } this.setState({ n }); return; }
+    if (!s.playing) { if (this._sfxPrev !== undefined) this.sfxStop(); this._sfxPrev = undefined; if (s.phase === 'cut' && (n % 5 !== 0 || performance.now() - (this.lastUserScroll || 0) < 150)) { s.n = n; return; } this.setState({ n }); return; }
     const total = s.phase === 'cut' ? this.cutTotal() : 8;
     const nowT = performance.now(); const dtS = Math.min(0.25, Math.max(0.005, (nowT - (this.lastTickAt || nowT)) / 1000)); this.lastTickAt = nowT;
     let t = s.t + dtS;
@@ -1926,7 +1926,7 @@ class Component extends DCLogic {
     if (t >= total) t = 0;
     if (s.phase === 'cut') {
       const segs = this.build();
-      this.sfxTick(this._sfxPrev, t, segs); this._sfxPrev = t;
+      const sp = this._sfxPrev; if (!(sp > t && sp - t < 0.3)) { this.sfxTick(sp, t, segs); this._sfxPrev = t; }   // a small step back right after Play is not a jump: no sound twice
       let cur = 0;
       segs.forEach((g, k) => { if (t >= g.start) cur = k; });
       if (film !== null) { this.curVidIdx = segs[cur].clip; this.lastCur = -1; this.deck = null; }
@@ -2118,20 +2118,31 @@ class Component extends DCLogic {
     return (this._sfxC[key] = buf);
   }
   sfxPk(key) { const it = (window.CutlineSFX || []).find(x => x.key === key); return it ? it.pk : 0; }
-  async sfxPlay(key) {
+  // the chosen sound per transition; films saved with a sound that is gone play none, the old camera sounds became Camera Click
+  sfxMap() {
+    const NEW = { shutter: 'camera', click: 'camera', whoosh: 'none', swoosh: 'none', thud: 'none' }, a = this.state.sfx || {}, o = {};
+    Object.keys(a).forEach(k => { o[k] = NEW[a[k]] || a[k]; }); return o;
+  }
+  sfxStop() { (this._sfxOn || []).forEach(x => { try { x.stop(); } catch (e) {} }); this._sfxOn = []; }
+  // from: seconds into the sound. film: the sound belongs to the playing film and stops with it.
+  async sfxPlay(key, from, film) {
+    if (film) this._sfxOn = this._sfxOn || []; const run = this._sfxOn;
     try {
       const b = await this.sfxGet(key), ctx = this.ensureCtx(); if (ctx && ctx.state === 'suspended') await ctx.resume(); if (!b || !ctx || ctx.state !== 'running') return;
-      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = this.state.vf / 100; src.connect(g); g.connect(ctx.destination); src.start();
+      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = this.state.vf / 100; src.connect(g); g.connect(ctx.destination);
+      if (film) { if (run !== this._sfxOn) return; run.push(src); src.onended = () => { const i = run.indexOf(src); if (i >= 0) run.splice(i, 1); }; }   // stopped while the sound was being read
+      if ((from || 0) < b.duration) src.start(0, from || 0);
     } catch (e) {}
   }
   sfxTick(prev, t, segs) {
-    const sf = this.state.sfx || {}; if (prev === undefined || !(t > prev) || t - prev > 0.6) return;
+    if (t === prev) return;
+    const sf = this.sfxMap(), jump = prev === undefined || !(t > prev) || t - prev > 0.6; if (jump) this.sfxStop();
     if (!Object.keys(sf).some(k => sf[k] && sf[k] !== 'none')) return;
     const trs = this.transList(segs.length);
-    for (let k = 1; k < segs.length; k++) { const key = sf[trs[k]]; if (!key || key === 'none') continue; const at = segs[k].start - this.sfxPk(key); if (at > prev && at <= t) this.sfxPlay(key); }
+    for (let k = 1; k < segs.length; k++) { const key = sf[trs[k]]; if (!key || key === 'none') continue; const at = segs[k].start - this.sfxPk(key); if (jump ? at <= t : at > prev && at <= t) this.sfxPlay(key, jump ? t - at : 0, true); }   // Play pressed inside a long sound: it joins part-way in
   }
   async sfxEvents(segs) {
-    const sf = this.state.sfx || {}, trs = this.transList(segs.length), ev = [];
+    const sf = this.sfxMap(), trs = this.transList(segs.length), ev = [];
     for (let k = 1; k < segs.length; k++) { const key = sf[trs[k]]; if (!key || key === 'none') continue; const b = await this.sfxGet(key); if (b) ev.push({ at: segs[k].start - this.sfxPk(key), b }); }
     return ev;
   }
@@ -3109,7 +3120,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build V · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build W · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
@@ -3254,7 +3265,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96"><path d="M0 ' + y(1).toFixed(1) + 'H300" stroke="#48484A" stroke-dasharray="3 5" fill="none"/><path d="M150 8V88" stroke="#48484A" stroke-dasharray="2 4" fill="none"/><path d="' + d + '" stroke="#F5F5F7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="6" y="' + (y(1) - 4).toFixed(1) + '" fill="#8E8E93" font-family="-apple-system,sans-serif" font-size="9">normal speed</text><text x="154" y="14" fill="#8E8E93" font-family="-apple-system,sans-serif" font-size="9">the cut</text></svg>'); })(),
       tuneRows: ((ty) => { ty = TCTL[ty] ? ty : 'ramp'; const def = TCTL[ty], cf = Object.assign({}, window.CutlineFX ? window.CutlineFX.DEF[ty] : {}, (s.tc || {})[ty] || {}), setv = (k, v) => { this.histPush(null, 'tune' + ty + k); this.setState({ tc: Object.assign({}, this.state.tc || {}, { [ty]: Object.assign({}, (this.state.tc || {})[ty] || {}, { [k]: v }) }) }); };
         return def.rows.map(r => r.o ? { label: r.l, valTxt: '', isSeg: true, isRng: false, segCls: '', opts: r.o.map(o => ({ label: o, cls: cf[r.k] === o ? 'on' : '', pick: () => { setv(r.k, o); this.rcPlay(); } })) }
-          : { label: r.l, valTxt: (r.k === 'expo' && cf[r.k] > 0 ? '+' : '') + Number(cf[r.k]).toFixed(r.d) + r.u, isSeg: false, isRng: true, min: r.r[0], max: r.r[1], step: r.r[2], val: cf[r.k], set: e => setv(r.k, Number(e.target.value)) }).concat([(() => { const cur = (s.sfx || {})[ty] || 'none', set = key => { this._sfxTy = ty; if (key === 'mine' && !this.mySfx) { const f = this.rootEl && this.rootEl.querySelector('#sfxFile'); if (f) f.click(); return; } if (cur !== key) this.histPush(); this.setState({ sfx: Object.assign({}, this.state.sfx || {}, { [ty]: key }) }); if (key !== 'none') this.sfxPlay(key); }; return { label: 'Sound effect', valTxt: '', isSeg: true, isRng: false, segCls: 'wrap', opts: [['none', 'None']].concat((window.CutlineSFX || []).map(x => [x.key, x.name])).concat([['mine', this.mySfx ? 'Yours' : 'Add yours']]).map(([k, l]) => ({ label: l, cls: cur === k ? 'on' : '', pick: () => set(k) })) }; })()]); })(this.rcT),
+          : { label: r.l, valTxt: (r.k === 'expo' && cf[r.k] > 0 ? '+' : '') + Number(cf[r.k]).toFixed(r.d) + r.u, isSeg: false, isRng: true, min: r.r[0], max: r.r[1], step: r.r[2], val: cf[r.k], set: e => setv(r.k, Number(e.target.value)) }).concat([(() => { const cur = this.sfxMap()[ty] || 'none', set = key => { this._sfxTy = ty; if (key === 'mine' && !this.mySfx) { const f = this.rootEl && this.rootEl.querySelector('#sfxFile'); if (f) f.click(); return; } if (cur !== key) this.histPush(); this.setState({ sfx: Object.assign({}, this.state.sfx || {}, { [ty]: key }) }); if (key !== 'none') this.sfxPlay(key); }; return { label: 'Sound effect', valTxt: '', isSeg: true, isRng: false, segCls: 'wrap', opts: [['none', 'None']].concat((window.CutlineSFX || []).map(x => [x.key, x.name])).concat([['mine', this.mySfx ? 'Yours' : 'Add yours']]).map(([k, l]) => ({ label: l, cls: cur === k ? 'on' : '', pick: () => set(k) })) }; })()]); })(this.rcT),
       swOn: s.swp ? 'on' : '', swClose: () => this.setState({ swp: false }),
       swTitle: 'Replace shot ' + ((s.swp && shotSeg ? (this._swK = Math.max(0, segs.findIndex(g => g.slot === shotSeg.slot)) + 1) : this._swK) || 1),
       get swClips() {
