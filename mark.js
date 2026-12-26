@@ -126,9 +126,10 @@
       at(c, c.W / 2, c.H - 48, 0.78, pose(k, { x: 6 * m.hx - 12 * m.lx, y: 5 * m.hy - wait * 9 * Math.abs(Math.sin(PI * m.ph)), rot: UP * k + wait * 0.05 * Math.sin(PI * m.ph), lx: m.lx * cl(k), ly: m.ly * cl(k), oL: o, oR: o, brow: 0.58 * f, low: 0.08 * f, top: 9 * Math.max(0, m.ly) }));
     },
     // Film ready: jumps for joy on top of the film, lands as the play symbol and takes a bow. Runs once.
-    ready: function (c, t) {
+    ready: function (c, t, d, a, m0, cv) {
+      var lift = Math.max(0.3, Math.min(1, (cv.getBoundingClientRect().bottom - 128) / 36));   // jumps stay below the clock of the phone
       var J = [[0.12, 0.5, 40], [0.62, 0.42, 26], [1.16, 0.66, 52]], up = 0, tilt = 0, sq = kf(t, 0, [0, 0.12, 0.2, o3], [0.12, 0.2, -0.12, o2], [0.36, 0.5, 0, io]);
-      J.forEach(function (j, n) { var v = cl((t - j[0]) / j[1]); up += j[2] * 4 * v * (1 - v); if (n < 2) tilt += (n ? -1 : 1) * 0.13 * Math.sin(PI * v); sq += (n < 2 ? 0.16 : 0.24) * bump(t, j[0] + j[1] - 0.05, j[0] + j[1] + 0.14); });
+      J.forEach(function (j, n) { var v = cl((t - j[0]) / j[1]); up += lift * j[2] * 4 * v * (1 - v); if (n < 2) tilt += (n ? -1 : 1) * 0.13 * Math.sin(PI * v); sq += (n < 2 ? 0.16 : 0.24) * bump(t, j[0] + j[1] - 0.05, j[0] + j[1] + 0.14); });
       var last = t > 1.16, sp = sn(cl((t - 1.24) / 0.5)), m = last ? 1 - io(cl((t - 1.36) / 0.32)) : 1, bow = kf(t, 0, [2.3, 2.46, -0.16, o2], [2.46, 2.85, 0.62, o3], [3.25, 3.65, 0, bk]), o = 0.62 * (1 + 0.3 * bump(t, 1.0, 1.3));
       at(c, c.W / 2 + 2 * bow, c.H - 44, 0.6, Object.assign({}, BASE, { y: -up + sq * 44 + 8 * Math.max(0, bow), m: m, joy: last ? 1 - cl((t - 1.2) / 0.2) : 1, oL: o, oR: o, rot: (last ? mix(UP, 2 * PI, sp) % (2 * PI) : UP + tilt) + bow * 0.85, gap: Math.abs(ring(t, 1.8, 8)) + 7 * Math.max(0, bow), hinge: 0.34 * Math.max(0, bow), sx: 1 + sq * 0.7, sy: 1 - sq }));
       return t < 3.7;

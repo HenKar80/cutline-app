@@ -23,7 +23,7 @@ window.CutlineFX = (function () {
     speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
     pop: { dur: 0.2, way: 'Next clip in', flash: 'White' },
-    flick: { dur: 0.27, blinks: 3, way: 'Next clip in', flash: 'White' },
+    flick: { dur: 0.4, blinks: 3, way: 'Next clip in', flash: 'White' },
     dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
     flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 0, expo: 0 }
   };
@@ -104,12 +104,12 @@ window.CutlineFX = (function () {
       p.neg = -(c.neg / 100) * (1 - Math.abs(2 * u - 1));   // below zero = swap lightness only
       if (c.dir === 'Vertical') p.by = bl; else p.bx = bl;
     } else if (type === 'flick') {
-      // Cutout Flicker: the person or thing from one shot, cut out, blinks on and off on top of the other shot with hard cuts. Every second blink is white (or negative).
-      // Only the iPhone can cut out (p.pop, app 0.11 and later). Everywhere else, and without a clear subject, the whole shot blinks instead.
-      const c = cfgs.flick, n = c.blinks * 2, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, i = Math.floor(u * n), stay = c.way === 'Old clip stays', on = stay ? u < 1 && i % 2 === 0 : rel > -1e-4 || i % 2 === 0;
-      const N = typeof window !== 'undefined' && window.CutlineNative, a = stay ? 'in' : 'out', b = stay ? 'out' : 'in';
-      p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: a, tx: 0, ty: 0, k: 1, a: 1 }, { w: b, tx: 0, ty: 0, k: 1, a: on ? 1 : 0 }];
-      if (on && N && N.cutoutFlicker && (stay || rel < -1e-4)) p.pop = { w: b, mode: 10 + (i % 4 !== 2 || c.flash === 'Off' ? 1 : c.flash === 'Negative' ? 3 : 2) };   // 10 more: tells the compositor to blink the whole shot when nothing can be cut out
+      // Cutout Flicker: the person or thing from one shot, cut out, on top of the other shot. The shape stays on and flickers between as filmed and white (or negative).
+      // Only the iPhone can cut out (p.pop, app 0.11 and later). A browser blinks the whole shot on the same beats.
+      const c = cfgs.flick, n = c.blinks * 2, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, i = Math.floor(u * n), stay = c.way === 'Old clip stays', hit = u < 1 && i % 2 === 1;
+      const N = typeof window !== 'undefined' && window.CutlineNative, a = stay ? 'in' : 'out', b = stay ? 'out' : 'in', cut = !!(N && N.cutoutFlicker > 1), off = c.flash === 'Off';   // Flash off: the shape itself blinks on and off
+      p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: a, tx: 0, ty: 0, k: 1, a: 1 }, { w: b, tx: 0, ty: 0, k: 1, a: (hit && !(cut && off)) || (!stay && rel > -1e-4) ? 1 : 0 }];
+      if (N && N.cutoutFlicker && (cut ? !(off && hit) : hit) && (stay ? u < 1 : rel < -1e-4)) p.pop = { w: b, mode: 10 + (!hit || off ? 1 : c.flash === 'Negative' ? 3 : 2) };   // 10 more: tells the compositor that this is the flicker (2 = app 0.12: the shape may come from the other clip; app 0.11 blinks the whole shot instead)
     } else if (type === 'pop') {
       // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. White: normal, white, normal, white. Negative: normal, then negative.
       // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else the same beats are drawn as plain flashes.
