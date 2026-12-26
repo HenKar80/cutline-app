@@ -1926,7 +1926,7 @@ class Component extends DCLogic {
     if (t >= total) t = 0;
     if (s.phase === 'cut') {
       const segs = this.build();
-      this.sfxTick(this._sfxPrev, t, segs); this._sfxPrev = t;
+      const sp = this._sfxPrev; if (!(sp > t && sp - t < 0.3)) { this.sfxTick(sp, t, segs); this._sfxPrev = t; }   // a small step back right after Play is not a jump: no sound twice
       let cur = 0;
       segs.forEach((g, k) => { if (t >= g.start) cur = k; });
       if (film !== null) { this.curVidIdx = segs[cur].clip; this.lastCur = -1; this.deck = null; }
