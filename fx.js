@@ -23,6 +23,7 @@ window.CutlineFX = (function () {
     speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
     pop: { dur: 0.2, way: 'Next clip in', flash: 'White' },
+    flick: { dur: 0.17, blinks: 2 },
     dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
     flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 0, expo: 0 }
   };
@@ -31,7 +32,7 @@ window.CutlineFX = (function () {
   const cfg = cfgs.ramp; // kept for older callers
   const ZOOM = { Off: 0, Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { pop: [0.1, 0.5], dirf: [0.08, 0.5], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
+  const LIM = { pop: [0.1, 0.5], flick: [0.1, 0.6], dirf: [0.08, 0.5], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
@@ -40,6 +41,7 @@ window.CutlineFX = (function () {
     if (!(t.speed in SPEED)) t.speed = d.speed;
     if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; t.land = clamp(Number(t.land) || d.land, 100, 150); }
     if (type === 'dirf') { if (t.dir !== 'Vertical') t.dir = 'Horizontal'; t.neg = clamp(Number(t.neg), 0, 100); if (isNaN(t.neg)) t.neg = d.neg; }
+    if (type === 'flick') t.blinks = clamp(Math.round(Number(t.blinks)) || d.blinks, 1, 4);
     if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative') t.flash = 'White'; }
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
@@ -53,6 +55,7 @@ window.CutlineFX = (function () {
     const t = cfgs[type]; if (!t) return null; const D = t.dur * (f === undefined ? 1 : f);
     if (type === 'ramp') { const r = t.dir === 'Reverse' ? 0.36 : 0.5; return { pre: D * r, post: D * (1 - r) }; }
     if (type === 'pop') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only
+    if (type === 'flick') return { pre: D, post: 0 };   // the blinking ends on the cut
     if (type === 'whip') return { pre: D * 0.62, post: D * 0.38 };   // slow build, quick settle
     return { pre: D * 0.5, post: D * 0.5 };
   }
@@ -100,6 +103,10 @@ window.CutlineFX = (function () {
       p.zc = 1; p.ty = 'dirf'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < -1e-4 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
       p.neg = -(c.neg / 100) * (1 - Math.abs(2 * u - 1));   // below zero = swap lightness only
       if (c.dir === 'Vertical') p.by = bl; else p.bx = bl;
+    } else if (type === 'flick') {
+      // Flicker: hard cuts back and forth between the two shots, next, old, next, old, and the next one stays. No light, no blur.
+      const n = cfgs.flick.blinks * 2, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre), 0, 1) + 1e-4, on = rel > -1e-4 || Math.floor(u * n) % 2 === 0;
+      p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: 'out', tx: 0, ty: 0, k: 1, a: 1 }, { w: 'in', tx: 0, ty: 0, k: 1, a: on ? 1 : 0 }];
     } else if (type === 'pop') {
       // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. White: normal, white, normal, white. Negative: normal, then negative.
       // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else the same beats are drawn as plain flashes.

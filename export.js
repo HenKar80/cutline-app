@@ -249,7 +249,7 @@ window.CutlineExport = (function () {
       if (eff.dual) { const E = edges[eff.ci] || {}; if (eff.rel < 0) si_ = edgeSrc(E.in) || one; else so = edgeSrc(E.out) || one; }
       CutlineFX.paint(cx, W, H, eff, { out: so, in: si_ }, 40);
     };
-    const isDual = ci => { const ty = opts.trans[ci]; const sp = window.CutlineFX && CutlineFX.spec(ty); return !!(ty && ci > 0 && ci < segs.length && ['slide'].indexOf(ty) >= 0 && sp); };
+    const isDual = ci => { const ty = opts.trans[ci]; const sp = window.CutlineFX && CutlineFX.spec(ty); return !!(ty && ci > 0 && ci < segs.length && ['slide', 'flick'].indexOf(ty) >= 0 && sp); };
     const grabFirst = async ci => {
       const g2 = segs[ci], c2 = await getClip(g2.clip); let bmp = null, dw = 0, dh = 0, rot = 0;
       try {

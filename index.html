@@ -628,6 +628,7 @@ const KIT = [
   { key: 'speed', name: 'Speed Ramp', short: 'Speed Ramp', sub: 'The footage itself speeds up into the cut and settles back, with motion blur at peak speed.', cls: 'p-whip' },
   { key: 'leak', name: 'Cinematic Light Leak', short: 'Leak', sub: 'Warm organic light spreads across the frame, washes out the cut and clears to the next shot.', cls: 'p-flash' },
   { key: 'pop', name: 'Cutout Flash', short: 'Cutout', sub: 'The person or thing in the next clip pops up cut out, blinks white, and the rest of the shot appears around it.', cls: 'p-flash' },
+  { key: 'flick', name: 'Flicker', short: 'Flicker', sub: 'The next clip blinks in and out with hard cuts, then stays. Strongest when both clips are filmed from the same spot.', cls: 'p-flash' },
   { key: 'dirf', name: 'Directional Flash', short: 'Directional Flash', sub: 'Light and dark swap for a moment while the picture smears sideways through the cut.', cls: 'p-flash' },
   { key: 'auto', name: 'Auto mix', short: 'Mix', sub: 'Varies the transition from cut to cut.', cls: '' }
 ];
@@ -645,6 +646,7 @@ const TCTL = {
   mask: { title: 'Object Mask Wipe', sub: 'A dark foreground shape crosses the lens; the cut hides while it covers the frame.', rows: [{ k: 'dir', l: 'Direction', o: ['Left', 'Right', 'Up', 'Down'] }, { k: 'shape', l: 'Mask shape', o: ['Organic', 'Geometric', 'Full Frame'] }, { k: 'speed', l: 'Speed', o: ['Smooth', 'Dynamic', 'Aggressive'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.2, 0.05], u: ' s', d: 2 }, { k: 'soft', l: 'Edge softness', r: [0, 100, 5], u: '%', d: 0 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }] },
   speed: { title: 'Speed Ramp', sub: 'The footage changes speed around the cut: it ramps up (or slows down), the cut hides at the fastest point, then it settles back to normal.', curve: true, rows: [{ k: 'shape', l: 'Ramp shape', o: ['Both', 'Slow-in/Fast-out', 'Fast-in/Slow-out'] }, { k: 'speed', l: 'Curve', o: ['Smooth', 'Dynamic', 'Aggressive'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.5, 0.05], u: ' s', d: 2 }, { k: 'strength', l: 'Ramp strength', r: [0, 100, 5], u: '%', d: 0 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }, { k: 'zoom', l: 'Push-in', r: [0, 100, 5], u: '%', d: 0 }, { k: 'impact', l: 'Impact shake', r: [0, 100, 5], u: '%', d: 0 }, { k: 'glow', l: 'Peak glow', r: [0, 100, 5], u: '%', d: 0 }, { k: 'chroma', l: 'Colour split', r: [0, 100, 5], u: '%', d: 0 }] },
   pop: { title: 'Cutout Flash', sub: 'The person or thing in one clip is cut out and flashes on top of the other clip. Without a clear subject you get a plain flash.', rows: [{ k: 'way', l: 'Cutout', o: ['Next clip in', 'Old clip stays'] }, { k: 'flash', l: 'Flash', o: ['White', 'Negative'] }, { k: 'dur', l: 'Duration', r: [0.1, 0.5, 0.05], u: ' s', d: 2 }] },
+  flick: { title: 'Flicker', sub: 'The next clip blinks in and out with hard cuts, then stays. Strongest when both clips are filmed from the same spot.', rows: [{ k: 'blinks', l: 'Blinks', r: [1, 4, 1], u: '', d: 0 }, { k: 'dur', l: 'Duration', r: [0.1, 0.6, 0.01], u: ' s', d: 2 }] },
   dirf: { title: 'Directional Flash', sub: 'Light and dark swap right on the cut while the picture smears in one direction, then it snaps back.', rows: [{ k: 'dir', l: 'Blur direction', o: ['Horizontal', 'Vertical'] }, { k: 'dur', l: 'Duration', r: [0.08, 0.5, 0.01], u: ' s', d: 2 }, { k: 'blur', l: 'Blur', r: [0, 100, 1], u: ' %', d: 0 }, { k: 'neg', l: 'Flash strength', r: [0, 100, 1], u: ' %', d: 0 }] },
   cut: { title: 'Straight cut', sub: 'A clean cut with no effect. You can still add a sound on the cut.', rows: [] },
   leak: { title: 'Cinematic Light Leak', sub: 'Warm organic light spreads across the frame, washes out the cut and clears away.', rows: [{ k: 'dir', l: 'Light direction', o: ['Left', 'Right', 'Top', 'Bottom', 'Corners', 'Random'] }, { k: 'color', l: 'Colour', o: ['Warm', 'Golden', 'Orange', 'Red', 'White'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.5, 0.05], u: ' s', d: 2 }, { k: 'intensity', l: 'Intensity', r: [0, 100, 5], u: '%', d: 0 }, { k: 'spread', l: 'Spread', r: [0, 100, 5], u: '%', d: 0 }, { k: 'soft', l: 'Softness', r: [0, 100, 5], u: '%', d: 0 }, { k: 'burn', l: 'Film burn', r: [0, 100, 5], u: '%', d: 0 }, { k: 'random', l: 'Random variation', o: ['On', 'Off'] }] },
@@ -655,6 +657,7 @@ const TI = {
   slide: c => `<rect x="6" y="14" width="18" height="20" rx="4" stroke="${c}"/><rect x="26" y="14" width="16" height="20" rx="4" fill="${c}" stroke="none"/><path d="M10 40h14" stroke="${c}"/>`,
   speed: c => `<path d="M10 8v30h30" stroke="${c}"/><path d="M16 32c10-1 14-6 20-17" stroke="${c}"/><circle cx="16" cy="32" r="3.2" fill="${c}" stroke="none"/><circle cx="36" cy="15" r="3.2" fill="${c}" stroke="none"/>`,
   pop: c => `<path d="M8 16v-4a4 4 0 0 1 4-4h4M32 8h4a4 4 0 0 1 4 4v4M40 32v4a4 4 0 0 1-4 4h-1M13 40h-1a4 4 0 0 1-4-4v-4" stroke="${c}"/><circle cx="24" cy="19" r="6" fill="${c}" stroke="none"/><path d="M13 40c0-7 5-11 11-11s11 4 11 11z" fill="${c}" stroke="none"/>`,
+  flick: c => `<rect x="6" y="12" width="6" height="24" rx="2" fill="${c}" stroke="none"/><rect x="16" y="12" width="4" height="24" rx="2" stroke="${c}"/><rect x="24" y="12" width="4" height="24" rx="2" fill="${c}" stroke="none"/><rect x="32" y="12" width="10" height="24" rx="2" fill="${c}" stroke="none"/>`,
   dirf: c => `<path d="M29 10a14 14 0 0 1 0 28z" fill="${c}" stroke="${c}"/><path d="M8 16h14M4 24h18M8 32h14" stroke="${c}"/>`,
   leak: c => `<circle cx="24" cy="24" r="7" stroke="${c}"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4" stroke="${c}"/>`,
   flash: c => `<circle cx="24" cy="24" r="14" stroke="${c}"/><path d="M24 10a14 14 0 0 1 0 28z" fill="${c}" stroke="${c}"/>`,
@@ -929,7 +932,7 @@ class Component extends DCLogic {
     if ((s.phase !== 'cut' && s.phase !== 'assemble') || s.step !== 'edit') return 'no film open';
     const segs = this.build(), lib = this.lib(), tl = this.transList(segs.length); if (!segs.length) return 'no shots';
     const k = segs.findIndex(g => !(lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || ''))); if (k >= 0) return 'the clip in shot ' + (k + 1) + ' has no light editing copy';
-    const b = tl.find(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak', 'speed', 'pop', 'dirf'].indexOf(x) < 0); return b ? 'transition ' + b + ' is not supported' : '';
+    const b = tl.find(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak', 'speed', 'pop', 'dirf', 'flick'].indexOf(x) < 0); return b ? 'transition ' + b + ' is not supported' : '';
   }
   // Stands in for a <video> element: everything below treats the iPhone's player exactly like the preview film.
   npEl() {
@@ -1436,7 +1439,7 @@ class Component extends DCLogic {
     try {
       const lib = this.lib(); if (!(window.CutlineNative && window.CutlineNative.exportNative)) return 'app needs the rebuild';
       if (this.music && !(this.music.file && window.CutlineNative.musicNative)) return this.music.file ? 'music needs the newest rebuild' : 'music file not available';
-      const tl = this.transList(segs.length), bad = tl.filter(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak', 'speed', 'pop', 'dirf'].indexOf(x) < 0);
+      const tl = this.transList(segs.length), bad = tl.filter(x => x && ['cut', 'none', 'ramp', 'whip', 'slide', 'flash', 'leak', 'speed', 'pop', 'dirf', 'flick'].indexOf(x) < 0);
       if (bad.length) return (bad[0] === 'speed' ? 'Speed Ramp' : bad[0]) + ' is not native yet';
       if (tl.some(x => x === 'speed') && !window.CutlineNative.speedRamp) return 'Speed Ramp needs the newest rebuild';
       if (tl.some(x => x && x !== 'cut' && x !== 'none') && !(window.CutlineNative.transitions && window.CutlineFX && window.CutlineFX.at && window.CutlineFX.win)) return 'app build has no native transitions';
@@ -1450,7 +1453,7 @@ class Component extends DCLogic {
     const last = segs[segs.length - 1], total = last.start + last.len, frames = Math.round(total * fps), M = 3;
     for (let ci = 1; ci < segs.length; ci++) {
       const ty = trans[ci]; if (!ty || ty === 'cut' || ty === 'none') continue;
-      const w = FX.win(segs, trans, ci); if (w) cuts.push({ ci, t0: w.t0, t1: w.t1, dual: ty === 'slide' || ty === 'pop', pop: ty !== 'pop' ? 0 : FX.cfgs.pop.way === 'Old clip stays' ? 2 : 1 });
+      const w = FX.win(segs, trans, ci); if (w) cuts.push({ ci, t0: w.t0, t1: w.t1, dual: ty === 'slide' || ty === 'pop' || ty === 'flick', pop: ty !== 'pop' ? 0 : FX.cfgs.pop.way === 'Old clip stays' ? 2 : 1 });
     }
     if (!cuts.length) return { cuts: [], params: {}, maps: [], total };
     // Speed Ramp: the footage itself changes speed around the cut. For each shot with a ramp, give the native side a timeline to source-time map in short pieces.
@@ -1467,7 +1470,7 @@ class Component extends DCLogic {
       const pieces = []; for (let i = 0; i + 1 < cuts2.length; i++) { const a0 = cuts2[i], b0 = cuts2[i + 1]; if (b0 - a0 < 1e-4) continue; pieces.push([+a0.toFixed(5), +b0.toFixed(5), +src(a0).toFixed(5), +src(b0).toFixed(5)]); }
       maps.push({ k, pieces });
     }
-    const ok = q => !!(q && q.zc && q.L && q.L.length <= 2 && q.ty && ['ramp', 'whip', 'slide', 'flash', 'leak', 'speed', 'pop', 'dirf'].indexOf(q.ty) >= 0);
+    const ok = q => !!(q && q.zc && q.L && q.L.length <= 2 && q.ty && ['ramp', 'whip', 'slide', 'flash', 'leak', 'speed', 'pop', 'dirf', 'flick'].indexOf(q.ty) >= 0);
     const pack = p => {
       const v = new Array(35).fill(0), vel = p.vel || 0, blurred = (p.zb || 0) > 0.004 || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002;
       v[0] = p.neg || 0; v[1] = p.bw || 0; v[2] = p.contrast || 0; v[3] = p.flash || 0; v[4] = p.expo || 0; v[5] = p.bx || 0; v[6] = p.by || 0; v[7] = p.zb || 0; v[8] = blurred ? 1 : 0;
@@ -2786,7 +2789,7 @@ class Component extends DCLogic {
     if (/cinematic|slow|calm/.test(q)) { up.vibe = 'Cinematic'; up.trans = null; said.push('cinematic pacing'); }
     if (/clean|simple|minimal/.test(q)) { up.vibe = 'Clean'; up.trans = null; said.push('clean cuts'); }
     
-    const LK = [[/(no|without|remove)\s+(the\s+)?(transitions?|effects?)|straight cuts?|hard cuts?/, 'cut', 'straight cuts everywhere'], [/direction(al)? ?flash/, 'dirf', 'Directional Flash on every cut'], [/cut ?-?out/, 'pop', 'Cutout Flash on every cut'], [/flash|negative|invert/, 'flash', 'inverted flash on every cut'], [/speed ?ramp|time ?remap|ramp(ing)? speed|slow ?mo/, 'speed', 'speed ramps on every cut'], [/light ?leak|leak|film burn|warm light/, 'leak', 'light leaks on every cut'], [/mask|wipe|cover/, 'mask', 'object mask wipes on every cut'], [/slide|slides/, 'slide', 'motion slides on every cut'], [/whip/, 'whip', 'whip pans on every cut'], [/zoom|punch|ramp/, 'ramp', 'Cinematic Zoom Flow on every cut'], [/mix(ed)? (up )?transitions?|vary|variety|different transitions/, 'auto', 'a mix of transitions']];
+    const LK = [[/(no|without|remove)\s+(the\s+)?(transitions?|effects?)|straight cuts?|hard cuts?/, 'cut', 'straight cuts everywhere'], [/direction(al)? ?flash/, 'dirf', 'Directional Flash on every cut'], [/flicker|blink|strobe/, 'flick', 'Flicker on every cut'], [/cut ?-?out/, 'pop', 'Cutout Flash on every cut'], [/flash|negative|invert/, 'flash', 'inverted flash on every cut'], [/speed ?ramp|time ?remap|ramp(ing)? speed|slow ?mo/, 'speed', 'speed ramps on every cut'], [/light ?leak|leak|film burn|warm light/, 'leak', 'light leaks on every cut'], [/mask|wipe|cover/, 'mask', 'object mask wipes on every cut'], [/slide|slides/, 'slide', 'motion slides on every cut'], [/whip/, 'whip', 'whip pans on every cut'], [/zoom|punch|ramp/, 'ramp', 'Cinematic Zoom Flow on every cut'], [/mix(ed)? (up )?transitions?|vary|variety|different transitions/, 'auto', 'a mix of transitions']];
     for (const L of LK) if (L[0].test(q)) { up.look = L[1]; up.trans = null; said.push(L[2]); break; }
     if (/extreme|macro|ecu|tiny|toy/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 2); said.push('pushed the cut toward extreme close-ups'); }
     else if (/close|detail|emotion|face/.test(q)) { up.bias = Math.min(3, (this.state.bias || 0) + 1); said.push('moved every shot one step closer'); }
@@ -3312,7 +3315,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       kit: KIT.filter(canUse).map(k => ({
         name: k.name, short: k.short, sub: k.sub,
         on: (s.scope === 'one' ? cut && trans[target] === k.key : this.lookOf() === k.key) ? 'on' : '',
-        isCut: k.key === 'cut', isAuto: k.key === 'auto', isRamp: k.key === 'ramp', isSpeed: k.key === 'speed', useImg: ['slide', 'pop', 'dirf'].indexOf(k.key) >= 0, img: ['slide', 'pop', 'dirf'].indexOf(k.key) >= 0 ? tiUri(k.key, (s.scope === 'one' ? cut && trans[target] === k.key : this.lookOf() === k.key) ? '#111111' : '#F5F5F7') : '', isFlash: k.key === 'flash', isWhip: k.key === 'whip', isPunch: k.key === 'punch', isLeak: k.key === 'leak', isGlitch: k.key === 'glitch',
+        isCut: k.key === 'cut', isAuto: k.key === 'auto', isRamp: k.key === 'ramp', isSpeed: k.key === 'speed', useImg: ['slide', 'pop', 'dirf', 'flick'].indexOf(k.key) >= 0, img: ['slide', 'pop', 'dirf', 'flick'].indexOf(k.key) >= 0 ? tiUri(k.key, (s.scope === 'one' ? cut && trans[target] === k.key : this.lookOf() === k.key) ? '#111111' : '#F5F5F7') : '', isFlash: k.key === 'flash', isWhip: k.key === 'whip', isPunch: k.key === 'punch', isLeak: k.key === 'leak', isGlitch: k.key === 'glitch',
         pick: () => {
           if (s.scope === 'one') {
             if (!cut) { this.say('Wait for the cut, then change a transition'); return; }

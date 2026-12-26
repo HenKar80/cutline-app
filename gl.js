@@ -173,5 +173,5 @@ void main(){
   }
   let ok = null;
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
-  return { create, supported, TYPES: { pop: 1, dirf: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
+  return { create, supported, TYPES: { pop: 1, flick: 1, dirf: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
 })();
