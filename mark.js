@@ -134,7 +134,7 @@
       var u = A ? t - m.t2 : 0, out = m.t3 === undefined ? 0 : io(cl((t - m.t3) / 0.24)), e = kf(t, 0, [0, 0.36, 1, bk]) * (1 - out), hp = kf(t, 0, [0.24, 0.52, 1, bk]) * (1 - cl(out * 2)), f = m.ph % 1, nod = (f < 0.72 ? Math.pow(1 - f / 0.72, 1.6) : sn((f - 0.72) / 0.28)) * cl(t / 0.4) * (1 - out), sw = Math.sin(PI * m.ph), side = (sw < 0 ? -1 : 1) * Math.pow(Math.abs(sw), 0.7) * cl(t / 0.5) * (1 - out);   // down hard on the beat, loose on the way up; one beat left, one beat right
       var see = A && u > 0.05 ? 1 : 0, dig = !see || u > 0.62; m.lx = near(m.lx, dig ? 0.25 * side : see ? mix(-0.6, 0.6, sn(cl((u - 0.1) / 0.6))) : 0, d, 0.05); m.ly = near(m.ly, dig ? 0 : 0.7, d, 0.05); m.o = near(m.o, dig ? (t > 0.45 ? 0.13 : 1) : 0.86, d, 0.06);   // a look at the shots, then eyes closed again: lost in the song
       if (A) while (m.n < 4 && u > 0.2 + m.n * 0.07 * 2) { m.n++; feel('cut'); }   // the shots click into place
-      var x = r.left + r.width / 2 - b.left, y = r.top + r.height / 2 - b.top, z = mix(0.23, 0.42, cl(e, 0, 1.1)), tilt = 0.17 * side, op = m.o * (see ? shut(blink(u, 0.72)) : 1);
+      var x = r.left + r.width / 2 - b.left, y = m.y = near(m.y === undefined ? r.top + r.height / 2 - b.top : m.y, r.top + r.height / 2 - b.top, d, 0.08), z = mix(0.23, 0.42, cl(e, 0, 1.1)), tilt = 0.17 * side, op = m.o * (see ? shut(blink(u, 0.72)) : 1);
       c.globalAlpha = cl(t / 0.1) * (1 - cl((out - 0.6) / 0.4));
       // the sound around it: small bars, from the song itself as soon as it is known
       var G = A && A.peaks, at0 = G ? a.musicStart() + (m.ph % 16) * m.P : 0;
