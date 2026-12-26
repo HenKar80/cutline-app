@@ -143,7 +143,7 @@
         c.save(); c.globalAlpha *= 0.62 - 0.11 * i; c.fillStyle = W; [-1, 1].forEach(function (q) { c.beginPath(); c.roundRect(x + q * (44 + i * 8) - 1.5, y - h / 2, 3, h, 1.5); c.fill(); }); c.restore();
       }
       c.save(); c.translate(x + 4 * side, y - 2 + 7 * nod); c.scale(z, z); c.rotate(tilt);
-      draw(c, pose(e, { lx: m.lx * cl(e), ly: m.ly * cl(e), y: 7 * nod, oL: op, oR: op, joy: dig ? 0.8 * cl(e) : 0, top: 9 * Math.max(0, m.ly), sy: 1 - 0.09 * nod }));
+      draw(c, pose(e, { lx: m.lx * cl(e), ly: m.ly * cl(e), k: 1 - 0.27 * cl(hp), y: 7 * nod + 6 * cl(hp), oL: op, oR: op, joy: dig ? 0.8 * cl(e) : 0, top: 9 * Math.max(0, m.ly), sy: 1 - 0.09 * nod }));
       if (hp > 0.02) {
         // headphones: a true half circle and two soft pads, nothing else; they follow the nod a touch later than the eyes
         c.globalAlpha *= cl(hp); c.translate(17 * m.lx, -34 * (1 - hp) + 4 * nod + 10 * m.ly); c.strokeStyle = c.fillStyle = W; c.lineWidth = 6; c.lineCap = 'butt';
