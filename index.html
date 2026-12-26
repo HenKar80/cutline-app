@@ -212,7 +212,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 .mkfill{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.dz.mkimp{position:relative}.dz.mkimp>*:not(canvas):not(sc-if){visibility:hidden}
 .mkcut{position:fixed;left:0;width:100%;bottom:20px;height:260px;z-index:6;pointer-events:none}.pbtn{position:relative}.mkplay{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;display:block;pointer-events:none}.mkask{display:none}.mkexp{display:block;width:170px;height:128px;margin:-40px auto 12px}
 .mkready{position:absolute;left:50%;bottom:100%;margin-left:-80px;width:160px;height:150px;pointer-events:none}.mkparty{position:absolute;left:50%;top:-150px;bottom:0;margin-left:-50vw;width:100vw;height:calc(100% + 150px);pointer-events:none}@media (max-height:740px){.mkready,.mkparty{display:none}}@media (max-width:900px) and (min-height:741px){.rdyg{padding-top:76px;animation:rdyg .9s cubic-bezier(.45,.05,.2,1) .2s both}}@keyframes rdyg{from{transform:translateY(-38px)}}@media (prefers-reduced-motion:reduce){.rdyg{animation:none!important}}
-.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *{pointer-events:none}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
+.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
 .mkfill.mkline{left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.mkpl{position:relative;display:block;width:120px;height:84px;cursor:pointer}.mksay{position:absolute;left:24px;right:24px;bottom:28px;text-align:center;font-size:14px;color:#8E8E93;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .4s}.mkdz{position:absolute;inset:0;border-radius:12px;background:rgba(18,18,20,.6)}.ctl{transition:opacity .2s}.mk-asm .ctl,.mk-mus .ctl{opacity:0;pointer-events:none}.mret [data-track] button.snap:nth-of-type(2),.mret .tmk:nth-of-type(2){transition-delay:0.07s}.mret [data-track] button.snap:nth-of-type(3),.mret .tmk:nth-of-type(3){transition-delay:0.14s}.mret [data-track] button.snap:nth-of-type(4),.mret .tmk:nth-of-type(4){transition-delay:0.21s}.mret [data-track] button.snap:nth-of-type(5),.mret .tmk:nth-of-type(5){transition-delay:0.28s}.mret [data-track] button.snap:nth-of-type(n+6),.mret .tmk:nth-of-type(n+6){transition-delay:.3s}
 @media (max-width:900px){.mkcut{bottom:calc(62px + env(safe-area-inset-bottom))}.asmbar{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))!important}.mk-asm .toastc{top:calc(126px + env(safe-area-inset-top))!important;pointer-events:none}.mkask{display:block;position:fixed;left:50%;top:0;width:150px;height:120px;z-index:41;pointer-events:none;transform:translate(-50%,-200px)}}
 .snap{animation:snap .4s cubic-bezier(.2,1.5,.4,1)}@keyframes snap{0%{transform:scale(1.18) translateY(-10px);opacity:.3}100%{transform:none;opacity:1}}
@@ -436,6 +436,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <section class="tlsec {{tzCls}}" style="height: 188px; flex-shrink: 0; background: #18181A; display: flex; flex-direction: column; padding: 16px 32px 20px; gap: 10px">
 <div class="tlhead" style="display: flex; align-items: center; gap: 16px; font-size: 14px; color: #8E8E93">
 <input id="sfxFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.aif,.aiff,.flac,.ogg" onChange="{{sfxPick}}" style="display: none">
+<input id="files2" type="file" accept="video/quicktime,video/mp4,video/x-m4v,.mov,.mp4,.m4v" multiple onChange="{{addPick}}" style="display: none">
 <input id="musicFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.aif,.aiff,.flac,.ogg" onChange="{{musicPick}}" style="display: none">
 <input id="logoFile" type="file" accept="image/png,image/svg+xml,image/webp,image/*" onChange="{{logoPick}}" style="display: none">
 <sc-if value="{{logoBtn}}" hint-placeholder-val="{{false}}"><button onClick="{{lgTap}}" style="height: 34px; padding: 0 16px; border-radius: 17px; border: 0; background: #2C2C2E; color: #E5E5EA; font-size: 14px; font-weight: 600">Logo</button></sc-if>
@@ -449,6 +450,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <div class="cph"><span class="cg cg1" onPointerDown="{{cphDown}}"></span><span class="cg cg2" onPointerDown="{{cphDown}}"></span></div>
 <div class="tlin" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px">
 <sc-if value="{{sideOn}}" hint-placeholder-val="{{false}}"><div class="tlside"><sc-if value="{{canLogo}}" hint-placeholder-val="{{true}}"><button class="{{sideLg}}" onClick="{{lgTap}}" aria-label="Logo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="12" cy="12" r="3.4"/></svg><span>Logo</span></button></sc-if><button class="{{sideMu}}" onClick="{{sideMus}}" aria-label="Music"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>{{sideMusT}}</span></button></div></sc-if>
+<sc-if value="{{addOn}}" hint-placeholder-val="{{false}}"><button class="tladd {{addCls}}" onClick="{{addTap}}" aria-label="{{addAria}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><sc-if value="{{addBusy}}" hint-placeholder-val="{{false}}"><canvas data-mk="addl" class="mkfill"></canvas></sc-if></button></sc-if>
 <div onPointerDown="{{headDown}}" style="position: relative; height: 22px; cursor: pointer; touch-action: none">
 <sc-for list="{{beats}}" as="b" hint-placeholder-count="20"><span style="position: absolute; bottom: 0; width: 1px; background: {{b.color}}; height: {{b.h}}; left: {{b.left}}"></span></sc-for>
 </div>
@@ -691,7 +693,7 @@ const HINTS = ['Tell Cutline: “open on an outside shot”', 'Tell Cutline: “
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { vm: 100, vc: 100, vf: 80, mfade: 4, msel: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
+    this.state = { vm: 100, vc: 100, vf: 80, mfade: 4, msel: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
     this.init0 = JSON.parse(JSON.stringify(this.state));
   }
   // the clip library is only rebuilt when the clips themselves change (it is read thousands of times a second during playback)
@@ -701,19 +703,22 @@ class Component extends DCLogic {
     if (u && u.length) return u.map((c, i) => { const z = c.size === undefined ? 3 : c.size; return { name: c.name, meta: c.meta, src: c.src, th: 'u' + i, asp: c.asp || 1.78, size: z, dur: c.dur || 8, score: c.score || 80, fy: c.fy, file: c.file, orig: c.orig || "", pfps: c.pfps, q: c.q === undefined ? 0.7 : c.q, mo: c.mo === undefined ? 0.5 : c.mo, ps: c.ps || 0, cand: c.cand || 0, rr: c.rr === undefined ? 0.5 : c.rr, reason: c.reason || 'Measuring this clip…', type: SIZES[z], broken: !!c.broken }; });
     return CLIPS.map((c, i) => ({ name: c.name, meta: c.meta, src: '/_blob/' + V[i], th: 'th' + i, size: SAMPLE_SIZE[i], dur: 8, score: c.score, reason: c.reason, type: c.types[0], q: SAMPLE_Q[i], mo: SAMPLE_MO[i], ps: SAMPLE_PS[i], cand: SAMPLE_PS[i] * 0.8, rr: i / 7 }));
   }
-  // Slow motion. A slow shot keeps its length in the film and shows less of its clip: normal speed at both edges, then a soft ease into 50% or 25%.
+  // Slow motion. A slow shot keeps its length in the film and shows less of its clip: it eases from normal speed into 50% or 25%, and like a speed ramp it is back at 100% a moment before the next clip.
   // The app makes that piece once as its own small film with real in-between frames (SlowMotion.swift); the live player and the export both use that file.
-  // The formulas below are the same as in SlowMotion.swift. L = length in the film, f = speed (0.5 or 0.25), x = seconds since the start of the shot.
+  // That small film holds the part up to 100% (length M = L - slowH) and then goes on at normal speed, which is the end of the shot.
+  // slowAt is the same as in SlowMotion.swift. L = length in the film (of the small film's own part: M), f = speed (0.5 or 0.25), x = seconds since the start of the shot.
   slowEase(L) { return Math.min(0.5, L * 0.2); }
   slowAt(L, f, x) {
     const r = this.slowEase(L), ramp = u => r * (u - (1 - f) * (u * u * u - u * u * u * u / 2)), full = r * (1 + f) + (L - 2 * r) * f;
     if (x <= 0) return x; if (x >= L) return full + x - L; if (x < r) return ramp(x / r); if (x <= L - r) return r * (1 + f) / 2 + (x - r) * f; return full - ramp((L - x) / r);
   }
-  slowSrc(L, f) { return this.slowAt(L, f, L); }
-  slowOut(S, f) { const S1 = 2.5 * (0.2 + 0.8 * f); return S <= S1 ? S / (0.2 + 0.8 * f) : (S - 0.5 * (1 + f)) / f + 1; }
-  need(g, len) { const l = len === undefined ? g.len : len; return g.slow ? this.slowSrc(l, g.slow) : l; }   // seconds of the clip that a shot uses
+  slowH(L, f, clip) { const h = Math.min(0.5, L * 0.18), l = this.lib()[clip]; return l && this.slowAt(L - h, f, L) > (l.dur || 8) - 0.05 ? 0 : h; }   // seconds at 100% before the next clip; none if the clip has no footage left for it
+  slowM0(g, len) { const L = len === undefined ? g.len : len; return L - this.slowH(L, g.slow || g.slowW, g.clip); }
+  slowSrc(L, f, clip) { return this.slowAt(L - this.slowH(L, f, clip), f, L); }
+  slowOut(S, f) { let a = 0, b = S / f + 2; for (let i = 0; i < 40; i++) { const L = (a + b) / 2; if (this.slowSrc(L, f, -1) < S) a = L; else b = L; } return a; }   // the length in the film for S seconds of the clip
+  need(g, len) { const l = len === undefined ? g.len : len; return g.slow ? this.slowSrc(l, g.slow, g.clip) : l; }   // seconds of the clip that a shot uses
   slowCan(clip) { const N = window.CutlineNative, l = this.lib()[clip]; return !!(N && N.slowMotion && this.npOn() && l && !l.broken && /^cutline:\/\/app\/clip\/[^/]+$/.test(l.orig || '')); }
-  slowKey(g) { const l = this.lib()[g.clip]; return l && l.orig ? [l.orig.split('/clip/')[1], (g.slowW ? g.off0 : g.off).toFixed(3), g.len.toFixed(3), g.slow || g.slowW, this.slowFps()].join('|') : ''; }
+  slowKey(g) { const l = this.lib()[g.clip]; return l && l.orig ? [l.orig.split('/clip/')[1], (g.slowW ? g.off0 : g.off).toFixed(3), this.slowM0(g).toFixed(3), g.slow || g.slowW, this.slowFps()].join('|') : ''; }
   slowFps() { const l = this.lib(); if (this._sfL !== l) { this._sfL = l; this._sfV = window.CutlineExport ? window.CutlineExport.pickFps(l.filter(c => c.pfps).map(c => ({ fps: c.pfps, dur: c.dur }))) : 30; } return this._sfV; }
   slowSet(slot, f) {
     const fz = this.freeze(), i = fz.findIndex(g => g.slot === slot); if (i < 0) return; const g = fz[i], now = g.slow || 1; if (now === f || !this.slowCan(g.clip)) return;
@@ -751,7 +756,7 @@ class Component extends DCLogic {
       // it could not be made: the shot goes back to normal speed, and we say so
       this._expSlow = false; this.lastCur = -1; this.setState({ fz: this.freeze().map(x => { if (!x.slow || this.slowKey(x) !== k) return x; const y = Object.assign({}, x), S = this.need(x), cd = this.lib()[x.clip].dur || 8; delete y.slow; y.off = Math.max(0, Math.min(x.off + (S - x.len) / 2, cd - x.len - 0.02)); return y; }) }); this.say('This shot could not be slowed down: ' + (o.why || 'unknown reason'), 8000);
     };
-    this.slowPost('slowMake', { key, id: this.lib()[g.clip].orig.split('/clip/')[1], off: g.slowW ? g.off0 : g.off, len: g.len, f: g.slowW || g.slow, fps: this.slowFps(), quick: key.slice(-2) === '#q' });
+    this.slowPost('slowMake', { key, id: this.lib()[g.clip].orig.split('/clip/')[1], off: g.slowW ? g.off0 : g.off, len: this.slowM0(g), f: g.slowW || g.slow, fps: this.slowFps(), quick: key.slice(-2) === '#q' });
   }
   // what the app has to play for a list of shots: a slow shot comes from its own small film
   npShots(segs, copy) {
@@ -960,7 +965,7 @@ class Component extends DCLogic {
     this._scR = now; this.setState({ t, playing: false });
   }
   srcAt(segs, tr, k, t) {
-    const g = segs[k], FX = window.CutlineFX, cd = this.lib()[g.clip].dur || 8; let x = Math.max(0, Math.min(g.len, t - g.start)); if (g.slow) x = this.slowAt(g.len, g.slow, x); x += g.off;
+    const g = segs[k], FX = window.CutlineFX, cd = this.lib()[g.clip].dur || 8; let x = Math.max(0, Math.min(g.len, t - g.start)); if (g.slow) x = this.slowAt(this.slowM0(g), g.slow, x); x += g.off;
     if (tr[k] === 'speed' || tr[k + 1] === 'speed') { try { x += (FX && FX.srcShift ? FX.srcShift(segs, tr, k, t) : 0) || 0; } catch (e) {} }
     return Math.max(0, Math.min(cd - 0.05, x));
   }
@@ -1735,6 +1740,48 @@ class Component extends DCLogic {
     }); };
     if (this.isMobile()) this.probeLater = probeAll; else probeAll();
   }
+  // ---- more clips at the end of a finished cut: the shots that are there stay exactly as they are ----
+  addAsk() {
+    const s = this.state; if (s.adding || s.exp >= 0 || s.mw) return;
+    if (this.lib().length >= 24) { this.say('Cutline uses up to 24 clips in a film'); return; }
+    this._addAsk = this.gen || 0.5; this.setState({ playing: false, sel: -1, tpop: -1, msel: false }); const el = this.rootEl && this.rootEl.querySelector('#files2'); if (el) el.click();
+  }
+  addMore(list) {
+    const s = this.state, old = s.user || [], from = this._addAsk; this._addAsk = 0; if (s.step === 'clips') { this.addFiles(list); return; }
+    if (!old.length || s.phase !== 'cut' || s.step !== 'edit' || (from && from !== (this.gen || 0.5))) { this.setState({ adding: 0 }); return; }
+    const fs = Array.from(list || []).filter(f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name));
+    if (!fs.length) { this.setState({ adding: 0 }); if ((list || []).length) this.say('Those were not video files. Try .mov or .mp4'); return; }
+    const ak = f => f.__asset || (window.__assetByKey && window.__assetByKey[f.name + '|' + f.size]) || null, user = old.slice(), put = []; let left = 0;
+    fs.forEach(f => {
+      const a = ak(f), j = a ? user.findIndex(u => u.asset === a && !u.broken) : -1; if (j >= 0) { put.push(j); return; }   // already in this film: used again, not loaded twice
+      if (user.length >= 24) { left++; return; }
+      put.push(user.length); user.push({ name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40), src: URL.createObjectURL(f), file: f, orig: f.__orig || '', pfps: f.__fps || undefined, fy: this.faceOf(f.__orig), t: f.lastModified || 0, fn: f.name, asset: a, meta: '' });
+    });
+    const n0 = old.length, g = this.gen, t0 = Date.now(); this._keep = { g, n: n0 }; this._addRun = true;
+    if (this.active < 0) this.active = 0; this.pending = Math.max(0, this.pending || 0) + user.length - n0; this.queue = this.queue || []; this.stats = this.stats || {};
+    for (let i = n0; i < user.length; i++) { this.queue.push([user[i], i]); this.stats[i] = null; }
+    this.setState({ user, added: user.length, adding: 1, fz: this.freeze(), trans: this.transList(this.build().length) }); this.pump(g);   // the film is held as it is, so the new clips can't reshuffle it
+    if (window.CutlineExport) user.slice(n0).forEach((u, k) => { window.CutlineExport.probe(u.file).then(p => { const us = this.state.user.slice(), i = n0 + k; if (g !== this.gen || !us[i]) return; us[i] = Object.assign({}, us[i], { pfps: us[i].orig && us[i].pfps ? us[i].pfps : p.fps, prot: p.rot, pw: p.w, ph: p.h, pcodec: p.codec }); this.setState({ user: us }); }).catch(() => {}); });
+    const go = () => {
+      const s2 = this.state; if (g !== this.gen || s2.step !== 'edit') { this._addRun = false; if (this.state.adding) this.setState({ adding: 0 }); return; }
+      if ((this.pending > 0 && Date.now() - t0 < 30000) || s2.exp >= 0 || s2.trim || s2.mw || s2.phase !== 'cut' || s2.dragging || this.tdrag) { setTimeout(go, 80); return; }
+      this._addRun = false; this.addPut(put, left);
+    }; setTimeout(go, 80);
+  }
+  // each new clip becomes one shot of its natural length; with music it lasts whole beats, so the film stays in time
+  addPut(put, left) {
+    const s = this.state, lib = this.lib(), P = this.beat(), fz = this.freeze(), n0 = fz.length, before = this.snapH(), t1 = fz.reduce((a, g) => a + g.len, 0); let slot = fz.reduce((a, g) => Math.max(a, g.slot), -1), n = 0;
+    const ok = put.filter(c => lib[c] && !lib[c].broken);
+    ok.forEach(c => {
+      const R = TYPE_LEN[lib[c].size] || [2, 4], want = (R[0] + R[1]) / 2; let len = P ? Math.max(1, Math.round(want / P)) * P : want;
+      fz.push({ slot: ++slot, clip: c, off: 0, len }); this.putClip(fz, fz.length - 1, c); n++;
+    });
+    if (!n) { this.setState({ adding: 0 }); return; }
+    const tr = s.trans, old = this.transList(n0); this.state.trans = null; const all = this.transList(n0 + n); this.state.trans = tr;
+    this.histPush(before); this.lastCur = -1; this.setState({ fz, trans: old.concat(all.slice(n0)), adding: 0, sel: -1, t: s.playing ? s.t : Math.min(t1 + 0.02, fz.reduce((a, g) => a + g.len, 0) - 0.05) });
+    if (window.CutlineNative && window.CutlineNative.feel) window.CutlineNative.feel('cut');
+    this.say(left ? 'Cutline uses up to 24 clips in a film, so ' + left + (left === 1 ? ' clip was' : ' clips were') + ' left out.' : n === 1 ? 'Clip added at the end' : n + ' clips added at the end', left ? 7000 : 2600);
+  }
   quickStills(user, g) {
     const q = user.map((u, i) => [u, i]).sort((a, b) => ((a[0].file && a[0].file.size) || 0) - ((b[0].file && b[0].file.size) || 0));
     let act = 0; const cap = this.isMobile() ? 1 : 3; const next = () => { while (act < cap && q.length) { const it = q.shift(); act++; this.quickStill(it[0], it[1], g).then(() => { act--; next(); }, () => { act--; next(); }); } }; next();
@@ -1870,6 +1917,7 @@ class Component extends DCLogic {
     const pos = {}; order.forEach((x, k) => { pos[x[0]] = k; });
     const pos2 = {}; ok.slice().sort((a, b) => a[1].cf - b[1].cf).forEach((x, k) => { pos2[x[0]] = k; });
     ok.forEach(x => {
+      if (this._keep && this._keep.g === this.gen && x[0] < this._keep.n) return;   // clips that were in the film before keep their label
       const st = x[1], q = ok.length > 1 ? pos[x[0]] / (ok.length - 1) : 0.5;
       const abs = st.r >= 2.6 ? 6 : st.r >= 1.8 ? 5 : st.r >= 1.35 ? 4 : st.r >= 1.05 ? 3 : st.r >= 0.85 ? 2 : (st.c + st.p) / 2 > 14 ? 0 : 1;
       const q2 = ok.length > 1 ? pos2[x[0]] / (ok.length - 1) : 0.5;
@@ -2050,7 +2098,7 @@ class Component extends DCLogic {
     const im = /^Preparing (?:clip )?(\d+)(?: of (\d+))?/.exec(msg || ''), was = this.state.imp;   // clips are coming in from Photos: the character watches them arrive
     let imp = im ? { i: im[2] ? +im[1] : 1, n: +(im[2] || im[1]), txt: msg.replace(' for smooth editing', '') } : null;
     if (!msg && was) { imp = Object.assign({}, was, { end: true }); ms = 700; }   // all in: the line closes before the next screen slides in
-    this.setState({ toast: im && this.state.step === 'clips' ? '' : msg, imp }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '', imp: null }), ms || 3200);
+    this.setState({ toast: im && (this.state.step === 'clips' || this._addAsk) ? '' : msg, imp, adding: im && this._addAsk ? 1 : !this._addRun && /from Photos/.test(msg || '') ? 0 : this.state.adding }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '', imp: null }), ms || 3200);
   }
 
   routeFiles(list) {
@@ -2506,6 +2554,7 @@ class Component extends DCLogic {
   }
   // until its slow version is made, a shot plays at normal speed (slowW = the speed it is waiting for, around the same middle)
   slowMark(o, g) {
+    const c0 = this.lib()[g.clip].dur || 8, o1 = Math.max(0, c0 - this.need(g) - 0.02); if (g.off > o1) { g = Object.assign({}, g, { off: +o1.toFixed(3) }); o.off = g.off; }   // films from before the ramp at the end: the shot must still fit in its clip
     const m = (this.slowM || {})[this.slowKey(g)]; if (m) { o.slow = g.slow; o.slowM = m; return; }
     const cd = this.lib()[g.clip].dur || 8; o.slowW = g.slow; o.off0 = g.off; o.off = Math.max(0, Math.min(g.off + (this.need(g) - g.len) / 2, cd - g.len - 0.02));
   }
@@ -3158,7 +3207,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
     const tzMax = s.dur >= 30 ? 2 : 1, tzv = this.curTz();
     const selSeg = cut && s.sel >= 0 && s.sel < n ? segs[s.sel] : null;
     if (s.spd && (!selSeg || s.trim || !this.slowCan(selSeg.clip))) s.spd = false; const spd = !!s.spd;
-    if (s.msel && (selSeg || s.trim || !s.mus || !cut || s.tpop >= 0)) s.msel = false; const msel = !!s.msel; const sideOn = this.isMobile() && s.phase !== 'assemble' && !s.trim;
+    if (s.msel && (selSeg || s.trim || !s.mus || !cut || s.tpop >= 0)) s.msel = false; const msel = !!s.msel; const sideOn = this.isMobile() && s.phase !== 'assemble' && !s.trim, addOn = sideOn && cut && !!(s.user && s.user.length);
     const shotSeg = selSeg || (cut && n ? segs[cur] : null);
     const shotNum = selSeg ? s.sel + 1 : cur + 1;
     this.curTotal = total;
@@ -3253,7 +3302,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       musRing: msel ? 'box-shadow: inset 0 0 0 2px #F5F5F7' : '', fadeOn: this.fadeLen() > 0, fadeW: (this.fadeLen() / Math.max(0.1, total) * 100).toFixed(3) + '%', fadeTxt: s.mfade > 0 ? 'Fade out ✕' : '+ Fade out', fadeAria: s.mfade > 0 ? 'Remove the fade at the end of the music' : 'Fade the music out at the end', fadeLbl: s.mfade > 0 ? 'No fade' : 'Fade out', fadeTap: e => { if (e && e.stopPropagation) e.stopPropagation(); this.fadeSet(s.mfade > 0 ? 0 : 4); },
       canLogo: this.logoCan(), logoBtn: cut && this.logoCan(), lgTap: () => { if (s.phase !== 'cut') { this.say('Your film first, then the logo'); return; } if (this.logo && s.lg) this.setState({ lgOpen: true, tpop: -1, sel: -1, msel: false }); else this.logoAsk(); }, logoChange: () => this.logoAsk(), logoPick: e => { const f = e.target.files && e.target.files[0]; if (f) this.logoAdd(f); e.target.value = ''; }, logoOff: () => { this.histPush(); this.logo = null; this.setState({ lg: null, lgOpen: false }); this.say('Logo removed'); },
       lgOnC: s.lgOpen && this.logo && s.lg ? 'on' : '', lgClose: () => this.setState({ lgOpen: false }), lgShow: !!(this.logo && s.lg && cut && !s.trim), lgUrl: this.logo ? this.logo.url : '', lgStyle: this.logoCss() + '; opacity: ' + (s.lgOpen && !s.playing ? 1 : this._lpQ || 0), lgRows: this.logoRows(), openAI: () => this.setState(s.panel && s.ptab !== 'tr' ? { panel: false } : { panel: true, ptab: 'ai' }), openTr: () => this.setState(s.panel && s.ptab === 'tr' ? { panel: false } : { panel: true, ptab: 'tr' }), durLabel: s.dur + ' s', cycleDur: () => { const o = this.lenOpts(), d = o[(o.indexOf(this.fitDur(s.dur)) + 1) % o.length]; if (cut) { this.lastCur = -1; this.histPush(); this.setState({ dur: d, fz: null, lens: {}, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); },
-      tzCls: (tzv ? 'tzon tz' + tzv : '') + (s.dur < 30 ? ' tzs' : '') + (this.isMobile() && tzv >= 1 ? ' cmode' : '') + (s.tpop >= 0 ? ' tpo' : '') + (s.mus && !s.musBusy ? ' hasmus' : '') + (sideOn ? ' side' : '') + (s.mw === 2 ? ' mret' : ''), mwOn: s.mw > 0, sideOn, sideLg: this.logo && s.lg ? 'on' : '', sideMu: s.mus && !s.musBusy ? 'on' : '', sideMusT: s.musBusy ? 'Loading' : 'Music', sideMus: () => { if (s.musBusy) return; if (s.mus) { this.setState({ msel: !msel, sel: -1, tpop: -1, playing: false }); return; } const el = this.rootEl && this.rootEl.querySelector('#musicFile'); if (el) el.click(); }, tzLabel: tzv >= tzMax ? 'Fit' : 'Zoom', tzToggle: () => this.setState({ tz: tzv >= tzMax ? 0 : tzv + 1 }),
+      tzCls: (tzv ? 'tzon tz' + tzv : '') + (s.dur < 30 ? ' tzs' : '') + (this.isMobile() && tzv >= 1 ? ' cmode' : '') + (s.tpop >= 0 ? ' tpo' : '') + (s.mus && !s.musBusy ? ' hasmus' : '') + (sideOn ? ' side' : '') + (s.mw === 2 ? ' mret' : '') + (addOn ? ' hasadd' : ''), addOn, addBusy: !!s.adding, addCls: s.adding ? 'busy' : '', addAria: s.adding ? 'Adding clips' : 'Add clips', addTap: () => this.addAsk(), addPick: e => { const fl = Array.from(e.target.files || []); try { e.target.value = ''; } catch (x) {} this.addMore(fl); }, mwOn: s.mw > 0, sideOn, sideLg: this.logo && s.lg ? 'on' : '', sideMu: s.mus && !s.musBusy ? 'on' : '', sideMusT: s.musBusy ? 'Loading' : 'Music', sideMus: () => { if (s.musBusy) return; if (s.mus) { this.setState({ msel: !msel, sel: -1, tpop: -1, playing: false }); return; } const el = this.rootEl && this.rootEl.querySelector('#musicFile'); if (el) el.click(); }, tzLabel: tzv >= tzMax ? 'Fit' : 'Zoom', tzToggle: () => this.setState({ tz: tzv >= tzMax ? 0 : tzv + 1 }),
       asmSkip: () => this.finish(),
       isH: s.aspect === 'h', isV: s.aspect === 'v',
       hBtn: seg2(s.aspect === 'h'), vBtn: seg2(s.aspect === 'v'),
