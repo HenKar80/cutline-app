@@ -23,7 +23,7 @@ window.CutlineFX = (function () {
     speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
     pop: { dur: 0.2, way: 'Next clip in', flash: 'White' },
-    flick: { dur: 0.17, blinks: 2 },
+    flick: { dur: 0.27, blinks: 3, way: 'Next clip in', flash: 'White' },
     dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
     flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 0, expo: 0 }
   };
@@ -41,7 +41,7 @@ window.CutlineFX = (function () {
     if (!(t.speed in SPEED)) t.speed = d.speed;
     if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; t.land = clamp(Number(t.land) || d.land, 100, 150); }
     if (type === 'dirf') { if (t.dir !== 'Vertical') t.dir = 'Horizontal'; t.neg = clamp(Number(t.neg), 0, 100); if (isNaN(t.neg)) t.neg = d.neg; }
-    if (type === 'flick') t.blinks = clamp(Math.round(Number(t.blinks)) || d.blinks, 1, 4);
+    if (type === 'flick') { t.blinks = clamp(Math.round(Number(t.blinks)) || d.blinks, 1, 6); if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative' && t.flash !== 'Off') t.flash = 'White'; }
     if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative') t.flash = 'White'; }
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
@@ -55,7 +55,7 @@ window.CutlineFX = (function () {
     const t = cfgs[type]; if (!t) return null; const D = t.dur * (f === undefined ? 1 : f);
     if (type === 'ramp') { const r = t.dir === 'Reverse' ? 0.36 : 0.5; return { pre: D * r, post: D * (1 - r) }; }
     if (type === 'pop') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only
-    if (type === 'flick') return { pre: D, post: 0 };   // the blinking ends on the cut
+    if (type === 'flick') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only, like the cutout
     if (type === 'whip') return { pre: D * 0.62, post: D * 0.38 };   // slow build, quick settle
     return { pre: D * 0.5, post: D * 0.5 };
   }
@@ -104,9 +104,12 @@ window.CutlineFX = (function () {
       p.neg = -(c.neg / 100) * (1 - Math.abs(2 * u - 1));   // below zero = swap lightness only
       if (c.dir === 'Vertical') p.by = bl; else p.bx = bl;
     } else if (type === 'flick') {
-      // Flicker: hard cuts back and forth between the two shots, next, old, next, old, and the next one stays. No light, no blur.
-      const n = cfgs.flick.blinks * 2, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre), 0, 1) + 1e-4, on = rel > -1e-4 || Math.floor(u * n) % 2 === 0;
-      p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: 'out', tx: 0, ty: 0, k: 1, a: 1 }, { w: 'in', tx: 0, ty: 0, k: 1, a: on ? 1 : 0 }];
+      // Cutout Flicker: the person or thing from one shot, cut out, blinks on and off on top of the other shot with hard cuts. Every second blink is white (or negative).
+      // Only the iPhone can cut out (p.pop, app 0.11 and later). Everywhere else, and without a clear subject, the whole shot blinks instead.
+      const c = cfgs.flick, n = c.blinks * 2, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, i = Math.floor(u * n), stay = c.way === 'Old clip stays', on = stay ? u < 1 && i % 2 === 0 : rel > -1e-4 || i % 2 === 0;
+      const N = typeof window !== 'undefined' && window.CutlineNative, a = stay ? 'in' : 'out', b = stay ? 'out' : 'in';
+      p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: a, tx: 0, ty: 0, k: 1, a: 1 }, { w: b, tx: 0, ty: 0, k: 1, a: on ? 1 : 0 }];
+      if (on && N && N.cutoutFlicker && (stay || rel < -1e-4)) p.pop = { w: b, mode: 10 + (i % 4 !== 2 || c.flash === 'Off' ? 1 : c.flash === 'Negative' ? 3 : 2) };   // 10 more: tells the compositor to blink the whole shot when nothing can be cut out
     } else if (type === 'pop') {
       // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. White: normal, white, normal, white. Negative: normal, then negative.
       // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else the same beats are drawn as plain flashes.

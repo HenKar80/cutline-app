@@ -29,7 +29,7 @@
     }
     c.closePath();
   }
-  var R = 62, SL = -24 * D, UP = -90 * D - SL, CU = Math.cos(-UP), SU = Math.sin(-UP);
+  var R = 62, SL = -30 * D, UP = -90 * D - SL, CU = Math.cos(-UP), SU = Math.sin(-UP);
   var halves = (function () {
     var V = [0, 120, 240].map(function (a) { return [R * Math.cos(a * D), R * Math.sin(a * D), 10]; }), n = [-Math.sin(SL), Math.cos(SL)];
     return [-1, 1].map(function (s) {
@@ -73,9 +73,10 @@
   var S = {
     // Watching your clips: one smooth stream from the right. It speeds up with the real progress; a clip gets its picture once it has been read.
     watch: function (c, t, d, a, m) {
-      var s = a.state, N = Math.max(1, (s.user || []).length || (s.imp ? s.imp.n : 0) || 6), pr = s.imp ? (s.imp.i - 0.5) / s.imp.n : N ? cl(1 - (a.pending || 0) / N) : 1;
-      if (m.x === undefined) { m.x = -0.9; m.v = 2.2; m.lx = 0.8; m.hx = 0; m.f = 0; }
-      m.v = near(m.v, 1.5 + 4.3 * sn(cl(t / 2.2)) * mix(0.55, 1, pr), d, 0.35); m.x += m.v * d;
+      var s = a.state, imp = s.imp, NV = window.CutlineNative, N = Math.max(1, (imp ? imp.n : 0) || (s.user || []).length || 6), pr = imp ? (imp.end ? 1 : NV && NV.prep ? NV.prep() : (imp.i - 0.5) / imp.n) : cl(1 - (a.pending || 0) / N);
+      if (m.x === undefined) { m.x = -0.9; m.v = 2.2; m.lx = 0.8; m.hx = 0; m.f = 0; m.pr = 0; }
+      m.top = Math.max(m.top || 0, pr); m.pr = near(m.pr, m.top, d, imp && imp.end ? 0.07 : 0.45);
+      m.v = near(m.v, 1.5 + 4.3 * sn(cl(t / 2.2)) * mix(0.55, 1, pr), d, 0.35); if (calm()) m.x = 1; else m.x += m.v * d;
       var U = Math.min(1, c.W / 300, c.H / 250), P = 118, f = ((m.x + 0.5) % 1 + 1) % 1, back = mix(0.24, 0.42, cl((m.v - 1) / 4)), g = f < 1 - back ? 0.5 - f / (1 - back) : -0.5 + sn((f - 1 + back) / back);
       m.lx = near(m.lx, g * mix(1.7, 0.62, cl((m.v - 1.2) / 3.4)), d, 0.035); m.hx = near(m.hx, m.lx, d, 0.16); m.f = near(m.f, sn(cl((m.v - 1.6) / 3.4)), d, 0.2);
       c.save(); c.globalAlpha = cl(t / 0.18); c.translate(c.W / 2, c.H / 2 - 22 * U); c.scale(U, U);
@@ -83,12 +84,24 @@
       draw(c, pose(1, { x: 7 * m.hx - 8 * m.lx, y: -34 + 8 * m.f, k: 1 + 0.06 * m.f, rot: UP + 0.03 * m.hx, gap: 0, lx: cl(m.lx, -1, 1), ly: 0.85, oL: o, oR: o * (1 + 0.06 * m.f), brow: 0.62 * m.f, top: 8 }));
       var n0 = Math.ceil(m.x - half / P), n1 = Math.floor(m.x + half / P);
       for (var n = n0; n <= n1; n++) {
-        if (n < 0) continue; var x = (n - m.x) * P, dd = cl(Math.abs(x) / P), nr = 1 - sn(dd), z = mix(0.86, 1, nr), w = 108 * z, h = 72 * z, im = pic(a, n % N);
+        if (n < 0) continue; var x = (n - m.x) * P, dd = cl(Math.abs(x) / P), nr = 1 - sn(dd), z = mix(0.86, 1, nr), w = 108 * z, h = 72 * z, im = imp ? pic({ gen: 'photos', pics: NV && NV.thumbs }, n % N) : pic(a, n % N);
         c.save(); c.beginPath(); c.roundRect(x - w / 2, 88 - h / 2, w, h, 11); c.fillStyle = 'rgba(255,255,255,' + (0.07 + 0.07 * nr) + ')'; c.fill();
         if (im) { c.clip(); var q = Math.max(w / im.width, h / im.height); c.globalAlpha *= mix(0.5, 1, nr); c.drawImage(im, x - im.width * q / 2, 88 - im.height * q / 2, im.width * q, im.height * q); }
         c.restore();
       }
       c.restore();
+      if (imp) line(c, m.pr);
+    },
+    // Add your clips: the plus is the character. Its bars uncross, it looks around and down at the button, and crosses them again.
+    plus: function (c, t, d, a) {
+      if (a.state.imp || a.state.added) return false;
+      var u = t < 1.1 ? -1 : (t - 1.1) % 7.5, tired = t >= 60, q = tired ? 0 : kf(u, 0, [0, 0.5, 1, bk], [3.7, 4.15, 0, io]), e = cl(q);
+      var lx = kf(u, 0, [0.7, 0.78, -0.9, sn], [1.5, 1.58, 0.9, sn], [2.3, 2.4, 0, sn]) * e, ly = kf(u, 0, [2.3, 2.4, 1, sn], [3.35, 3.45, 0, sn]) * e, o = shut((blink(u, 1.47) + blink(u, 2.28) + blink(u, 2.75)) * e), hop = 5 * bump(u, 4.1, 4.4);
+      c.globalAlpha = cl(t / 0.3); c.translate(c.W / 2 + 7 * lx, c.H / 2 + 5 * ly - hop); c.scale(0.62, 0.62); c.fillStyle = W;
+      [-1, 1].forEach(function (s) {
+        var w = mix(15, 31 - 5 * Math.max(0, s * lx), e), h = mix(72, 92 * o, e); c.save(); c.translate(s * 28 * q, 0); c.rotate(s > 0 ? PI / 2 * (1 - q) : 0); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(mix(5, 6, e), h / 2)); c.fill(); c.restore();
+      });
+      return !tired;
     },
     // Making the cut: a small blade above the timeline. It snips exactly when the app puts a shot down.
     cut: function (c, t, d, a, m, cv) {
@@ -120,11 +133,10 @@
       at(c, c.W / 2 + 2 * bow, c.H - 44, 0.6, Object.assign({}, BASE, { y: -up + sq * 44 + 8 * Math.max(0, bow), m: m, joy: last ? 1 - cl((t - 1.2) / 0.2) : 1, oL: o, oR: o, rot: (last ? mix(UP, 2 * PI, sp) % (2 * PI) : UP + tilt) + bow * 0.85, gap: Math.abs(ring(t, 1.8, 8)) + 7 * Math.max(0, bow), hinge: 0.34 * Math.max(0, bow), sx: 1 + sq * 0.7, sy: 1 - sq }));
       return t < 3.7;
     },
-    // Confetti out of the symbol the moment it lands: one burst, some of it in the film's own colors. Then it stops drawing for good.
+    // Confetti out of the symbol the moment it lands: one burst in white and grey. Then it stops drawing for good.
     party: function (c, t, d, a, m, cv) {
-      var T = t - 1.8, n = Math.min(12, (a.pics || []).length); if (T > 2.3) { cv.width = cv.height = 0; return false; }
-      if (T < 0) { for (var i = 0; i < n; i++) pic(a, i); return; }
-      if (!m.b) { m.b = bits(tints(a, n)); }
+      var T = t - 1.8; if (T > 2.3) { cv.width = cv.height = 0; return false; }
+      if (T < 0) return; if (!m.b) m.b = bits();
       var k = 2.7;
       m.b.forEach(function (b) {
         var e = (1 - Math.exp(-k * T)) / k, x = c.W / 2 + b.vx * e + 7 * Math.sin(b.f + T * 5) * cl(T), y = 106 + b.vy * e + b.g * (T - e), al = 1 - sn(cl((T - b.end) / 0.5)); if (al <= 0) return;
@@ -154,29 +166,22 @@
     // Making slow motion: dozes on the shot until the app has made it.
     doze: function (c, t, d, a) {
       var u = Math.max(0, t - 0.3), k = kf(t, 0, [0, 0.45, 1, sn]), w = 2 * PI * u / 5.2, b = function (z) { var q = ((u - z) % 5.2 + 5.2) % 5.2; return kf(q, 1, [2.6, 3.3, 0.25, sn], [3.9, 5.1, 1, sn]); }, L = kf(t, 0, [0.4, 1.3, 1, sn]), rest = a.state.playing;
-      at(c, c.W / 2, c.H / 2, 0.5, pose(k, { x: rest ? 0 : 10 * Math.sin(w), y: rest ? 0 : -4 * Math.sin(w * 2), rot: UP * k + (rest ? 0 : 0.08 * Math.sin(w - 0.5)), lx: rest ? 0 : 0.5 * Math.sin(w) * cl(k), oL: 1.04 - 0.94 * b(0) * L, oR: 1.04 - 0.94 * b(0.3) * L }));
+      at(c, c.W / 2, c.H / 2, cl((c.W - 38) / 124, 0.2, 0.5), pose(k, { x: rest ? 0 : 10 * Math.sin(w), y: rest ? 0 : -4 * Math.sin(w * 2), rot: UP * k + (rest ? 0 : 0.08 * Math.sin(w - 0.5)), lx: rest ? 0 : 0.5 * Math.sin(w) * cl(k), oL: 1.04 - 0.94 * b(0) * L, oR: 1.04 - 0.94 * b(0.3) * L }));
       return !(rest && t > 1.5);
     }
   };
-  function bits(cols) {
-    var out = [], G = ['#fff', '#fff', '#c9c9ce', '#8e8e93'], R = Math.random;
-    for (var i = 0; i < 48; i++) { var g = (i + 0.5) / 24 - 1, v = 0.55 + 0.45 * R(); out.push({ vx: g * 470 * v + (R() - 0.5) * 60, vy: -(150 + 270 * R()) * (1 - 0.45 * g * g), g: 150 + 90 * R(), f: R() * 6.3, s: (R() - 0.5) * 7, tu: 5 + 6 * R(), z: 7 + 5 * R(), k: i % 7 === 3 ? 2 : i % 3 === 1 ? 1 : 0, end: 1.1 + 0.6 * R(), c: cols.length && i % 2 ? cols[(i >> 1) % cols.length] : G[(i >> 1) % 4] }); }
+  // the white line around the box, the same one as around the film while it exports
+  function line(c, p) {
+    var b = 2, w = c.W - 2 * b, h = c.H - 2 * b, r = Math.min(46.5, w / 2, h / 2), L = 2 * (w + h) - 8 * r + 2 * PI * r; if (p < 0.002) return;
+    c.save(); c.beginPath(); c.moveTo(b + r, b); c.arcTo(b + w, b, b + w, b + h, r); c.arcTo(b + w, b + h, b, b + h, r); c.arcTo(b, b + h, b, b, r); c.arcTo(b, b, b + w, b, r); c.closePath();
+    c.strokeStyle = W; c.lineWidth = 4; c.lineCap = 'round'; c.setLineDash([L * Math.min(1, p), L * 2]); c.stroke(); c.restore();
+  }
+  function bits() {
+    var out = [], G = ['#fff', '#c7c7cc', '#fff', '#8e8e93', '#e5e5ea', '#636366'], R = Math.random;
+    for (var i = 0; i < 48; i++) { var g = (i + 0.5) / 24 - 1, v = 0.55 + 0.45 * R(); out.push({ vx: g * 470 * v + (R() - 0.5) * 60, vy: -(150 + 270 * R()) * (1 - 0.45 * g * g), g: 150 + 90 * R(), f: R() * 6.3, s: (R() - 0.5) * 7, tu: 5 + 6 * R(), z: 7 + 5 * R(), k: i % 7 === 3 ? 2 : i % 3 === 1 ? 1 : 0, end: 1.1 + 0.6 * R(), c: G[(i * 5 + (i >> 3)) % 6] }); }
     return out;
   }
-  // up to three clear colors out of the clips' pictures, lifted so they show on the dark card
-  function tints(a, n) {
-    try {
-      var cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }), B = []; cv.width = cv.height = 16;
-      for (var i = 0; i < n; i++) {
-        var im = pic(a, i); if (!im) continue; c.drawImage(im, 0, 0, 16, 16); var p = c.getImageData(0, 0, 16, 16).data;
-        for (var j = 0; j < p.length; j += 4) { var r = p[j], g = p[j + 1], b = p[j + 2], x = Math.max(r, g, b), q = x - Math.min(r, g, b); if (x < 60 || q / x < 0.35) continue; var h = (x === r ? (g - b) / q + 6 : x === g ? (b - r) / q + 2 : (r - g) / q + 4) % 6 * 60, w = q * q / x, o = B[Math.floor(h / 30)] || (B[Math.floor(h / 30)] = { w: 0, h: 0 }); o.w += w; o.h += h * w; }
-      }
-      var L = B.filter(Boolean).map(function (o) { return { w: o.w, h: o.h / o.w }; }).sort(function (x, y) { return y.w - x.w; }), out = [];
-      L.forEach(function (o) { if (out.length < 3 && o.w > L[0].w * 0.04 && out.every(function (h) { var z = Math.abs(h - o.h); return Math.min(z, 360 - z) > 32; })) out.push(o.h); });
-      return out.map(function (h) { return 'hsl(' + Math.round(h) + ',82%,62%)'; });
-    } catch (e) { return []; }
-  }
-  // the phone's own tap and snip (newer apps only)
+  // the phone's own tap (newer apps only)
   function feel(kind) { try { var N = window.CutlineNative; if (N && N.feel) N.feel(kind); } catch (e) {} }
   // pictures of the clips, as soon as the app has made them
   var pics = {}, picGen = null;
@@ -192,7 +197,7 @@
     raf = 0; if (!app || !app.rootEl) { live = []; return; } if (half() && (odd = !odd)) { raf = requestAnimationFrame(loop); return; } var n = now(), d = Math.min(0.05, Math.max(0.001, n - last)); last = n; var busy = false;
     live = live.filter(function (L) { return L.cv.isConnected; });
     live.forEach(function (L) {
-      if (L.off) return; if (calm()) { if (L.calm && L.key !== 'exp' && L.key !== 'ask' && L.key !== 'cut') return; L.calm = true; }
+      if (L.off) return; if (calm()) { if (L.calm && L.key !== 'exp' && L.key !== 'ask' && L.key !== 'cut' && L.key !== 'watch') return; L.calm = true; }
       var c = ctx(L.cv); if (!c) return; var t = calm() ? 60 : n - L.t0, r;
       try { r = S[L.key](c, t, d, app, L.m, L.cv); } catch (e) { L.off = true; return; }
       if (r === false) { L.off = true; if (L.key === 'ask') L.sleep = true; } else busy = true;
@@ -200,7 +205,7 @@
     if (busy) raf = requestAnimationFrame(loop);
   }
   function wake() { if (!raf && live.some(function (L) { return !L.off; })) { last = now() - 0.016; raf = requestAnimationFrame(loop); } }
-  function sig(s) { return [s.step, s.phase, s.exp >= 0, !!s.ready, !!s.imp, s.panel && s.ptab !== 'tr', s.playing, s.sel, s.slv, s.fz ? s.fz.map(function (g) { return g.slow || 1; }).join() : ''].join('|'); }
+  function sig(s) { return [s.step, s.phase, s.exp >= 0, !!s.ready, !!s.imp, s.added > 0, s.panel && s.ptab !== 'tr', s.playing, s.sel, s.slv, s.fz ? s.fz.map(function (g) { return g.slow || 1; }).join() : ''].join('|'); }
   var was = '', beat = 0, asked = '', hadReady = false, ph = '';
   // called by the app's own clock (many times a second), so this must stay light
   function sync(a) {
@@ -219,6 +224,7 @@
       }
       if (!L) live.push({ cv: cv, key: key, t0: now(), m: {} });
       else if (key === 'doze' && L.off && !s.playing) L.off = false;
+      else if (key === 'plus' && L.off && !s.imp && !s.added) { L.off = false; L.t0 = now(); }
     });
     wake();
   }
