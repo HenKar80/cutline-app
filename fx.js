@@ -111,11 +111,11 @@ window.CutlineFX = (function () {
       p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: a, tx: 0, ty: 0, k: 1, a: 1 }, { w: b, tx: 0, ty: 0, k: 1, a: (hit && !(cut && off)) || (!stay && rel > -1e-4) ? 1 : 0 }];
       if (N && N.cutoutFlicker && (cut ? !(off && hit) : hit) && (stay ? u < 1 : rel < -1e-4)) p.pop = { w: b, mode: 10 + (!hit || off ? 1 : c.flash === 'Negative' ? 3 : 2) };   // 10 more: tells the compositor that this is the flicker (2 = app 0.12: the shape may come from the other clip; app 0.11 blinks the whole shot instead)
     } else if (type === 'pop') {
-      // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. White: normal, white, normal, white. Negative: normal, then negative.
-      // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else the same beats are drawn as plain flashes.
-      const c = cfgs.pop, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, stay = c.way === 'Old clip stays', neg = c.flash === 'Negative', hit = neg ? u >= 0.4 : (u >= 0.3 && u < 0.5) || u >= 0.8;
-      p.zc = 1; p.ty = 'pop'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: stay ? 'in' : 'out', tx: 0, ty: 0, k: 1 }]; p.pop = { w: stay ? 'out' : 'in', mode: !hit ? 1 : neg ? 3 : 2 };
-      if (hit) { if (neg) { p.neg = 1; p.bw = 0.55; } else p.flash = 0.7; }
+      // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. The shape stands still in one look (solid white or negative) for the whole time: this one never blinks, blinking is Cutout Flicker.
+      // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else, and without a subject, it is one soft flash that is strongest on the cut.
+      const c = cfgs.pop, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, stay = c.way === 'Old clip stays', neg = c.flash === 'Negative', env = clamp(stay ? 1 - u : u, 0, 1);
+      p.zc = 1; p.ty = 'pop'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: stay ? 'in' : 'out', tx: 0, ty: 0, k: 1 }]; p.pop = { w: stay ? 'out' : 'in', mode: neg ? 3 : 2 };
+      if (neg) { p.neg = env; p.bw = 0.55 * env; } else p.flash = 0.7 * env;
     } else if (type === 'mask') {
       const c = cfgs.mask, T = tl(rel, sp, c.speed), sc = SPEED[c.speed], u = T.u, X = sc.f(u), horiz = c.dir === 'Left' || c.dir === 'Right', sg = (c.dir === 'Left' || c.dir === 'Up') ? 1 : -1, B = 1.3;
       const cen = sg * (1 + B / 2) * (1 - 2 * X);
