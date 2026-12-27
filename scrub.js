@@ -2,7 +2,12 @@
 // so the picture follows the finger without waiting for the video player to seek. When the finger rests, the exact full-quality frame takes over.
 (function () {
   var FPS = 15, EDGE = 640, KEEP = 48, MAXB = 90e6;
-  function Store() { this.clips = {}; this.dec = new Map(); this.bytes = 0; this.act = 0; this.pool = []; }
+  function Store() { this.clips = {}; this.dec = new Map(); this.bytes = 0; this.act = 0; this.pool = []; this.edge = EDGE; this.keep = KEEP; this.max = MAXB; }
+  // a computer shows the player much larger than a phone: bigger pictures, with the memory to match. Ones made at a smaller size are made again.
+  Store.prototype.size = function (edge) {
+    if (edge <= this.edge) return; var self = this; Object.keys(this.clips).forEach(function (s) { self.drop(s); });
+    this.edge = edge; this.keep = 36; this.max = 400e6; this.pool = [];
+  };
   Store.prototype.clip = function (src) { return this.clips[src] || (this.clips[src] = { j: [], bad: 0 }); };
   Store.prototype.idx = function (t) { return Math.max(0, Math.round(t * FPS)); };
   // nearest decoded picture for this moment, or null when this part has not been prepared yet
@@ -24,7 +29,7 @@
       var cv = self.pool.pop() || document.createElement('canvas'); if (cv.width !== bm.width || cv.height !== bm.height) { cv.width = bm.width; cv.height = bm.height; }
       cv.getContext('2d', { alpha: false }).drawImage(bm, 0, 0); if (bm.close) bm.close();
       self.dec.set(key, cv);
-      while (self.dec.size > KEEP) { var k0 = self.dec.keys().next().value; self.pool.push(self.dec.get(k0)); self.dec.delete(k0); }
+      while (self.dec.size > self.keep) { var k0 = self.dec.keys().next().value; self.pool.push(self.dec.get(k0)); self.dec.delete(k0); }
       done();
     }, done);
   };
@@ -35,7 +40,7 @@
     return s < 0 ? null : [s, e];
   };
   Store.prototype.fill = function (src, file, asp, m, cancelled) {
-    var self = this, c = this.clip(src), n = m[1] - m[0] + 1, W = asp >= 1 ? EDGE : Math.round(EDGE * asp), H = asp >= 1 ? Math.round(EDGE / asp) : EDGE; W += W % 2; H += H % 2;
+    var self = this, c = this.clip(src), n = m[1] - m[0] + 1, W = asp >= 1 ? this.edge : Math.round(this.edge * asp), H = asp >= 1 ? Math.round(this.edge / asp) : this.edge; W += W % 2; H += H % 2;
     var got = 0, wait = [];
     return window.CutlineExport.render({
       segs: [{ clip: 0, start: 0, off: m[0] / FPS, len: n / FPS }], trans: ['none'], srcs: [src], blobs: [file || null], fps: FPS, W: W, H: H, isCancelled: cancelled,
@@ -48,9 +53,9 @@
   };
   // forget clips that are no longer in the film when memory gets tight
   Store.prototype.trim = function (used) {
-    if (this.bytes < MAXB) return true; var self = this;
+    if (this.bytes < this.max) return true; var self = this;
     Object.keys(this.clips).forEach(function (s) { if (!used[s]) { self.clips[s].j.forEach(function (r) { if (r) self.bytes -= r.b.size; }); delete self.clips[s]; } });
-    return this.bytes < MAXB;
+    return this.bytes < this.max;
   };
   window.CutlineScrub = { Store: Store, FPS: FPS };
 })();

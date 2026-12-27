@@ -985,7 +985,7 @@ class Component extends DCLogic {
     const w = FX.win(segs, tr, ci); if (!w) return Promise.resolve(null);
     const fr = this.rootEl.querySelector('canvas.zbc'); const par = fr && fr.parentElement; if (!par || !par.clientWidth) return Promise.resolve(null);
     const nfr = Math.ceil((w.t1 - w.t0) * 30) + 1, dual = !!(FX.spec(ty) && FX.params(ty, 0, 1, ci).dual);
-    const W0 = (nfr > 24 || dual) ? 400 : 480, W = W0, H = Math.max(2, Math.round(W0 * par.clientHeight / par.clientWidth));
+    const shp = this.sharp(), W0 = shp ? Math.round(shp.tr * Math.min(1, par.clientWidth / par.clientHeight) / 2) * 2 : (nfr > 24 || dual) ? 400 : 480, W = W0, H = Math.max(2, Math.round(W0 * par.clientHeight / par.clientWidth));
     const ent = { key, t0: w.t0, bl: [], fr: [], W, H, done: false, fail: false }, wait = []; { const B = this._pcm, ks = Object.keys(B).sort((x, y) => Math.abs(B[y].t0 - this.state.t) - Math.abs(B[x].t0 - this.state.t)); while (ks.length > 39) delete B[ks.shift()]; }
     this._pcm[key] = ent; const lib = this.lib();
     const sg = segs.map(g => Object.assign({}, g));
@@ -1005,6 +1005,13 @@ class Component extends DCLogic {
     const g = segs[k], FX = window.CutlineFX, cd = this.lib()[g.clip].dur || 8; let x = Math.max(0, Math.min(g.len, t - g.start)); if (g.slow) x = this.slowAt(this.slowM0(g), g.slow, x); x += g.off;
     if (tr[k] === 'speed' || tr[k + 1] === 'speed') { try { x += (FX && FX.srcShift ? FX.srcShift(segs, tr, k, t) : 0) || 0; } catch (e) {} }
     return Math.max(0, Math.min(cd - 0.05, x));
+  }
+  // How large the ready-made pictures of the big player are. The phone keeps its small, light ones; on a computer the player is several times bigger
+  // and those looked soft there, so the pictures follow the real size of the player on this screen.
+  sharp() {
+    if (this.isMobile() || window.CutlineNative) return null; const f = this.rootEl && this.rootEl.querySelector('[data-frame]'); if (!f || !f.clientWidth) return null;
+    const d = Math.min(2, window.devicePixelRatio || 1), long = Math.max(f.clientWidth, f.clientHeight) * d;
+    return { edge: Math.max(640, Math.min(1440, Math.ceil(long / 160) * 160)), tr: Math.max(480, Math.min(1280, Math.ceil(long / 160) * 160)) };
   }
   scrubPic(segs, tr, k, t) { const S = this._scS, g = segs[k]; return S && g ? S.get(this.lib()[g.clip].src, this.srcAt(segs, tr, k, t)) : null; }
   // The first transition used to stall while the GPU program was being built. Build and run it once up front, while the clips are being analysed.
@@ -1291,13 +1298,13 @@ class Component extends DCLogic {
     if (now - (this._scQ || 0) > 350 && !this._pcBusy && !s.dragging && window.VideoDecoder && window.CutlineExport) {
       const used = {}; segs.forEach(x => { used[lib[x.clip].src] = 1; }); if (!S.trim(used)) return;
       let best = null; segs.forEach((x, k) => { const l = lib[x.clip]; if (!l.src || l.broken) return; const m = S.missing(l.src, x.off, Math.min(x.off + x.len, (l.dur || 8) - 0.05)); if (!m) return; const d = k === cur ? 0 : Math.min(Math.abs(x.start - t), Math.abs(x.start + x.len - t)); if (!best || d < best.d) best = { d, l, m }; });
-      if (best) { this._pcBusy = true; const src = best.l.src, done = () => { this._pcBusy = false; }; S.fill(src, best.l.file, best.l.asp || 1.78, best.m, () => this.state.playing || !this._scOk || this.state.exp >= 0 || !!this.state.trim).then(done, done); }
+      if (best) { this._pcBusy = true; const shp = this.sharp(); if (shp) S.size(shp.edge); const src = best.l.src, done = () => { this._pcBusy = false; }; S.fill(src, best.l.file, best.l.asp || 1.78, best.m, () => this.state.playing || !this._scOk || this.state.exp >= 0 || !!this.state.trim).then(done, done); }
     }
   }
   // unpack a pre-rendered transition into memory; only the three nearest stay unpacked
   pcLoad(ent) {
     if (ent.ld) return ent.ld; const B = this._pcm || {};
-    Object.keys(B).filter(k => B[k].ld && B[k] !== ent).sort((x, y) => Math.abs(B[x].t0 - ent.t0) - Math.abs(B[y].t0 - ent.t0)).slice(2).forEach(k => { B[k].ld = null; B[k].fr = []; });
+    Object.keys(B).filter(k => B[k].ld && B[k] !== ent).sort((x, y) => Math.abs(B[x].t0 - ent.t0) - Math.abs(B[y].t0 - ent.t0)).slice(ent.W * ent.H > 5e5 ? 1 : 2).forEach(k => { B[k].ld = null; B[k].fr = []; });
     const fr = ent.fr = []; let q = 0;
     const one = async () => { while (q < ent.bl.length && ent.fr === fr) { const i = q++; try { const bm = await createImageBitmap(ent.bl[i]), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d', { alpha: false }).drawImage(bm, 0, 0); if (bm.close) bm.close(); fr[i] = c; } catch (e) {} } };
     return (ent.ld = Promise.all([one(), one(), one()]).then(() => ent));
@@ -1345,7 +1352,7 @@ class Component extends DCLogic {
         const cutT = segs[p.ci].start, twin = segs[p.ci - 1].clip === segs[p.ci].clip; this._gh = this._gh || {};
         const pick = w => {
           const si = w === 'out' ? p.ci - 1 : p.ci, id = p.ci + '|' + segs[si].clip + '|' + segs[si].off, held = this._gh[w] === id && this._g && this._g.has(w), v = vv2(w), ok = v && v.readyState >= 2 && v.videoWidth && !v.seeking;
-          if (!s.playing) { this._gh[w] = ''; return { w, src: this.scrubPic(segs, tr, si, t) || (ok ? v : null) }; }
+          if (!s.playing) { this._gh[w] = ''; const still = ok && this._scOk !== false && Math.abs(v.currentTime - this.srcAt(segs, tr, si, t)) < 0.03; return { w, src: still ? v : this.scrubPic(segs, tr, si, t) || (ok ? v : null) }; }   // at rest on this very frame: the clip itself, not the lighter picture
           if (held && ((w === 'out' && t >= cutT) || !ok)) return { w, id, hold: true };   // the shot that has ended stands still, exactly as in the export
           if (twin && (w === 'in') !== (t >= cutT)) return { w, id: '', src: this.scrubPic(segs, tr, si, t) || (ok ? v : null) };
           return ok ? { w, id, src: v } : { w, id: '', src: this.scrubPic(segs, tr, si, t) || (v && v.readyState >= 2 && v.videoWidth ? v : null) };
