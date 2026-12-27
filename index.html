@@ -730,7 +730,7 @@ class Component extends DCLogic {
     n.off = +Math.max(0, Math.min(mid - S / 2, cd - S - 0.02)).toFixed(3); fz[i] = n;
     this.histPush(); this.lastCur = -1; this.setState({ fz, spd: false }); this.say(f === 1 ? 'Back to normal speed' : (this.slowM || {})[this.slowKey(n)] ? f * 100 + '% slow motion' : 'Making ' + f * 100 + '% slow motion. You can keep editing.', 4000);
   }
-  expSlowMsg() { const p = Math.round((this.slowP || 0) * 100); return 'Finishing your slow motion' + (this._slRun && p > 0 ? ' · ' + p + '%' : '') + '. The export starts by itself.'; }
+  expSlowMsg() { const p = Math.round((this.slowP || 0) * 100); return 'Finishing slow motion' + (this._slRun && p > 0 ? ' · ' + p + '%' : '') + ', then exporting'; }
   slowPost(cmd, o) { try { window.webkit.messageHandlers.native.postMessage(Object.assign({ cmd }, o || {})); } catch (e) {} }
   slowLeft() { return this.build().filter(g => g.slowW || (g.slowM && g.slowM.quick)); }   // not made yet, or only the quick version so far
   // called a few times a second: asks the app for slow shots that are not made yet, one at a time, once the timeline has been still for a moment
