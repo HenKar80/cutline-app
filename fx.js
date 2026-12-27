@@ -44,7 +44,7 @@ window.CutlineFX = (function () {
     if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; t.land = clamp(Number(t.land) || d.land, 100, 150); }
     if (type === 'dirf') { if (t.dir !== 'Vertical') t.dir = 'Horizontal'; t.neg = clamp(Number(t.neg), 0, 100); if (isNaN(t.neg)) t.neg = d.neg; }
     if (type === 'flick') { t.blinks = clamp(Math.round(Number(t.blinks)) || d.blinks, 1, 6); if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative' && t.flash !== 'Off') t.flash = 'White'; }
-    if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative') t.flash = 'White'; }
+    if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash === 'Negative') t.flash = 'Color'; if (t.flash !== 'Color') t.flash = 'White'; }   // Negative was replaced by Color (2026-12-27); older films follow
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
     if (type === 'slide') { if (!(t.dist in SLIDE_D)) t.dist = 'Medium'; if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (t.edge !== 'Fit') t.edge = 'Crop'; }
     if (type === 'flash') { if (['Single', 'Double', 'Triple'].indexOf(t.style) < 0) t.style = 'Single'; if (t.treat !== 'Color Negative') t.treat = 'B&W Negative'; if (['Smooth', 'Fast', 'Aggressive'].indexOf(t.timing) < 0) t.timing = 'Fast'; ['flashInt', 'negStr', 'contrast'].forEach(k => { t[k] = clamp(Number(t[k]), 0, 100); if (isNaN(t[k])) t[k] = d[k]; }); t.expo = clamp(Number(t.expo) || 0, -50, 50); }
@@ -113,11 +113,11 @@ window.CutlineFX = (function () {
       p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: a, tx: 0, ty: 0, k: 1, a: 1 }, { w: b, tx: 0, ty: 0, k: 1, a: (hit && !(cut && off)) || (!stay && rel > -1e-4) ? 1 : 0 }];
       if (N && N.cutoutFlicker && (cut ? !(off && hit) : hit) && (stay ? u < 1 : rel < -1e-4)) p.pop = { w: b, mode: 10 + (!hit || off ? 1 : c.flash === 'Negative' ? 3 : 2) };   // 10 more: tells the compositor that this is the flicker (2 = app 0.12: the shape may come from the other clip; app 0.11 blinks the whole shot instead)
     } else if (type === 'pop') {
-      // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. The shape stands still in one look (solid white or negative) for the whole time: this one never blinks, blinking is Cutout Flicker.
-      // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else, and without a subject, it is one soft flash that is strongest on the cut.
-      const c = cfgs.pop, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, stay = c.way === 'Old clip stays', neg = c.flash === 'Negative', env = clamp(stay ? 1 - u : u, 0, 1);
-      p.zc = 1; p.ty = 'pop'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: stay ? 'in' : 'out', tx: 0, ty: 0, k: 1 }]; p.pop = { w: stay ? 'out' : 'in', mode: neg ? 3 : 2 };
-      if (neg) { if (env >= 0.5) { p.neg = 1; p.bw = 0.55; } } else p.flash = 0.7 * env;
+      // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. The shape stands still in one look (solid white, or in color as filmed) for the whole time: this one never blinks, blinking is Cutout Flicker.
+      // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else, and without a subject, it is one soft flash that is strongest on the cut (Color never flashes: a clean cut).
+      const c = cfgs.pop, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, stay = c.way === 'Old clip stays', color = c.flash === 'Color', env = clamp(stay ? 1 - u : u, 0, 1);
+      p.zc = 1; p.ty = 'pop'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: stay ? 'in' : 'out', tx: 0, ty: 0, k: 1 }]; p.pop = { w: stay ? 'out' : 'in', mode: color ? 1 : 2 };
+      if (!color) p.flash = 0.7 * env;
     } else if (type === 'mask') {
       const c = cfgs.mask, T = tl(rel, sp, c.speed), sc = SPEED[c.speed], u = T.u, X = sc.f(u), horiz = c.dir === 'Left' || c.dir === 'Right', sg = (c.dir === 'Left' || c.dir === 'Up') ? 1 : -1, B = 1.3;
       const cen = sg * (1 + B / 2) * (1 - 2 * X);
