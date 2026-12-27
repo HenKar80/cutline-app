@@ -155,7 +155,7 @@
     },
     // Exporting: the eyes follow the real line around the film; from 80 % it can't wait.
     exp: function (c, t, d, a, m) {
-      var s = a.state, to = cl(s.exp / 100), F = a.fr(), w = F.w, h = F.h; if (m.p === undefined) { m.p = to; m.lx = m.ly = m.hx = m.hy = 0; m.ph = 0; }
+      var s = a.state, to = cl((a._ln === undefined ? s.exp : a._ln) / 100), F = a.fr(), w = F.w, h = F.h; if (m.p === undefined) { m.p = to; m.lx = m.ly = m.hx = m.hy = 0; m.ph = 0; }
       m.p = near(m.p, to, d, 0.25);
       var q = m.p * 2 * (w + h), T = q < w ? [q - w / 2, -h / 2] : q < w + h ? [w / 2, q - w - h / 2] : q < 2 * w + h ? [w / 2 - (q - w - h), h / 2] : [-w / 2, h / 2 - (q - 2 * w - h)];
       var wait = cl((m.p - 0.8) / 0.17), cyc = t % mix(5.2, 2.2, wait), you = kf(cyc, 0, [0.9, 0.98, 1, sn], [mix(1.35, 1.6, wait), mix(1.43, 1.68, wait), 0, sn]); if (t < 2 || m.p > 0.985) you = t < 2 ? 0 : 1;

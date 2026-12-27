@@ -240,6 +240,12 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 [data-track] button.snap{transition:left .55s cubic-bezier(.2,.85,.25,1),width .55s cubic-bezier(.2,.85,.25,1)}.tpin{transition:opacity .2s var(--ease),transform .24s var(--ease);transform-origin:50% 100%}.tmk{transition:opacity .2s,left .55s cubic-bezier(.2,.85,.25,1);touch-action:none}.tdrag [data-track] button.snap,.tdrag .tmk{transition:none!important}.tdrag{cursor:ew-resize}
 .mkfill{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.dz.mkimp{position:relative}.dz.mkimp>*:not(canvas):not(sc-if){visibility:hidden}
 .mkcut.mklis{height:460px}.mkcut{position:fixed;left:0;width:100%;bottom:20px;height:260px;z-index:6;pointer-events:none}.pbtn{position:relative}.mkplay{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;display:block;pointer-events:none}.mkask{display:none}.mkexp{display:block;width:170px;height:128px;margin:-40px auto 12px}
+.rdy{position:fixed;inset:0;z-index:90;background:rgba(12,12,14,.94);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);display:flex;align-items:center;justify-content:center;animation:pop .4s var(--ease) both}.rdyg{width:100%;max-width:calc(100% - 48px);display:flex;flex-direction:column;align-items:center}
+.rdv{overflow:hidden;background:#000;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}.rdv.v{height:clamp(260px,calc(100dvh - 450px),520px);aspect-ratio:9/16}.rdv.h{width:min(600px,calc(100vw - 48px),calc((100dvh - 430px)*16/9));min-width:min(320px,calc(100vw - 48px));aspect-ratio:16/9}.rdv video{width:100%;height:100%;object-fit:cover;display:block}
+.rdt{position:relative;margin-top:26px;text-align:center;max-width:100%}.rdn{position:relative;display:inline-block;max-width:min(420px,calc(100vw - 148px));font-size:22px;font-weight:600;letter-spacing:-.015em;line-height:28px;color:#F5F5F7}.rdn>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdnote{font-size:15px;line-height:1.4;color:#A1A1A6;margin-top:6px;max-width:320px}
+.rdi{position:absolute;left:100%;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;color:#6E6E73;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .2s}.rdi:hover,.rdi.on{color:#F5F5F7}.rdi.dot::after{content:'';position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:#F5F5F7;box-shadow:0 0 0 2px #0E0E10}
+.rdp{position:absolute;left:50%;bottom:calc(100% + 10px);width:264px;box-sizing:border-box;padding:10px 18px 6px;border-radius:20px;background:#2C2C2E;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:left;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s,transform .28s var(--ease),visibility 0s .28s;z-index:3}.rdp.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .28s var(--ease)}.rdr{display:flex;justify-content:space-between;font-size:14px;line-height:34px;color:#A1A1A6}.rdr b{font-weight:500;color:#F5F5F7;font-variant-numeric:tabular-nums}.rdp p{margin:8px 0 4px;font-size:13px;line-height:1.4;color:#A1A1A6}.rdp button{width:100%;height:44px;margin-top:2px;padding:0;border:0;background:none;color:#8E8E93;font-size:13px;font-weight:500;text-align:left;cursor:pointer}.rdp button:hover{color:#F5F5F7}
+.rdb{display:flex;gap:10px;width:300px;max-width:100%;margin-top:28px}.rds{flex:1;height:50px;border:0;border-radius:25px;background:#F5F5F7;color:#111;font-size:17px;font-weight:600;cursor:pointer}.rdsh{width:50px;height:50px;flex-shrink:0;padding:0;border:0;border-radius:50%;background:#2C2C2E;color:#F5F5F7;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}.rdsh:hover{background:#3A3A3C}.rdd{height:44px;margin-top:8px;padding:0 24px;border:0;background:none;color:#8E8E93;font-size:15px;font-weight:500;cursor:pointer}.rdd:hover{color:#F5F5F7}
 .mkready{position:absolute;left:50%;bottom:100%;margin-left:-80px;width:160px;height:150px;pointer-events:none}.mkparty{position:absolute;left:50%;top:-150px;bottom:0;margin-left:-50vw;width:100vw;height:calc(100% + 150px);pointer-events:none}@media (max-height:740px){.mkready,.mkparty{display:none}}@media (max-width:900px) and (min-height:741px){.rdyg{padding-top:76px;animation:rdyg .9s cubic-bezier(.45,.05,.2,1) .2s both}}@keyframes rdyg{from{transform:translateY(-38px)}}@media (prefers-reduced-motion:reduce){.rdyg{animation:none!important}}
 .snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tlsec:not(.cmode) [data-track],.tlsec:not(.cmode) [data-track] *{touch-action:none}.tlsec:not(.cmode) .phd{pointer-events:none!important}.tlsec:not(.cmode) .phd>span:first-child{top:-4px!important;bottom:-12px!important;background:#fff!important}.tlsec{--mfb:none}.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
 .mkfill.mkline{left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.mkpl{position:relative;display:block;width:120px;height:84px;cursor:pointer}.mksay{position:absolute;left:24px;right:24px;bottom:28px;text-align:center;font-size:14px;color:#8E8E93;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .4s}.mkdz{position:absolute;inset:0;border-radius:12px;background:rgba(18,18,20,.6)}.ctl{transition:opacity .2s}.mk-asm .ctl,.mk-mus .ctl{opacity:0;pointer-events:none}.mret [data-track] button.snap:nth-of-type(2),.mret .tmk:nth-of-type(2){transition-delay:0.07s}.mret [data-track] button.snap:nth-of-type(3),.mret .tmk:nth-of-type(3){transition-delay:0.14s}.mret [data-track] button.snap:nth-of-type(4),.mret .tmk:nth-of-type(4){transition-delay:0.21s}.mret [data-track] button.snap:nth-of-type(5),.mret .tmk:nth-of-type(5){transition-delay:0.28s}.mret [data-track] button.snap:nth-of-type(n+6),.mret .tmk:nth-of-type(n+6){transition-delay:.3s}
@@ -381,9 +387,9 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <div style="position: absolute; inset: 0; pointer-events: none; background: rgba(10,10,12,0.5)"></div>
 <svg width="{{frW}}" height="{{frH}}" viewBox="0 0 {{frW}} {{frH}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible">
 <rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6"></rect>
-<rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" pathLength="100" style="stroke-dasharray: {{dash}}; transition: stroke-dasharray .6s linear; will-change: stroke-dasharray"></rect>
+<rect x="3" y="3" width="{{frIW}}" height="{{frIH}}" rx="21" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" pathLength="100" class="expln" style="stroke-dasharray: {{dash}}"></rect>
 </svg>
-<div style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,0.45)"><canvas data-mk="exp" class="mkexp" aria-hidden="true"></canvas><div style="font-size: 17px; font-weight: 600; line-height: 1; padding: 0 56px; font-variant-numeric: tabular-nums">{{expPct}}</div><sc-if value="{{expStage}}" hint-placeholder-val="{{''}}"><div style="font-size: 13px; font-weight: 500; opacity: 0.7; margin-top: 10px; padding: 0 16px">{{expStage}}</div></sc-if><button onClick="{{cancelExp}}" style="pointer-events: auto; margin-top: 20px; height: 44px; padding: 0 24px; border-radius: 22px; border: 0; background: rgba(44,44,46,0.92); color: #F5F5F7; font-size: 15px; font-weight: 600">Cancel</button></div>
+<div style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,0.45)"><canvas data-mk="exp" class="mkexp" aria-hidden="true"></canvas><div class="exppc" style="font-size: 17px; font-weight: 600; line-height: 1; padding: 0 56px; font-variant-numeric: tabular-nums">{{expPct}}</div><sc-if value="{{expStage}}" hint-placeholder-val="{{''}}"><div style="font-size: 13px; font-weight: 500; opacity: 0.7; margin-top: 10px; padding: 0 16px">{{expStage}}</div></sc-if><button onClick="{{cancelExp}}" style="pointer-events: auto; margin-top: 20px; height: 44px; padding: 0 24px; border-radius: 22px; border: 0; background: rgba(44,44,46,0.92); color: #F5F5F7; font-size: 15px; font-weight: 600">Cancel</button></div>
 </sc-if>
 
 <sc-if value="{{analyzing}}" hint-placeholder-val="{{false}}">
@@ -602,15 +608,14 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 </sc-if>
 
 <sc-if value="{{readyCard}}" hint-placeholder-val="{{false}}">
-<div style="position: fixed; inset: 0; z-index: 90; background: rgba(10,10,12,0.78); backdrop-filter: blur(28px); display: flex; align-items: center; justify-content: center; animation: pop .4s var(--ease) both">
-<div class="rdyg" style="width: 420px; max-width: calc(100% - 48px); display: flex; flex-direction: column; align-items: center; gap: 22px">
-<div style="position: relative"><canvas data-mk="party" class="mkparty" aria-hidden="true"></canvas><canvas data-mk="ready" class="mkready" aria-hidden="true"></canvas><div style="{{readyBox}}"><video src="{{readyUrl}}" autoplay muted loop playsinline style="width: 100%; height: 100%; object-fit: cover; display: block"></video></div></div>
-<div style="text-align: center"><div style="font-size: 26px; font-weight: 700; letter-spacing: -0.01em">{{readyName}}</div><div style="font-size: 15px; color: #8E8E93; margin-top: 6px">{{readyMeta}}</div></div>
-<div style="display: flex; flex-direction: column; gap: 6px; width: 100%">
-<sc-if value="{{canShare}}" hint-placeholder-val="{{false}}"><button onClick="{{shareFile}}" style="height: 58px; border-radius: 29px; border: 0; background: #F5F5F7; color: #111; font-size: 18px; font-weight: 600">Share</button></sc-if>
-<button onClick="{{saveFile}}" style="height: 58px; border-radius: 29px; border: 0; background: #F5F5F7; color: #111; font-size: 18px; font-weight: 600">{{saveLabel}}</button>
-<button onClick="{{closeReady}}" style="height: 48px; border-radius: 24px; border: 0; background: transparent; color: #8E8E93; font-size: 16px; font-weight: 500">Done</button>
-</div>
+<div class="rdy" role="dialog" aria-label="Your film is ready" onClick="{{rdOff}}">
+<div class="rdyg">
+<div style="position: relative"><canvas data-mk="party" class="mkparty" aria-hidden="true"></canvas><canvas data-mk="ready" class="mkready" aria-hidden="true"></canvas><div class="rdv {{readyBox}}"><video src="{{readyUrl}}" autoplay muted loop playsinline></video></div></div>
+<div class="rdt"><div class="rdn"><span>{{readyName}}</span><sc-if value="{{rdHas}}" hint-placeholder-val="{{false}}"><button class="rdi {{rdOn}} {{rdDot}}" onClick="{{rdInfo}}" aria-label="About this file"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 9.2v4.6"/><circle cx="10" cy="6.4" r=".5" fill="currentColor"/></svg></button></sc-if></div>
+<sc-if value="{{readyNote}}" hint-placeholder-val="{{''}}"><div class="rdnote" role="status">{{readyNote}}</div></sc-if>
+<div class="rdp {{rdOn}}" onClick="{{rdStop}}"><sc-for list="{{rdRows}}" as="r" hint-placeholder-count="4"><div class="rdr"><span>{{r.k}}</span><b>{{r.v}}</b></div></sc-for><sc-for list="{{rdTips}}" as="r" hint-placeholder-count="0"><p>{{r.t}}</p></sc-for><button onClick="{{rdCopy}}">{{rdCopyL}}</button></div></div>
+<div class="rdb"><button class="rds" onClick="{{saveFile}}">{{saveLabel}}</button><sc-if value="{{canShare}}" hint-placeholder-val="{{false}}"><button class="rdsh" onClick="{{shareFile}}" aria-label="Share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V3M8.2 6.6L12 2.8l3.8 3.8M8 10H6.6A1.6 1.6 0 0 0 5 11.6v7.8A1.6 1.6 0 0 0 6.6 21h10.8a1.6 1.6 0 0 0 1.6-1.6v-7.8a1.6 1.6 0 0 0-1.6-1.6H16"/></svg></button></sc-if></div>
+<button class="rdd" onClick="{{closeReady}}">Done</button>
 </div>
 </div>
 </sc-if>
@@ -1531,6 +1536,35 @@ class Component extends DCLogic {
     try { window.webkit.messageHandlers.native.postMessage({ cmd: 'nativeExportCancel' }); } catch (e) {}
     if (this.expLive && this._rec) { try { this._rec.stop(); } catch (e) {} }
   }
+  // The white line and the number are one value, moved with every screen picture, so they always say the same.
+  lineAt(x) {
+    if (!(x >= 0)) { this._ln = this._lnTo = 0; this._lnEnd = null; return 0; }
+    if (this._lnEnd) return this._ln;
+    if (x === 0) this._ln = this._lnTo = 0;   // a new try starts from the beginning
+    this._lnTo = Math.max(this._lnTo || 0, x); if (this._ln < this._lnTo) this.lineRun();
+    return this._ln || 0;
+  }
+  lineRun() {
+    if (this._lnRaf) return; let last = performance.now();
+    const step = now => {
+      this._lnRaf = 0; const E = this._lnEnd, d = Math.min(0.1, Math.max(0, now - last) / 1000); last = now; if (this.state.exp < 0 && !E) return;
+      if (E) { const u = Math.min(1, Math.max(0, now - E.t) / E.ms); this._ln = E.from + (100 - E.from) * u * u * (3 - 2 * u); }
+      else this._ln += (this._lnTo - this._ln) * (1 - Math.exp(-d / 0.16));
+      const el = this.rootEl && this.rootEl.querySelector('.expln'), pc = this.rootEl && this.rootEl.querySelector('.exppc');
+      if (el) el.style.strokeDasharray = this._ln.toFixed(2) + ' 100';
+      if (pc) { const tx = Math.floor(this._ln) + '%', w = document.createTreeWalker(pc, 4); let q = null, k; while ((k = w.nextNode())) if (/%/.test(k.nodeValue)) q = k; if (q && q.nodeValue !== tx) q.nodeValue = tx; }
+      if (E && this._ln >= 100 && this._lnDone) { this._lnDone(); this._lnDone = null; }
+      if (E ? this._ln < 100 : this._lnTo - this._ln > 0.02) this._lnRaf = requestAnimationFrame(step);
+    };
+    this._lnRaf = requestAnimationFrame(step);
+  }
+  // the film is done: close the line all the way round, let it be seen, then go on
+  lineFull() {
+    if (document.hidden || !(this.state.exp >= 0)) return Promise.resolve();
+    const from = this._ln || 0, ms = 260 + 5 * (100 - from); this._lnEnd = { from, t: performance.now(), ms };
+    if (this._lnRaf) { cancelAnimationFrame(this._lnRaf); this._lnRaf = 0; } this.lineRun();
+    return new Promise(res => { this._lnDone = () => setTimeout(res, 280); setTimeout(res, ms + 1500); });
+  }
   expCancelled() { this.keepAwake(false); this.expCancel = false; this.setState({ exp: -1 }); this.say('Export cancelled'); }
   // leaving the app stops a native export; wait until Cutline is in front again
   inFront() { return new Promise(res => { if (!document.hidden) return res(); const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); setTimeout(res, 400); } }; document.addEventListener('visibilitychange', f); }); }
@@ -1561,14 +1595,17 @@ class Component extends DCLogic {
     mixP.then(mixBuf => window.CutlineExport.render({ logo: lgo, oy: lib.map(c => this.cropY(c)), alt: fromOrig ? lib.map(c => (c.orig && c.file) || null) : null, forceSeek: opts0.mode === 2, strict: opts0.mode === 0 && lib.some(c => c.orig), onStage: t => { this.expStage = (tag ? tag + ' · ' : '') + t; this.expBeat = Date.now(); if (!this._expIv) this._expIv = setInterval(() => { if (this.state.exp >= 0 && !this.expLive) this.setState({ expTick: Date.now() }); }, 1000); },  segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: mixBuf ? { buffer: mixBuf, offset: 0 } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) })).then(async r => {
       this.keepAwake(false);
       if (this.expCancel) { this.expCancelled(); return; }
-      const blob = r.blob;
+      const blob = r.blob, full = this.lineFull();
       // check the finished file: right length and frame rate, so a slow or wrong-speed export is caught here instead of in your gallery
-      let chk = '';
-      try { const pr = await window.CutlineExport.probe(blob); const dd = Math.abs(pr.dur - r.seconds); chk = dd > Math.max(0.2, r.seconds * 0.03) ? ' · CHECK: file is ' + pr.dur.toFixed(1) + ' s, expected ' + r.seconds.toFixed(1) + ' s' : ' · verified ' + pr.dur.toFixed(1) + ' s at ' + Math.round(pr.fps) + ' fps'; } catch (e) { chk = ''; }
+      let chk = '', off = '';
+      try { const pr = await window.CutlineExport.probe(blob); const dd = Math.abs(pr.dur - r.seconds); if (dd > Math.max(0.2, r.seconds * 0.03)) off = 'The film is ' + pr.dur.toFixed(1) + ' s long, not ' + r.seconds.toFixed(1) + ' s. Please export again.'; chk = off ? ' · CHECK: file is ' + pr.dur.toFixed(1) + ' s, expected ' + r.seconds.toFixed(1) + ' s' : ' · verified ' + pr.dur.toFixed(1) + ' s at ' + Math.round(pr.fps) + ' fps'; } catch (e) { chk = ''; }
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z7' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
+      const small = opts0.mode > 0 || r.altUsed, mute = this.music && !r.audio;
+      const card = { note: off || (mute ? 'The music is missing. This browser can’t add it.' : ''), rows: this.fileRows(r.width, r.height, r.fps, r.seconds, blob.size), tips: [r.hdrKept ? 'Some clips are HDR, so colors can look paler here than on your iPhone.' : '', small ? 'Some clips were exported at a lower resolution.' : '', s.res === '4k' && r.width < 3000 && r.height < 3000 ? '4K wasn’t available here.' : ''].filter(Boolean) };
+      await full; if (this.expCancel) { this.expCancelled(); return; }
+      this.setState({ exp: -1, ready: { ...card, name: base, rep: r.width + ' × ' + r.height + ' · ' + r.fps + ' fps · ' + (blob.size / 1048576).toFixed(0) + ' MB' + (s.res === '4k' && r.width < 3000 && r.height < 3000 ? ' · 4K was not available here, saved at ' + r.width + ' wide' : '') + (r.seeked ? ' · ' + r.seeked + ' frames used slow seek' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z9' + (r.chk ? ' · colour check ' + r.chk : '') + (r.srcInfo ? ' · shots ' + r.srcInfo : '') + (r.hdrKept ? ' · CHECK: HDR clip kept, colours may look pale' : '') + (r.altUsed ? ' · ' + r.altUsed + ' clip(s) used the editing copy (' + String(r.altWhy).slice(0, 60) + ')' : '') + ' · took ' + Math.round((Date.now() - t0) / 1000) + 's' + (opts0.mode ? ' · made from the editing copies' : '') + chk + (this.lastExpErr ? ' · retry: ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 160) : '') + (this.music ? (r.audio ? ' · with music' : ' · no audio (this browser cannot encode AAC)') : '') }, readyUrl: this.file.url });
     }).catch(e => {
       if (this.expCancel || (e && e.message === 'cancelled')) { this.expCancelled(); return; }
       const why = (e && e.message) || String(e); this.lastExpErr = (this.lastExpErr || '') + ['original', 'copy', 'copy-slow'][opts0.mode] + ': ' + why + ' @ ' + (this.expStage || '?') + '\n';
@@ -1675,13 +1712,14 @@ class Component extends DCLogic {
       return this.nativeRun(job, p => { this.expBeat = Date.now(); this.setState({ exp: Math.min(99, p * 100) }); });
     }).then(async blob => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
-      this.keepAwake(false);
-      let info = '';
-      try { const pr = await window.CutlineExport.probe(blob); info = pr.w + ' × ' + pr.h + ' · ' + Math.round(pr.fps) + ' fps · ' + pr.dur.toFixed(1) + ' s'; } catch (e) { info = fps + ' fps'; }
+      this.keepAwake(false); const full = this.lineFull();
+      let info = '', rows = this.fileRows(0, 0, fps, 0, blob.size);
+      try { const pr = await window.CutlineExport.probe(blob); info = pr.w + ' × ' + pr.h + ' · ' + Math.round(pr.fps) + ' fps · ' + pr.dur.toFixed(1) + ' s'; rows = this.fileRows(pr.w, pr.h, pr.fps, pr.dur, blob.size); } catch (e) { info = fps + ' fps'; }
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
-      this.setState({ exp: -1, ready: { name: base, meta: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z7 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      await full; if (this.expCancel) { this.expCancelled(); return; }
+      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z9 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -1724,8 +1762,8 @@ class Component extends DCLogic {
       const base = ((this.state.name || '').trim().replace(/[^\w\- ]+/g, '').trim() || 'Cutline film');
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.' + ext, url: URL.createObjectURL(blob) };
-      const mb = (blob.size / 1048576).toFixed(1);
-      this.setState({ exp: -1, ready: { note: blob.size < 5000 ? 'The recording came out empty (' + blob.size + ' bytes). Your browser may have paused the video. Keep Cutline in front and try again.' : '“' + base + '.' + ext + '” · ' + mb + ' MB · ' + Math.round(this.state.dur) + ' s. Press Save and confirm to put it in your Downloads folder.' } });
+      const bad = blob.size < 5000, secs = Math.round(this.state.dur);
+      this.lineFull().then(() => this.setState({ exp: -1, ready: { name: base, rows: this.fileRows(W, H, 30, secs, blob.size), tips: ['Recorded live, at a lower resolution.'], note: bad ? 'The recording came out empty. Keep Cutline in front and try again.' : '', rep: 'live recording · ' + mime + ' · ' + blob.size + ' bytes · build Z9' + (this.lastExpErr ? ' · ' + this.lastExpErr.replace(/\n/g, ' ; ').slice(0, 200) : '') } }));
     };
     this.lastCur = -1;
     this.setState({ exp: 0, t: 0, playing: true });
@@ -1759,6 +1797,16 @@ class Component extends DCLogic {
     const tryGet = fn => { try { return fn(); } catch (e) { return null; } };
     return (typeof claude !== 'undefined' ? claude : null) || window.claude || tryGet(() => window.parent.claude) || tryGet(() => window.top.claude) || null;
   }
+  fileRows(w, h, fps, sec, bytes) {
+    const m = bytes / 1048576;
+    return [w && h ? ['Size', w + ' × ' + h] : null, fps ? ['Frame rate', Math.round(fps) + ' fps'] : null, sec ? ['Length', sec < 60 ? (Math.round(sec * 10) / 10) + ' s' : Math.floor(Math.round(sec) / 60) + ':' + String(Math.round(sec) % 60).padStart(2, '0')] : null, ['File', (m < 10 ? m.toFixed(1) : m.toFixed(0)) + ' MB']].filter(Boolean).map(x => ({ k: x[0], v: x[1] }));
+  }
+  rdy(o) { if (this.state.ready) this.setState({ ready: Object.assign({}, this.state.ready, o) }); }
+  copyRep() {
+    const t = (this.state.ready || {}).rep || ''; if (!t) return;
+    const ok = () => { this.rdy({ copied: true }); }, old = () => { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); let y = false; try { y = document.execCommand('copy'); } catch (e) {} a.remove(); if (y) ok(); };
+    try { navigator.clipboard.writeText(t).then(ok, old); } catch (e) { old(); }
+  }
   async saveFile() {
     const f = this.file; if (!f) return;
     let msg = '';
@@ -1771,15 +1819,15 @@ class Component extends DCLogic {
       const d = cl ? (typeof cl.use === 'function' ? await cl.use('downloads') : cl.downloads) : null;
       if (!d) throw { code: 'unavailable', message: 'downloads not available in this view' };
       await d.save({ filename: f.name, data: f.blob });
-      this.setState({ ready: null }); this.say('Saved to Downloads'); return;
+      this.rdy({ saved: true, note: '' }); return;
     } catch (e) {
       msg = (e && e.code ? e.code : 'error') + (e && e.message ? ': ' + e.message : '');
-      if (e && e.code === 'declined') { this.setState({ ready: { note: 'Save was cancelled. Press Save to Downloads to try again.' } }); return; }
+      if (e && e.code === 'declined') { return; }
     }
     try {
       const url = URL.createObjectURL(f.blob); const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
-      this.setState({ ready: { note: 'Sent to your browser downloads. If nothing appears, press play above, then right-click the video and choose Save Video As.' } });
-    } catch (e2) { this.setState({ ready: { note: 'Could not save from here (' + msg + '). Tell Claude this message.' } }); }
+      this.rdy({ saved: true, note: '' });
+    } catch (e2) { this.rdy({ note: 'The film couldn’t be saved. Please try again.', rep: 'save failed: ' + msg + ' / ' + (e2 && e2.message || e2) + ' · ' + ((this.state.ready || {}).rep || '') }); }
   }
   fr() { const el = this.rootEl && this.rootEl.querySelector('[data-frame]'); if (!el) return { w: 800, h: 450 }; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }
   alt(clip, used) {
@@ -2010,7 +2058,7 @@ class Component extends DCLogic {
     
   }
   componentDidMount() {
-    this.onKey = e => { if (e.key === 'Escape') { if (this.state.tpop >= 0) this.setState({ tpop: -1 }); else if (this.state.trim) this.closeTrim(false); else if (this.state.sheet) this.setState({ sheet: false }); else if (this.state.rcOpen || this.state.lgOpen || this.state.lvOpen || this.state.swp || this.state.newAsk) this.setState({ rcOpen: false, lgOpen: false, lvOpen: false, swp: false, newAsk: false }); else if (this.state.sel >= 0 || this.state.msel) this.setState({ sel: -1, msel: false, spd: false }); } else if (e.key === 'Enter' && this.state.trim) this.closeTrim(true); else if ((e.key === 'Delete' || e.key === 'Backspace') && !this.state.trim && this.state.phase === 'cut' && this.state.sel >= 0 && !/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) { const sg = this.build(), g = sg[this.state.sel]; if (g) { e.preventDefault(); this.removeShot(g.slot); } } };
+    this.onKey = e => { if (e.key === 'Escape') { if (this.state.ready) { if (this.state.ready.info) this.rdy({ info: false }); } else if (this.state.tpop >= 0) this.setState({ tpop: -1 }); else if (this.state.trim) this.closeTrim(false); else if (this.state.sheet) this.setState({ sheet: false }); else if (this.state.rcOpen || this.state.lgOpen || this.state.lvOpen || this.state.swp || this.state.newAsk) this.setState({ rcOpen: false, lgOpen: false, lvOpen: false, swp: false, newAsk: false }); else if (this.state.sel >= 0 || this.state.msel) this.setState({ sel: -1, msel: false, spd: false }); } else if (e.key === 'Enter' && this.state.trim) this.closeTrim(true); else if ((e.key === 'Delete' || e.key === 'Backspace') && !this.state.trim && this.state.phase === 'cut' && this.state.sel >= 0 && !/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) { const sg = this.build(), g = sg[this.state.sel]; if (g) { e.preventDefault(); this.removeShot(g.slot); } } };
     window.addEventListener('keydown', this.onKey);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this._pvLeft = Date.now(); this.projSave(true); } });   // leaving the app saves right away
     { let d0 = 0, done = false; const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), inTl = e => e.target && e.target.closest && e.target.closest('.tlsec');
@@ -3396,10 +3444,10 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       setV: () => { if (cut && s.aspect !== 'v') this.histPush(); this.setState({ aspect: 'v' });  },
       aspCls: s.aspect === 'v' ? 'plv' : 'plh', panelCls: (s.panel ? 'open ' : '') + 'p-' + (s.ptab === 'tr' ? 'tr' : 'ai'), panelBtn: s.panel ? 'Done' : 'Edit', togglePanel: () => this.setState({ panel: !s.panel }),
       toggleTl: () => this.setState({ tl: !s.tl }), tlBtn: s.tl ? 'Hide timeline' : 'Show timeline',
-      saveLabel: window.CutlineNative ? 'Save or share' : 'Save to Downloads', cancelExp: e => { if (e && e.stopPropagation) e.stopPropagation(); this.cancelExport(); }, readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(!window.CutlineNative && this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
-      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%', expPct: Math.round(Math.max(0, s.exp)) + '%', expStage: s.exp < 0 ? '' : this.expCancel ? 'Cancelling…' : (this.expLive ? 'Keep Cutline open' : (this.expBeat && Date.now() - this.expBeat > 10000 ? (this.expStage || 'Working') + ' · still working, ' + Math.round((Date.now() - this.expBeat) / 1000) + 's' : (this.lastExpErr ? 'Using another method' : ''))),
+      saveLabel: window.CutlineNative ? 'Save or share' : (s.ready && s.ready.saved ? 'Saved to Downloads' : 'Save'), cancelExp: e => { if (e && e.stopPropagation) e.stopPropagation(); this.cancelExport(); }, readyUrl: this.file ? this.file.url : '', readyCard: !!s.ready, closeReady: () => this.setState({ ready: null }), saveFile: () => this.saveFile(), canShare: !!(!window.CutlineNative && this.file && this.file.blob && navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([this.file.blob], this.file.name, { type: this.file.blob.type || 'video/mp4' })] }); } catch (e) { return false; } })()), shareFile: () => { const f = this.file; if (!f) return; try { navigator.share({ files: [new File([f.blob], f.name, { type: f.blob.type || 'video/mp4' })], title: f.name }).catch(() => {}); } catch (e) {} },
+      exporting: s.exp >= 0, expLabel: 'Exporting ' + Math.round(Math.max(0, s.exp)) + '%', expPct: Math.floor(this.lineAt(s.exp)) + '%', expStage: s.exp < 0 ? '' : this.expCancel ? 'Cancelling…' : (this.expLive ? 'Keep Cutline open' : (this.expBeat && Date.now() - this.expBeat > 10000 ? (this.expStage || 'Working') + ' · still working, ' + Math.round((Date.now() - this.expBeat) / 1000) + 's' : (this.lastExpErr ? 'Using another method' : ''))),
       frW: this.fr().w, frH: this.fr().h, frIW: Math.max(10, this.fr().w - 6), frIH: Math.max(10, this.fr().h - 6),
-      dash: Math.max(0, s.exp).toFixed(2) + ' 100',
+      dash: this.lineAt(s.exp).toFixed(2) + ' 100',
       exportIt: () => { if (!cut) { this.say('Wait for the cut to finish, then export'); return; } this.setState({ sheet: true }); },
       trimOpen: !!s.trim, trimName: s.trim ? (n => (/^copy\b/i.test(n) || /[0-9A-F]{4,}/.test(n) ? 'Clip ' + (s.trim.clip + 1) : n))(this.nm(s.trim.clip)) : '', trimSrc: s.trim ? this.src(s.trim.clip) : '',
       trimDone: () => this.closeTrim(true), trimCancel: () => this.closeTrim(false), trimDown: e => this.trimDown(e),
@@ -3423,8 +3471,8 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       sheetSub: nm + ' · ' + Math.round(allSegs.length ? allSegs[allSegs.length - 1].start + allSegs[allSegs.length - 1].len : s.dur) + ' s · ' + (s.aspect === 'v' ? '9:16' : '16:9'),
       resOpts: [['1080', '1080p', s.aspect === 'v' ? '1080 × 1920' : '1920 × 1080'], ['4k', '4K', s.aspect === 'v' ? '2160 × 3840' : '3840 × 2160']].map(r => ({ label: r[1], dims: r[2], pick: () => this.setState({ res: r[0] }), style: 'flex: 1; height: 96px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid ' + ((s.res || '1080') === r[0] ? '#F5F5F7' : 'transparent') + '; background: ' + ((s.res || '1080') === r[0] ? '#2C2C2E' : '#232326') + '; color: #F5F5F7' })),
       resNote: (s.res || '1080') === '4k' ? 'About ' + Math.max(1, Math.round(55 * (allSegs.length ? allSegs[allSegs.length - 1].start + allSegs[allSegs.length - 1].len : s.dur) / 8)) + ' MB. Renders every frame at full 4K, so it takes longer.' + (window.CutlineNative ? '' : ' Needs a Mac with hardware video encoding.') : 'About ' + Math.max(1, Math.round(18 * (allSegs.length ? allSegs[allSegs.length - 1].start + allSegs[allSegs.length - 1].len : s.dur) / 8)) + ' MB. Smooth, sharp, ready for Instagram, YouTube and clients.',
-      readyBox: 'width: ' + (s.aspect === 'v' ? '200px' : '380px') + '; aspect-ratio: ' + (s.aspect === 'v' ? '9 / 16' : '16 / 9') + '; border-radius: 22px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08)',
-      readyName: s.ready ? (s.ready.name || nm) : '', readyMeta: s.ready ? (s.ready.meta || s.ready.note || '') : '',
+      readyBox: s.aspect === 'v' ? 'v' : 'h',
+      readyName: s.ready ? (s.ready.name || nm) : '', readyNote: (s.ready && s.ready.note) || '', rdRows: (s.ready && s.ready.rows) || [], rdTips: ((s.ready && s.ready.tips) || []).map(t => ({ t })), rdHas: !!(s.ready && s.ready.rows), rdOn: s.ready && s.ready.info ? 'on' : '', rdDot: s.ready && s.ready.tips && s.ready.tips.length ? 'dot' : '', rdInfo: e => { if (e && e.stopPropagation) e.stopPropagation(); this.rdy({ info: !this.state.ready.info, copied: false }); }, rdOff: () => { if (this.state.ready && this.state.ready.info) this.rdy({ info: false }); }, rdStop: e => { if (e && e.stopPropagation) e.stopPropagation(); }, rdCopy: () => this.copyRep(), rdCopyL: s.ready && s.ready.copied ? 'Copied' : 'Copy full report',
       clipCount: lib.length + ' · ' + (cut ? Object.keys(used).length + ' used' : lib.length * 5 + ' moments'),
       showBinFilter: cut, binEmpty: cut && s.binF === 'unused' && Object.keys(used).length >= lib.length,
       binFilterBtns: [['all', 'All'], ['unused', 'Unused ' + Math.max(0, lib.length - Object.keys(used).length)]].map(b => ({ label: b[1], style: 'flex: 1; height: 30px; border-radius: 15px; border: 0; font-size: 13px; font-weight: 600; ' + ((s.binF || 'all') === b[0] ? 'background: #3A3A3C; color: #F5F5F7;' : 'background: transparent; color: #8E8E93;'), pick: () => this.setState({ binF: b[0] }) })),
