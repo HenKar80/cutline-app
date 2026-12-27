@@ -84,7 +84,7 @@ video{display:block}
 .cbar{display:flex;align-items:center;gap:28px;flex-shrink:0;padding:12px 14px 12px 26px;border-radius:30px;flex-wrap:wrap;box-sizing:border-box}
 .cgrp{display:flex;align-items:center;gap:12px}.cl{font-size:13px;color:#8E8E93}.cseg{display:flex;gap:4px;flex-wrap:wrap}
 .cmq{display:flex;flex-direction:column;gap:24px;height:min(50vh,460px);overflow:hidden;flex:0 0 auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.18) 5%,rgba(0,0,0,.55) 11%,rgba(0,0,0,.9) 18%,#000 24%,#000 76%,rgba(0,0,0,.9) 82%,rgba(0,0,0,.55) 89%,rgba(0,0,0,.18) 95%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.18) 5%,rgba(0,0,0,.55) 11%,rgba(0,0,0,.9) 18%,#000 24%,#000 76%,rgba(0,0,0,.9) 82%,rgba(0,0,0,.55) 89%,rgba(0,0,0,.18) 95%,transparent 100%)}.cmq .mqr{flex:1;min-height:0;gap:24px}.cmq .mt{height:100%;border-radius:22px;opacity:.6;filter:saturate(.72) brightness(.86)}
-.phd:active,.tgrab .phd{cursor:grabbing}.tgrab{cursor:grabbing}
+.hgl .tlsec:not(.cmode) .phd{left:0!important}.phd:active,.tgrab .phd{cursor:grabbing}.tgrab{cursor:grabbing}
 .pane{position:absolute;inset:0;padding-top:96px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:72px;z-index:2;transition:transform .8s var(--ease),opacity .6s var(--ease)}
 .pane .dz{width:min(1040px,86vw);flex:none!important}
 .bgm{position:fixed;top:0;bottom:0;right:0;width:54vw;z-index:0;pointer-events:none;overflow:hidden;display:flex;justify-content:center;gap:28px;align-items:flex-start;transition:opacity 1.2s var(--ease),transform 1.2s var(--ease);-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 8%,rgba(0,0,0,.7) 18%,#000 30%,#000 94%,rgba(0,0,0,.5) 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 8%,rgba(0,0,0,.7) 18%,#000 30%,#000 94%,rgba(0,0,0,.5) 100%)}
@@ -241,7 +241,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 .mkfill{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.dz.mkimp{position:relative}.dz.mkimp>*:not(canvas):not(sc-if){visibility:hidden}
 .mkcut.mklis{height:460px}.mkcut{position:fixed;left:0;width:100%;bottom:20px;height:260px;z-index:6;pointer-events:none}.pbtn{position:relative}.mkplay{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;display:block;pointer-events:none}.mkask{display:none}.mkexp{display:block;width:170px;height:128px;margin:-40px auto 12px}
 .mkready{position:absolute;left:50%;bottom:100%;margin-left:-80px;width:160px;height:150px;pointer-events:none}.mkparty{position:absolute;left:50%;top:-150px;bottom:0;margin-left:-50vw;width:100vw;height:calc(100% + 150px);pointer-events:none}@media (max-height:740px){.mkready,.mkparty{display:none}}@media (max-width:900px) and (min-height:741px){.rdyg{padding-top:76px;animation:rdyg .9s cubic-bezier(.45,.05,.2,1) .2s both}}@keyframes rdyg{from{transform:translateY(-38px)}}@media (prefers-reduced-motion:reduce){.rdyg{animation:none!important}}
-.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tlsec:not(.cmode) [data-track],.tlsec:not(.cmode) [data-track] *{touch-action:none}.tlsec:not(.cmode) .phd{pointer-events:none!important}.tlsec:not(.cmode) .phd>span:first-child{top:-4px!important;bottom:-12px!important;background:#fff!important}.tlsec:not(.cmode) .phd>span:last-child{display:none}.tlsec{--mfb:none}.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
+.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tlsec:not(.cmode) [data-track],.tlsec:not(.cmode) [data-track] *{touch-action:none}.tlsec:not(.cmode) .phd{pointer-events:none!important}.tlsec:not(.cmode) .phd>span:first-child{top:-4px!important;bottom:-12px!important;background:#fff!important}.tlsec{--mfb:none}.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
 .mkfill.mkline{left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.mkpl{position:relative;display:block;width:120px;height:84px;cursor:pointer}.mksay{position:absolute;left:24px;right:24px;bottom:28px;text-align:center;font-size:14px;color:#8E8E93;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .4s}.mkdz{position:absolute;inset:0;border-radius:12px;background:rgba(18,18,20,.6)}.ctl{transition:opacity .2s}.mk-asm .ctl,.mk-mus .ctl{opacity:0;pointer-events:none}.mret [data-track] button.snap:nth-of-type(2),.mret .tmk:nth-of-type(2){transition-delay:0.07s}.mret [data-track] button.snap:nth-of-type(3),.mret .tmk:nth-of-type(3){transition-delay:0.14s}.mret [data-track] button.snap:nth-of-type(4),.mret .tmk:nth-of-type(4){transition-delay:0.21s}.mret [data-track] button.snap:nth-of-type(5),.mret .tmk:nth-of-type(5){transition-delay:0.28s}.mret [data-track] button.snap:nth-of-type(n+6),.mret .tmk:nth-of-type(n+6){transition-delay:.3s}
 @media (max-width:900px){.mkcut{bottom:calc(62px + env(safe-area-inset-bottom))}.asmbar{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))!important}.mk-asm .toastc{top:calc(126px + env(safe-area-inset-top))!important;pointer-events:none}.mkask{display:block;position:fixed;left:50%;top:0;width:150px;height:120px;z-index:41;pointer-events:none;transform:translate(-50%,-200px)}}
 .snap{animation:snap .4s cubic-bezier(.2,1.5,.4,1)}@keyframes snap{0%{transform:scale(1.18) translateY(-10px);opacity:.3}100%{transform:none;opacity:1}}
@@ -509,7 +509,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <sc-if value="{{fadeOn}}" hint-placeholder-val="{{false}}"><div class="mfd" style="width: {{fadeW}}"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C45 0 55 56 100 56V0Z" fill="rgba(18,18,20,.82)"/><path d="M0 1C45 1 55 55 100 55" fill="none" stroke="#F5F5F7" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div></sc-if>
 <button class="mfb" onClick="{{fadeTap}}" aria-label="{{fadeAria}}">{{fadeTxt}}</button></div></sc-if>
 <sc-if value="{{hasGuide}}" hint-placeholder-val="{{false}}"><div style="position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.7); pointer-events: none; z-index: 6; left: {{guideLeft}}"></div></sc-if>
-<div class="phd" onPointerDown="{{headDown}}" style="position: absolute; top: -6px; bottom: 0; width: 44px; margin-left: -22px; z-index: 7; cursor: grab; touch-action: none; left: {{headPct}}"><span style="position: absolute; top: 4px; bottom: 0; left: 21px; width: 2px; background: #F5F5F7; border-radius: 1px; pointer-events: none"></span><span style="position: absolute; top: 4px; left: 16px; width: 12px; height: 12px; border-radius: 4px; background: #F5F5F7; pointer-events: none"></span></div>
+<div class="phd" onPointerDown="{{headDown}}" style="position: absolute; top: -6px; bottom: 0; width: 44px; margin-left: -22px; z-index: 7; cursor: grab; touch-action: none; left: {{headPct}}"><span style="position: absolute; top: 2px; bottom: -6px; left: 21px; width: 2px; background: #fff; border-radius: 1px; pointer-events: none"></span></div>
 </div>
 </section>
 </sc-if>
@@ -1073,7 +1073,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z7 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z8 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1389,25 +1389,8 @@ class Component extends DCLogic {
     this.setState({ t: Math.max(0, sg[k].start - sp.pre - 0.7), playing: false, sel: k });
     Promise.race([this.pcStart(sg, tr, k), new Promise(r => setTimeout(r, 3000))]).then(() => { if (tk === this._rcTk) go(); }, () => { if (tk === this._rcTk) go(); }); }
   cPos(now) { return this.cA.t + (now - this.cA.at) / 1000 * this.cA.v; }
-  cEnd() {
-    this.jd = null; if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
-    const x = Math.max(0, Math.min(host.clientWidth, (this.cT / total) * host.clientWidth)); this.cReset(el, host); this.lastSet = x; el.scrollLeft = x; this.lastSet = el.scrollLeft;
-  }
-  cFrame() {
-    this.cRaf = requestAnimationFrame(() => this.cFrame());
-    const root = this.rootEl, s = this.state; if (!root) return;
-    this.measure(false); this.pvMeter(performance.now());
-    const el = root.querySelector('.tlsec.cmode'), host = el && el.querySelector('.tlin');
-    if (el !== this.cEl) { if (this.cEl && this.cEl !== el) this.cReset(this.cEl, this.cEl.querySelector('.tlin')); this.cEl = el; this.cPlay = false; }
-    if (!el || !host) return;
-    const total = this.curTotal || 0, W = (this.lay && this.lay.W) || host.clientWidth; if (!total || !W) return;
-    const now = performance.now();
-    if (this.jd) { if (s.playing || s.trim || s.phase !== 'cut') this.cEnd(); else { this.jdFrame(host, total, W, now); return; } }
-    const want = !!(s.playing && !this._hold && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
-    if (!want) { this.cEnd(); return; }
-    if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; this.jdStart = this.jdStart || (e => this.jdDown(e)); el.addEventListener('touchstart', this.jdStart, { passive: false }); }   // the strip stays scrollable: a drag that starts while the film plays must work at once
-    // The strip glides as one long animation that the phone runs by itself, so it stays smooth even while the page is busy.
-    // It is only started again when it drifts from the film (after a jump, a loop, a stall or an edit).
+  // One smooth clock for the strip (larger views) and for the white line (smallest view, desktop). It follows the film without ever stepping.
+  cClock(s, total, now) {
     if (s.t !== this.cLast) {
       const e = s.t - this.cPos(now); this.cLast = s.t; this.cE = (this.cE || 0) * 0.9 + e * 0.1;
       if (Math.abs(e) > 0.4) { this.cA = { t: s.t, at: now, v: 1 }; this.cE = 0; this.cKey = ''; }
@@ -1418,6 +1401,45 @@ class Component extends DCLogic {
     }
     if (this.cA.v !== 1 && now - this.cA.at > 2000) { this.cA = { t: this.cPos(now), at: now, v: 1 }; this.cE = 0; this.cKey = ''; }
     this.cT = Math.min(total, this.cPos(now));
+  }
+  // Where the whole film is in view, the white line glides over it the same way the strip does: one long animation the device runs by itself.
+  // While it runs, the line's own position is held at 0 (class hgl) and only the animation moves it. Otherwise it stands at the film's time.
+  headFrame(root, s, now) {
+    const host = root.querySelector('.tlsec:not(.cmode) .tlin'), head = host && host.querySelector('.phd'), total = this.curTotal || 0, W = (this.lay && this.lay.W) || (host && host.clientWidth);
+    if (!head || !total || !W) { this.headEnd(); return; }
+    const want = !!(s.playing && !this._hold && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit');
+    if (!want) { this.headEnd(); const k = s.t + '|' + total; if (this.hKey !== k || this.hHead !== head) { this.hKey = k; this.hHead = head; head.style.left = (s.t / total) * 100 + '%'; } return; }
+    if (!this.hPlay) { this.hPlay = true; this.hKey = ''; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; document.documentElement.classList.add('hgl'); }
+    this.cClock(s, total, now);
+    const key = total + '|' + W;
+    if (!this.hAn || this.cKey !== key || this.hHead !== head) {
+      const X = t => 'translate3d(' + ((t / total) * W).toFixed(2) + 'px,0,0)', old = this.hAn;
+      this.hAn = head.animate([{ transform: X(this.cT) }, { transform: X(total) }], { duration: Math.max(1, (total - this.cT) * 1000 / this.cA.v), easing: 'linear', fill: 'forwards' }); if (old) old.cancel(); this.cKey = key; this.hHead = head;
+      const w = host.querySelector('[data-wave]'); if (w && w._wv) this.waveRun(w._wv, total);
+    }
+  }
+  headEnd() { if (!this.hPlay) return; this.hPlay = false; this.hKey = ''; this.cKey = ''; if (this.hAn) { this.hAn.cancel(); this.hAn = null; } document.documentElement.classList.remove('hgl'); }
+  cEnd() {
+    this.jd = null; if (!this.cPlay || !this.cEl) return; const el = this.cEl, host = el.querySelector('.tlin'), total = this.curTotal || 1;
+    const x = Math.max(0, Math.min(host.clientWidth, (this.cT / total) * host.clientWidth)); this.cReset(el, host); this.lastSet = x; el.scrollLeft = x; this.lastSet = el.scrollLeft;
+  }
+  cFrame() {
+    this.cRaf = requestAnimationFrame(() => this.cFrame());
+    const root = this.rootEl, s = this.state; if (!root) return;
+    this.measure(false); this.pvMeter(performance.now());
+    const el = root.querySelector('.tlsec.cmode'), host = el && el.querySelector('.tlin');
+    if (el !== this.cEl) { if (this.cEl && this.cEl !== el) this.cReset(this.cEl, this.cEl.querySelector('.tlin')); this.cEl = el; this.cPlay = false; }
+    if (!el || !host) { this.headFrame(root, s, performance.now()); return; }
+    this.headEnd();
+    const total = this.curTotal || 0, W = (this.lay && this.lay.W) || host.clientWidth; if (!total || !W) return;
+    const now = performance.now();
+    if (this.jd) { if (s.playing || s.trim || s.phase !== 'cut') this.cEnd(); else { this.jdFrame(host, total, W, now); return; } }
+    const want = !!(s.playing && !this._hold && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
+    if (!want) { this.cEnd(); return; }
+    if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; this.jdStart = this.jdStart || (e => this.jdDown(e)); el.addEventListener('touchstart', this.jdStart, { passive: false }); }   // the strip stays scrollable: a drag that starts while the film plays must work at once
+    // The strip glides as one long animation that the phone runs by itself, so it stays smooth even while the page is busy.
+    // It is only started again when it drifts from the film (after a jump, a loop, a stall or an edit).
+    this.cClock(s, total, now);
     const key = total + '|' + W + '|' + this.cS0;
     if (!this.cAn || this.cKey !== key || this.cHost !== host) {
       const X = t => 'translate3d(' + (-((t / total) * W - this.cS0)).toFixed(2) + 'px,0,0)', old = this.cAn;
@@ -1443,7 +1465,7 @@ class Component extends DCLogic {
     const sec = T.closest('.tlsec'), host = T.closest('.tlin'); if (!sec || !host || sec.classList.contains('cmode') || T.closest('.tlside,.tladd,.tpop,.mfb')) return;
     const total = this.curTotal || 0; if (!total) return; e.stopPropagation();
     const r = host.getBoundingClientRect(), x0 = e.clientX, id = e.pointerId, line = r.left + (s.t / total) * r.width, grab = Math.abs(x0 - line) < 22 ? line - x0 : 0; let moved = false;
-    const head = host.querySelector('.phd'), go = x => { const t = Math.max(0, Math.min(total - 0.05, ((x + grab - r.left) / r.width) * total)); this.scrubTo(t); if (head) head.style.left = (t / total) * 100 + '%'; };   // the line follows at once, the rest of the screen a few times a second
+    const go = x => { const t = Math.max(0, Math.min(total - 0.05, ((x + grab - r.left) / r.width) * total)); this.scrubTo(t); };   // the line follows at once, the rest of the screen a few times a second
     const move = ev => { if (ev.pointerId !== id) return; if (!moved) { if (Math.abs(ev.clientX - x0) < 4) return; moved = true; clearTimeout(this.tpT); this.tdrag = true; this.setState({ tpop: -1, playing: false }); } go(ev.clientX); };
     const up = ev => { if (ev.pointerId !== id) return; this._mini = false; this.tdrag = false; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       if (moved) { this._miniAt = Date.now(); this._scR = 0; this.scrubTo(this.state.t); } else if (ev.type === 'pointerup' && !T.closest('[data-track],[data-wave]')) go(x0); };
@@ -2519,8 +2541,9 @@ class Component extends DCLogic {
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
+  waveAn() { return (this.cPlay && this.cAn) || (this.hPlay && this.hAn) || null; }
   waveRun(W, total) {
-    const T = this.cAn.effect.getTiming(), left = (1 - this.cT / total) * 100, o = { duration: T.duration, easing: 'linear', fill: 'forwards' }, a = W.a1, b = W.a2; W.an = this.cAn; W.x = '';
+    const an = this.waveAn(), T = an.effect.getTiming(), left = (1 - this.cT / total) * 100, o = { duration: T.duration, easing: 'linear', fill: 'forwards' }, a = W.a1, b = W.a2; W.an = an; W.x = '';
     W.a1 = W.box.animate([{ transform: 'translateX(-' + left + '%)' }, { transform: 'translateX(0%)' }], o); W.a2 = W.play.animate([{ transform: 'translateX(' + left + '%)' }, { transform: 'translateX(0%)' }], o); if (a) a.cancel(); if (b) b.cancel();
   }
   drawWave() {
@@ -2574,7 +2597,7 @@ class Component extends DCLogic {
       });
     }
     // the played part is a window that slides over the bright strip. Both only move, nothing is drawn again (a clip-path here was redrawn all the time and made playback jerk)
-    if (this.cAn && this.cPlay) { if (W.an !== this.cAn) this.waveRun(W, total); }
+    if (this.waveAn()) { if (W.an !== this.waveAn()) this.waveRun(W, total); }
     else { if (W.an) { W.a1.cancel(); W.a2.cancel(); W.an = null; } const x = ((1 - Math.max(0, Math.min(1, this.state.t / total))) * 100).toFixed(2); if (W.x !== x) { W.x = x; W.box.style.transform = 'translateX(-' + x + '%)'; W.play.style.transform = 'translateX(' + x + '%)'; } }
     // bounce the big dot when the playhead crosses a cut that sits on it
     const tn = this.state.t, tp = this.lastWt === undefined ? tn : this.lastWt; this.lastWt = tn;
@@ -3313,7 +3336,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z7 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z8 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
