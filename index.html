@@ -1464,7 +1464,7 @@ class Component extends DCLogic {
     const en = () => { this.tdrag = false; this.jdUp(); };
     root.addEventListener('touchmove', e => this.jdMove(e), { passive: true });
     root.addEventListener('pointerdown', e => this.miniDown(e), true);
-    root.addEventListener('click', e => { if (Date.now() - (this._miniAt || 0) < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+    root.addEventListener('click', e => { if (Date.now() - (this._miniAt || 0) < 350 && e.target.closest && e.target.closest('.tlin')) { e.stopPropagation(); e.preventDefault(); } }, true);
     root.addEventListener('touchstart', st, { passive: true }); root.addEventListener('touchend', en, { passive: true }); root.addEventListener('touchcancel', en, { passive: true });
   }
   lenOpts() { const total = this.lib().reduce((a, c) => a + (c.dur || 8), 0); const o = [15, 30, 60].filter(x => x <= total + 0.5); return o.length ? o : [Math.max(5, Math.floor(total))]; }
