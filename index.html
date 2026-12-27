@@ -14,6 +14,7 @@
 <script src="./mp4box.js"></script>
 <script src="./fx.js"></script>
 <script src="./gl.js"></script>
+<script>if (!window.CutlineNative) document.write('<script src="./cutout.js"><\/script>');</script>
 <script src="./brain.js"></script>
 <script src="./music.js"></script>
 <script src="./sfx.js"></script>
@@ -678,7 +679,7 @@ const KIT = [
 ];
 // removed transitions map to their closest professional replacement, so old projects still open
 const LEGACY_T = { punch: 'ramp', glitch: 'ramp', mask: 'slide' };   // Object Mask Wipe is parked until it is redesigned (code kept in fx.js / gl.js)
-const canCut = () => !!(window.CutlineNative && window.CutlineNative.cutout);   // cutting out a subject needs the iPhone app (0.7 and later)
+const canCut = () => !!(window.CutlineNative ? window.CutlineNative.cutout : window.CutlineCutout);   // cutting out a subject: the iPhone app (0.7 and later) or cutout.js on a computer
 const canUse = k => (k.key === 'pop' ? canCut() : k.key === 'dirf' ? canDir() : true);
 const canDir = () => !window.CutlineNative || canCut();   // the older iPhone app cannot draw it
 const NT = k => ((k === 'pop' && !canCut()) || (k === 'dirf' && !canDir()) ? 'flash' : LEGACY_T[k] !== undefined ? LEGACY_T[k] : k);
@@ -988,7 +989,7 @@ class Component extends DCLogic {
     const ent = { key, t0: w.t0, bl: [], fr: [], W, H, done: false, fail: false }, wait = []; { const B = this._pcm, ks = Object.keys(B).sort((x, y) => Math.abs(B[y].t0 - this.state.t) - Math.abs(B[x].t0 - this.state.t)); while (ks.length > 39) delete B[ks.shift()]; }
     this._pcm[key] = ent; const lib = this.lib();
     const sg = segs.map(g => Object.assign({}, g));
-    ent.pr = EX.render({ segs: sg, oy: lib.map(c => this.cropY(c)), trans: tr.slice(), srcs: lib.map(c => c.src), blobs: lib.map(c => c.file || null), fps: 30, W, H, range: [Math.max(0, w.t0), w.t1], sink: (j, cv) => { const i = j - Math.round(Math.max(0, w.t0) * 30); wait.push(new Promise(ok => cv.toBlob(b => { ent.bl[i] = b; ok(); }, 'image/jpeg', 0.92))); }, isCancelled: () => this.state.playing || this._scOk === false || this.state.exp >= 0 })   // never compete with playback or with the finger
+    ent.pr = EX.render({ segs: sg, oy: lib.map(c => this.cropY(c)), cutAt: (k, t) => this.cutShape(segs, tr, k, t), trans: tr.slice(), srcs: lib.map(c => c.src), blobs: lib.map(c => c.file || null), fps: 30, W, H, range: [Math.max(0, w.t0), w.t1], sink: (j, cv) => { const i = j - Math.round(Math.max(0, w.t0) * 30); wait.push(new Promise(ok => cv.toBlob(b => { ent.bl[i] = b; ok(); }, 'image/jpeg', 0.92))); }, isCancelled: () => this.state.playing || this._scOk === false || this.state.exp >= 0 })   // never compete with playback or with the finger
       .then(() => Promise.all(wait)).then(() => { ent.t0 = Math.round(Math.max(0, w.t0) * 30) / 30; ent.done = ent.bl.length > 2 && ent.bl.every(Boolean); ent.fail = !ent.done; return ent.done ? this.pcLoad(ent) : ent; })
       .catch(e => { ent.fail = true; if (e && e.message === 'cancelled') delete this._pcm[key]; return ent; });
     return ent.pr;
@@ -1011,6 +1012,36 @@ class Component extends DCLogic {
     if (this.isMobile() || window.CutlineNative) return null; const f = this.rootEl && this.rootEl.querySelector('[data-frame]'); if (!f || !f.clientWidth) return null;
     const d = Math.min(2, window.devicePixelRatio || 1), long = Math.max(f.clientWidth, f.clientHeight) * d;
     return { edge: Math.max(640, Math.min(1440, Math.ceil(long / 160) * 160)), tr: Math.max(480, Math.min(1280, Math.ceil(long / 160) * 160)) };
+  }
+  // ---- Cutout Flash and Flicker on a computer: which frame the shape comes from, the same choice as in NativeExport.swift ----
+  cutSpot(segs, tr, ci) {
+    const FX = window.CutlineFX, ty = tr[ci]; if ((ty !== 'pop' && ty !== 'flick') || !segs[ci] || ci < 1) return null; const w = FX.win(segs, tr, ci); if (!w) return null;
+    const stay = FX.cfgs[ty].way === 'Old clip stays', k = stay ? ci - 1 : ci, src = q => this.lib()[segs[q].clip].src, o = stay ? ci : ci - 1, from = stay ? segs[ci].start : w.t0, len = (stay ? w.t1 : segs[ci].start) - from, n = Math.max(1, Math.min(6, Math.ceil(len / 0.1)));
+    return { main: [src(k), this.srcAt(segs, tr, k, stay ? segs[ci].start - 1 / 30 : segs[ci].start)], from, len, n, alt: ty === 'flick' ? Array.from({ length: n }, (_, q) => [src(o), this.srcAt(segs, tr, o, from + len * (q + 0.5) / n)]) : [] };
+  }
+  // the shape for one moment: { m, pic, flip }, null = nobody there, undefined = still being looked for
+  cutShape(segs, tr, ci, t) {
+    const C = window.CutlineCutout, S = this.cutSpot(segs, tr, ci); if (!C || !S) return null; const a = C.get(S.main[0], S.main[1]); if (!a || a.m) return a; if (!S.alt.length) return null;
+    const q = Math.max(0, Math.min(S.n - 1, Math.floor((t - S.from) / S.len * S.n))), b = C.get(S.alt[q][0], S.alt[q][1]); return b ? (b.m ? { m: b.m, flip: true } : null) : undefined;
+  }
+  async cutFind(segs, tr, ci, first) {
+    const C = window.CutlineCutout, S = this.cutSpot(segs, tr, ci); if (!C || !S) return; const a = await C.want(S.main[0], S.main[1], first); if (a.m) return;
+    for (let q = 0; q < S.alt.length; q++) { const b = await C.want(S.alt[q][0], S.alt[q][1], first); if (q === 0 && !b.m) return; }
+  }
+  // everything an export needs, before it starts (usually ready already)
+  cutAll(segs, tr) {
+    const C = window.CutlineCutout; if (!C || !tr.some(x => x === 'pop' || x === 'flick')) return Promise.resolve();
+    return Promise.race([Promise.all(segs.map((g, ci) => this.cutFind(segs, tr, ci, true))), new Promise(r => { const iv = setInterval(() => { if (this.expCancel) { clearInterval(iv); r(); } }, 200); setTimeout(() => { clearInterval(iv); r(); }, 90000); })]);
+  }
+  // called every frame, looks a few times a second: finds the shapes ahead of time, nearest to the playhead first, one after the other
+  cutWatch(segs, tr, t) {
+    const C = window.CutlineCutout, now = performance.now(); if (!C || !C.cutoutFlicker || now - (this._cwAt || 0) < 250) return; this._cwAt = now;
+    if (!this._cwT) this._cwT = now; else if (now - this._cwT > 1500) C.warm();
+    if (!C.idle || this.state.dragging) return;
+    const c = []; for (let k = 1; k < segs.length; k++) if (tr[k] === 'pop' || tr[k] === 'flick') { const a = segs[k].start; if (this.cutShape(segs, tr, k, a - 1e-3) === undefined || this.cutShape(segs, tr, k, a + 1e-3) === undefined) c.push([Math.abs(a - t), k]); }
+    if (c.length) { c.sort((a, b) => a[0] - b[0]); this.cutFind(segs, tr, c[0][1]); return; }
+    // the row of transitions is open: have both sides of this cut ready before one is picked
+    const p = this.state.tpop; if (p >= 1 && segs[p]) { const g = segs[p]; C.want(this.lib()[g.clip].src, this.srcAt(segs, tr, p, g.start)); C.want(this.lib()[segs[p - 1].clip].src, this.srcAt(segs, tr, p - 1, g.start - 1 / 30)); }
   }
   scrubPic(segs, tr, k, t) { const S = this._scS, g = segs[k]; return S && g ? S.get(this.lib()[g.clip].src, this.srcAt(segs, tr, k, t)) : null; }
   // The first transition used to stall while the GPU program was being built. Build and run it once up front, while the clips are being analysed.
@@ -1326,9 +1357,9 @@ class Component extends DCLogic {
     if (this.pvSeen) return hide();
     if (s.phase !== 'cut' || s.step !== 'edit' || s.trim || s.exp >= 0) return hide();
     const segs = this.build(), n = segs.length; if (n < 2) return hide();
-    const tr = this.transList(n); if (!tr.some(x => x && x !== 'cut' && x !== 'none')) return hide();
+    const tr = this.transList(n); this.cutWatch(segs, tr, s.t); if (!tr.some(x => x && x !== 'cut' && x !== 'none')) return hide();
     let t = s.t; if (s.playing && this.lastTickAt) t += Math.min(0.05, Math.max(0, (performance.now() - this.lastTickAt) / 1000));
-    const p = FX.at(segs, tr, t);
+    let p = FX.at(segs, tr, t); if (p.pop && window.CutlineCutout) { p = CutlineCutout.apply(p, this.cutShape(segs, tr, p.ci, t)); p.L.forEach(l => { if (l.cut) l.oy = this.cropY(this.lib()[segs[l.w === 'out' ? p.ci - 1 : p.ci].clip]); }); }
     if (!p.zc || !p.L) {
       // while paused and idle, quietly pre-render the transitions nearest the playhead (never while playing: that would steal frames)
       if (!s.playing && !s.dragging && !this._pcBusy && this._scOk !== false && !this.pvCan()) {
@@ -1350,6 +1381,7 @@ class Component extends DCLogic {
         const need = []; p.L.forEach(l => { if (need.indexOf(l.w) < 0) need.push(l.w); });
         const cutT = segs[p.ci].start, twin = segs[p.ci - 1].clip === segs[p.ci].clip; this._gh = this._gh || {};
         const pick = w => {
+          if (p.cut && p.cut.pic && w === p.L[1].w) { const id = p.ci + '|cut|' + (p.cut.pic._id = p.cut.pic._id || ++this._cpN || (this._cpN = 1)); return this._gh[w] === id && this._g && this._g.has(w) ? { w, id, hold: true } : { w, id, src: p.cut.pic }; }   // the frame the shape was found in
           const si = w === 'out' ? p.ci - 1 : p.ci, id = p.ci + '|' + segs[si].clip + '|' + segs[si].off, held = this._gh[w] === id && this._g && this._g.has(w), v = vv2(w), ok = v && v.readyState >= 2 && v.videoWidth && !v.seeking;
           if (!s.playing) { this._gh[w] = ''; const still = ok && this._scOk !== false && Math.abs(v.currentTime - this.srcAt(segs, tr, si, t)) < 0.03; return { w, src: still ? v : this.scrubPic(segs, tr, si, t) || (ok ? v : null) }; }   // at rest on this very frame: the clip itself, not the lighter picture
           if (held && ((w === 'out' && t >= cutT) || !ok)) return { w, id, hold: true };   // the shot that has ended stands still, exactly as in the export
@@ -1368,6 +1400,7 @@ class Component extends DCLogic {
             const W2 = Math.round(cw2 * dpr2 * q2), H2 = Math.round(ch2 * dpr2 * q2);
             ['out', 'in'].forEach(w => { if (need.indexOf(w) < 0) { this._g.clear(w); this._gh[w] = ''; } });
             vids2.forEach(x => { if (x.hold) return; this._g.set(x.w, x.src, x.src.videoWidth || x.src.width, x.src.videoHeight || x.src.height, 0, this.cropY(this.lib()[segs[x.w === 'out' ? p.ci - 1 : p.ci].clip])); this._gh[x.w] = x.id || ''; });
+            if (p.cut) this._g.setCut(p.cut.m);
             if (this._g.draw(p, W2, H2, mv ? 12 : p.L.length > 1 ? 28 : 24, 1, true)) { if (gcv.style.display !== 'block') gcv.style.display = 'block'; if (cv.style.display !== 'none') cv.style.display = 'none'; this._pcOnAt = performance.now(); return; }
           }
         }
@@ -1686,7 +1719,7 @@ class Component extends DCLogic {
     const t0 = Date.now(); const tag = ['', 'copies', 'slow'][opts0.mode];
     const lgB = this.logoBox(), lgS = this.logoSpans(), lgo = lgB && lgS.length ? Object.assign({ img: this.logo.img, alpha: t => this.logoAlpha(t, lgS) }, lgB) : null;
     const mixP = this.renderFx(segs.length ? segs[segs.length - 1].start + segs[segs.length - 1].len : 0, segs, true).catch(() => null);
-    mixP.then(mixBuf => window.CutlineExport.render({ logo: lgo, oy: lib.map(c => this.cropY(c)), alt: fromOrig ? lib.map(c => (c.orig && c.file) || null) : null, forceSeek: opts0.mode === 2, strict: opts0.mode === 0 && lib.some(c => c.orig), onStage: t => { this.expStage = (tag ? tag + ' · ' : '') + t; this.expBeat = Date.now(); if (!this._expIv) this._expIv = setInterval(() => { if (this.state.exp >= 0 && !this.expLive) this.setState({ expTick: Date.now() }); }, 1000); },  segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: mixBuf ? { buffer: mixBuf, offset: 0 } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) })).then(async r => {
+    const trX = this.transList(segs.length); Promise.all([mixP, this.cutAll(segs, trX)]).then(([mixBuf]) => window.CutlineExport.render({ cutAt: (k, t) => this.cutShape(segs, trX, k, t), logo: lgo, oy: lib.map(c => this.cropY(c)), alt: fromOrig ? lib.map(c => (c.orig && c.file) || null) : null, forceSeek: opts0.mode === 2, strict: opts0.mode === 0 && lib.some(c => c.orig), onStage: t => { this.expStage = (tag ? tag + ' · ' : '') + t; this.expBeat = Date.now(); if (!this._expIv) this._expIv = setInterval(() => { if (this.state.exp >= 0 && !this.expLive) this.setState({ expTick: Date.now() }); }, 1000); },  segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: mixBuf ? { buffer: mixBuf, offset: 0 } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) })).then(async r => {
       this.keepAwake(false);
       if (this.expCancel) { this.expCancelled(); return; }
       const blob = r.blob, full = this.lineFull();

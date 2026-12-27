@@ -16,6 +16,7 @@ uniform vec2 B; uniform float Z; uniform float N; uniform float D; uniform float
 uniform int MON; uniform int MH; uniform float ML; uniform float MT; uniform float MS; uniform int MK; uniform float MP; uniform float MB;
 uniform vec4 GR;   // neg, bw, contrast, flash
 uniform float GE;  // exposure in stops
+uniform int LC[2]; uniform sampler2D CUT;   // Cutout Flash and Flicker: only the subject of this layer; 1 = as filmed, 2 = white, 3 = negative (same numbers as Compositor.swift)
 uniform int LON; uniform vec4 LV; uniform vec4 LW; uniform int LCI;   // light leak: (env, intensity, spread, softness), (burn, seed, time, mode), colour set
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -66,6 +67,12 @@ void main(){
         vec4 r = layer(li, c + dir * D, t, f), g = layer(li, c, t, f), b = layer(li, c - dir * D, t, f);
         s = vec4(r.r, g.g, b.b, g.a);
       } else s = layer(li, c, t, f);
+      if (LC[li] > 0) {
+        int ti = LT[li]; vec2 up = abs(TM[ti][0][0]) < 0.5 ? TS[ti].yx : TS[ti]; vec2 d = c * R; d.y += OY[ti];
+        s.a = smoothstep(0.35, 0.65, texture(CUT, d / (TC[ti] * up) + 0.5).a);
+        if (LC[li] == 3) { vec3 inv = vec3(1.0) - s.rgb; s.rgb = mix(vec3(dot(inv, vec3(0.299, 0.587, 0.114))), inv, 0.45) * 0.75 + 0.25; }
+        else if (LC[li] == 2) s.rgb = vec3(1.0, 0.985, 0.95);
+      }
       col = mix(col, s.rgb, LA[li] * s.a);
     }
     if (MON == 1) {
@@ -122,10 +129,11 @@ void main(){
     gl.useProgram(pr);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'OY', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE', 'LON', 'LV', 'LW', 'LCI'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'OY', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE', 'LON', 'LV', 'LW', 'LCI', 'LC', 'CUT'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
     const mk = unit => { gl.activeTexture(gl.TEXTURE0 + unit); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
-    const tex = [mk(0), mk(1)], IDX = { out: 0, in: 1 }, info = [null, null];
-    gl.uniform1i(U.T0, 0); gl.uniform1i(U.T1, 1);
+    const tex = [mk(0), mk(1)], tcut = mk(2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); let cutOn = null;
+    const IDX = { out: 0, in: 1 }, info = [null, null];
+    gl.uniform1i(U.T0, 0); gl.uniform1i(U.T1, 1); gl.uniform1i(U.CUT, 2);
     return {
       gl, canvas,
       // upload a frame (video element, VideoFrame, ImageBitmap or canvas) of size w x h, stored rotated by rot degrees
@@ -134,6 +142,8 @@ void main(){
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
         info[i] = { w, h, rot: rot || 0, oy: oy || 0 };
       },
+      // the shape of a person or thing (cutout.js), upright, covering the whole picture
+      setCut(m) { if (!m || m === cutOn) return; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tcut); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); cutOn = m; },
       clear(which) { info[IDX[which]] = null; },
       has(which) { return !!info[IDX[which]]; },
       // one pass; alpha < 1 blends over what is already drawn (sub-frame accumulation)
@@ -148,10 +158,10 @@ void main(){
           TS[i * 2] = I.w; TS[i * 2 + 1] = I.h; TC[i] = Math.max(W / rw, H / rh); OY[i] = I.oy * (rh * TC[i] - H) / 2; TM.set([c, -s, s, c], i * 4);
         }
         gl.uniform2fv(U.TS, TS); gl.uniformMatrix2fv(U.TM, false, TM); gl.uniform1fv(U.TC, TC); gl.uniform1fv(U.OY, OY);
-        const LT = [0, 0], LF = [1, 1], LK = [1, 1], LO = [0, 0, 0, 0], LA = [1, 1];
-        ls.forEach((L, i) => { let ti = IDX[L.w] === undefined ? 0 : IDX[L.w]; if (!info[ti]) ti = 1 - ti; LT[i] = ti; LF[i] = L.full === false ? 0 : 1; LK[i] = L.k; LO[i * 2] = L.tx || 0; LO[i * 2 + 1] = L.ty || 0; LA[i] = L.a === undefined ? 1 : L.a; });
+        const LT = [0, 0], LF = [1, 1], LK = [1, 1], LO = [0, 0, 0, 0], LA = [1, 1], LC = [0, 0];
+        ls.forEach((L, i) => { let ti = IDX[L.w] === undefined ? 0 : IDX[L.w]; if (!info[ti]) ti = 1 - ti; LT[i] = ti; LF[i] = L.full === false ? 0 : 1; LK[i] = L.k; LO[i * 2] = L.tx || 0; LO[i * 2 + 1] = L.ty || 0; LA[i] = L.a === undefined ? 1 : L.a; LC[i] = L.cut || 0; });
         // texture 1 must exist for the shader even when only one frame was uploaded (it then mirrors the other one)
-        gl.uniform1i(U.NL, ls.length); gl.uniform1iv(U.LT, LT); gl.uniform1iv(U.LF, LF); gl.uniform1fv(U.LK, LK); gl.uniform2fv(U.LO, LO); gl.uniform1fv(U.LA, LA);
+        gl.uniform1i(U.NL, ls.length); gl.uniform1iv(U.LT, LT); gl.uniform1iv(U.LF, LF); gl.uniform1fv(U.LK, LK); gl.uniform2fv(U.LO, LO); gl.uniform1fv(U.LA, LA); gl.uniform1iv(U.LC, LC);
         gl.uniform2f(U.B, p.bx || 0, p.by || 0);
         const m = p.mask, blurred = (p.zb || 0) > 0.004 || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002 || (m && Math.abs(p.mb || 0) > 0.002);
         gl.uniform1f(U.Z, p.zb || 0); gl.uniform1f(U.N, blurred ? taps : 1);

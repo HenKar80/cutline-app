@@ -107,14 +107,14 @@ window.CutlineFX = (function () {
       if (c.dir === 'Vertical') p.by = bl; else p.bx = bl;
     } else if (type === 'flick') {
       // Cutout Flicker: the person or thing from one shot, cut out, on top of the other shot. The shape stays on and flickers between as filmed and white (or negative).
-      // Only the iPhone can cut out (p.pop, app 0.11 and later). A browser blinks the whole shot on the same beats.
+      // Cutting out (p.pop) needs the iPhone app 0.11 or later, or cutout.js in a browser. Without either, the whole shot blinks on the same beats.
       const c = cfgs.flick, n = c.blinks * 2, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, i = Math.floor(u * n), stay = c.way === 'Old clip stays', hit = u < 1 && i % 2 === 1;
-      const N = typeof window !== 'undefined' && window.CutlineNative, a = stay ? 'in' : 'out', b = stay ? 'out' : 'in', cut = !!(N && N.cutoutFlicker > 1), off = c.flash === 'Off';   // Flash off: the shape itself blinks on and off
+      const N = typeof window !== 'undefined' && (window.CutlineNative || window.CutlineCutout), a = stay ? 'in' : 'out', b = stay ? 'out' : 'in', cut = !!(N && N.cutoutFlicker > 1), off = c.flash === 'Off';   // Flash off: the shape itself blinks on and off
       p.zc = 1; p.dual = 1; p.ty = 'flick'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: a, tx: 0, ty: 0, k: 1, a: 1 }, { w: b, tx: 0, ty: 0, k: 1, a: (hit && !(cut && off)) || (!stay && rel > -1e-4) ? 1 : 0 }];
       if (N && N.cutoutFlicker && (cut ? !(off && hit) : hit) && (stay ? u < 1 : rel < -1e-4)) p.pop = { w: b, mode: 10 + (!hit || off ? 1 : c.flash === 'Negative' ? 3 : 2) };   // 10 more: tells the compositor that this is the flicker (2 = app 0.12: the shape may come from the other clip; app 0.11 blinks the whole shot instead)
     } else if (type === 'pop') {
       // Cutout Flash: the person or thing from one shot, cut out, on top of the other shot. The shape stands still in one look (solid white, or in color as filmed) for the whole time: this one never blinks, blinking is Cutout Flicker.
-      // Only the iPhone can cut out (p.pop, drawn by the Metal compositor); everywhere else, and without a subject, it is one soft flash that is strongest on the cut (Color never flashes: a clean cut).
+      // The shape (p.pop) is drawn by the Metal compositor on the iPhone and by cutout.js + gl.js in a browser; without a subject it is one soft flash that is strongest on the cut (Color never flashes: a clean cut).
       const c = cfgs.pop, u = clamp((rel + sp.pre) / Math.max(1e-6, sp.pre + sp.post), 0, 1) + 1e-4, stay = c.way === 'Old clip stays', color = c.flash === 'Color', env = clamp(stay ? 1 - u : u, 0, 1);
       p.zc = 1; p.ty = 'pop'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: stay ? 'in' : 'out', tx: 0, ty: 0, k: 1 }]; p.pop = { w: stay ? 'out' : 'in', mode: color ? 1 : 2 };
       if (!color) p.flash = 0.7 * env;
@@ -196,8 +196,17 @@ window.CutlineFX = (function () {
     for (let t = 0; t < K; t++) { cx.globalAlpha = alpha * (K === 1 ? 1 : 1 / (K - t)); path(K === 1 ? 0 : soft * (1 - (t + 0.5) / K) * 2 - soft * 0.0); cx.fill(); }
     cx.restore();
   }
+  function cutSrc(W, H, p, srcs) {
+    const L = p.L.find(l => l.cut), src = srcs[L.w], m = p.cut && p.cut.m, c = cutSrc._c || (cutSrc._c = document.createElement('canvas')); if (!src || !m) return { draw() {} };
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+    if (L.cut === 2) { x.fillStyle = '#FFFBF2'; x.fillRect(0, 0, W, H); } else { x.save(); x.translate(W / 2, H / 2); src.draw(x); x.restore(); if (L.cut === 3) { x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'saturation'; x.globalAlpha = 0.55; x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 0.25; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; } }
+    const k = Math.max(W / m.width, H / m.height), w = m.width * k, h = m.height * k; x.globalCompositeOperation = 'destination-in'; x.drawImage(m, (W - w) / 2, (H - h) / 2 - (L.oy || 0) * (h - H) / 2, w, h); x.globalCompositeOperation = 'source-over';
+    return { exact: true, draw: q => q.drawImage(c, -W / 2, -H / 2) };
+  }
   // paint: srcs = { out: {draw(cx)}, in: {draw(cx)} } ; draw(cx) paints the frame centred on (0,0), cover-fitted to W x H
   function paint(cx, W, H, p, srcs, N, div) {
+    // cut-out layers: the subject alone, on a canvas of its own
+    if (p.L.some(l => l.cut)) srcs = Object.assign({}, srcs, { cut: cutSrc(W, H, p, srcs) }), p = Object.assign({}, p, { L: p.L.map(l => (l.cut ? Object.assign({}, l, { w: 'cut' }) : l)) });
     const main = cx, needTmp = !!p.mask || p.L.some(l => l.a !== undefined && l.a < 0.999);
     let tmp = null; if (needTmp) { tmp = paint._t || (paint._t = document.createElement('canvas')); if (tmp.width !== W || tmp.height !== H) { tmp.width = W; tmp.height = H; } }
     cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.restore();

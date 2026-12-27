@@ -228,7 +228,7 @@ window.CutlineExport = (function () {
       glx.clear('out'); glx.clear('in');
       if (eff.dual) {
         const E = edges[eff.ci] || {}, cur = eff.rel < 0 ? 'out' : 'in', oth = eff.rel < 0 ? 'in' : 'out';
-        glx.set(cur, src, dw, dh, rot, curOy); const e2 = E[oth]; if (e2) glx.set(oth, e2.bmp, e2.dw, e2.dh, e2.rot, e2.oy);
+        glx.set(cur, src, dw, dh, rot, curOy); if (eff.cut) glx.setCut(eff.cut.m); const e2 = E[oth]; if (e2) glx.set(oth, e2.bmp, e2.dw, e2.dh, e2.rot, e2.oy);
       } else glx.set('out', src, dw, dh, rot, curOy);
       const big = W * H > 2.5e6, prev = typeof opts.sink === 'function', M = !prev && (eff.vel || 0) > 0.03 ? (big ? 3 : 4) : 1; let n = 0;
       for (let m = 0; m < M; m++) {
@@ -249,7 +249,7 @@ window.CutlineExport = (function () {
       if (eff.dual) { const E = edges[eff.ci] || {}; if (eff.rel < 0) si_ = edgeSrc(E.in) || one; else so = edgeSrc(E.out) || one; }
       CutlineFX.paint(cx, W, H, eff, { out: so, in: si_ }, 40);
     };
-    const isDual = ci => { const ty = opts.trans[ci]; const sp = window.CutlineFX && CutlineFX.spec(ty); return !!(ty && ci > 0 && ci < segs.length && ['slide', 'flick'].indexOf(ty) >= 0 && sp); };
+    const isDual = ci => { const ty = opts.trans[ci]; const sp = window.CutlineFX && CutlineFX.spec(ty); return !!(ty && ci > 0 && ci < segs.length && ['slide', 'flick', 'pop'].indexOf(ty) >= 0 && sp); };
     const grabFirst = async ci => {
       const g2 = segs[ci], c2 = await getClip(g2.clip); let bmp = null, dw = 0, dh = 0, rot = 0;
       try {
@@ -272,7 +272,12 @@ window.CutlineExport = (function () {
       if (isDual(si + 1) && (!opts.range || Math.round(opts.range[1] * FP) > fb - 1)) await grabFirst(si + 1);
       const needOut = isDual(si + 1);
       const shiftOf = j => (window.CutlineFX && CutlineFX.srcShift ? CutlineFX.srcShift(segs, opts.trans, si, j / FP) : 0);
-      const eff = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
+      const eff = j => {
+        const p = eff0(j); if (!p.pop || !opts.cutAt || !window.CutlineCutout) return p;
+        if ((p.rel < 0) !== (si < p.ci)) return Object.assign({}, p, { pop: null, dual: 0, flash: 0, L: [{ w: si < p.ci ? 'out' : 'in', tx: 0, ty: 0, k: 1, a: 1 }] });   // the frame right at the cut belongs to the other shot: no shape on it
+        const q = CutlineCutout.apply(p, opts.cutAt(p.ci, j / FP)); q.L.forEach(l => { if (l.cut) l.oy = oyOf(l.w === 'out' ? p.ci - 1 : p.ci); }); return q;
+      };
+      const eff0 = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · opening'; stage(curStage);
       let c = await getClip(g.clip);
       curStage = 'shot ' + (si + 1) + '/' + segs.length + (c && !opts.forceSeek ? ' · decoding' : ' · slow seek');
