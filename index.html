@@ -237,7 +237,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 .pop{animation:pop .45s cubic-bezier(.2,1.2,.4,1) both}
 .fadev{animation:fadev .5s .45s ease-out both}@keyframes fadev{from{opacity:0}to{opacity:1}}
 .drift{animation:drift 2.4s ease-in-out infinite alternate}@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-8px)}}
-[data-track] button.snap{transition:left .55s cubic-bezier(.2,.85,.25,1),width .55s cubic-bezier(.2,.85,.25,1)}.tpin{transition:opacity .2s var(--ease),transform .24s var(--ease);transform-origin:50% 100%}.tmk{transition:opacity .2s,left .55s cubic-bezier(.2,.85,.25,1);touch-action:none}.tdrag [data-track] button.snap,.tdrag .tmk{transition:none!important}.tdrag{cursor:ew-resize}.mvon,.mvon *{cursor:grabbing!important}.mvon [data-track] button.snap{transition:transform .24s cubic-bezier(.2,.9,.25,1)!important}.mvon [data-track] button.snap.mvp{transition:none!important;opacity:1!important;z-index:9;box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 2px #F5F5F7!important}.mvon .tmk{opacity:0!important;pointer-events:none!important}.mvset [data-track] button.snap{transition:none!important}.mvset .tmk{transition:opacity .2s!important}
+[data-track] button.snap{transition:left .55s cubic-bezier(.2,.85,.25,1),width .55s cubic-bezier(.2,.85,.25,1)}.tpin{transition:opacity .2s var(--ease),transform .24s var(--ease);transform-origin:50% 100%}.tmk{transition:opacity .2s,left .55s cubic-bezier(.2,.85,.25,1);touch-action:none}.tdrag [data-track] button.snap,.tdrag .tmk{transition:none!important}.tdrag{cursor:ew-resize}.mvon,.mvon *{cursor:grabbing!important}.mvon [data-track] button.snap{transition:transform .24s cubic-bezier(.2,.9,.25,1)!important}.mvon [data-track] button.snap.mvp{opacity:1!important;background:rgba(255,255,255,.05)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)!important}.mvon [data-track] button.snap.mvp>*{visibility:hidden!important}.mvfl{position:fixed!important;left:0!important;top:0!important;margin:0;opacity:1!important;z-index:60;pointer-events:none;animation:none!important;transition:none!important;will-change:transform;box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 2px #F5F5F7!important}.mvon .tmk{opacity:0!important;pointer-events:none!important}.mvset [data-track] button.snap{transition:none!important}.mvset .tmk{transition:opacity .2s!important}
 .mkfill{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.dz.mkimp{position:relative}.dz.mkimp>*:not(canvas):not(sc-if){visibility:hidden}
 .mkcut.mklis{height:460px}.mkcut{position:fixed;left:0;width:100%;bottom:20px;height:260px;z-index:6;pointer-events:none}.pbtn{position:relative}.mkplay{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;display:block;pointer-events:none}.mkask{display:none}.mkexp{display:block;width:170px;height:128px;margin:-40px auto 12px}
 .rdy{position:fixed;inset:0;z-index:90;background:rgba(12,12,14,.94);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);display:flex;align-items:center;justify-content:center;animation:pop .4s var(--ease) both}.rdyg{width:100%;max-width:calc(100% - 48px);display:flex;flex-direction:column;align-items:center}
@@ -1478,6 +1478,7 @@ class Component extends DCLogic {
     this._mini = true; window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
   // Moving a clip: hold it with a finger (or just drag it with the mouse), the others make room, and it snaps into its new place.
+  // The clip in the hand is a copy that floats above the whole screen; the clip itself stays in the row as the empty place it will drop into.
   // While it moves only transforms change; the film itself is edited once, when the clip has landed.
   mvFeel(kind) { const N = window.CutlineNative; try { if (N && N.feel) N.feel(kind); else if (!N && kind === 'cut' && navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
   mvReady() {
@@ -1490,46 +1491,48 @@ class Component extends DCLogic {
     const T = e.target, s = this.state, b = T && T.closest && T.closest('[data-track] button.snap');
     if (!b || this.mv || !e.isPrimary || e.button > 0 || s.phase !== 'cut' || s.trim || s.exp >= 0 || s.adding || s.mw === 1 || s.tpop >= 0) return;
     const els = Array.from(b.closest('[data-track]').querySelectorAll('button.snap')), i = els.indexOf(b), mouse = e.pointerType === 'mouse', id = e.pointerId, x0 = e.clientX, y0 = e.clientY; if (els.length < 2) return;
-    let M = null, tm = 0, fr = 0, x = x0;
+    let M = null, tm = 0, fr = 0, x = x0, y = y0;
     const off = () => { clearTimeout(tm); cancelAnimationFrame(fr); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', no); window.removeEventListener('pointerdown', two, true); };
-    const lift = () => { clearTimeout(tm); cancelAnimationFrame(fr); M = this.mvLift(b, i, x0); if (M) { M.x = x; if (!mouse) this.mvFeel('cut'); } else off(); };
+    const lift = () => { clearTimeout(tm); cancelAnimationFrame(fr); M = this.mvLift(b, i, x0, y0); if (M) { M.x = x; M.y = y; if (!mouse) this.mvFeel('cut'); } else off(); };
     const move = ev => {
-      if (ev.pointerId !== id) return; x = ev.clientX; if (M) { M.x = x; return; }
-      if (Math.hypot(x - x0, ev.clientY - y0) > (mouse ? 5 : 8)) { if (mouse || ev.timeStamp - e.timeStamp > 300) lift(); else off(); }   // held long enough, but the page was too busy to notice in time
+      if (ev.pointerId !== id) return; x = ev.clientX; y = ev.clientY; if (M) { M.x = x; M.y = y; return; }
+      if (Math.hypot(x - x0, y - y0) > (mouse ? 5 : 8)) { if (mouse || ev.timeStamp - e.timeStamp > 300) lift(); else off(); }   // held long enough, but the page was too busy to notice in time
     };
     const end = home => { off(); if (!M) return; this._mvTap = true; M.down = false; M.upAt = performance.now(); if (home) M.home = true; };
     const up = ev => { if (ev.pointerId === id) end(false); }, no = ev => { if (ev.pointerId === id) end(true); }, two = ev => { if (ev.pointerId !== id) end(true); };   // a second finger means zoom, not move
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', no); window.addEventListener('pointerdown', two, true);
     if (!mouse) { this.mvFeel('ready'); tm = setTimeout(() => { fr = requestAnimationFrame(() => { fr = requestAnimationFrame(lift); }); }, 300); }   // two pictures later: a swipe that waited in line while the page was busy is seen first
   }
-  mvLift(b, i, x0) {
+  mvLift(b, i, x0, y0) {
     const s = this.state, track = b.closest('[data-track]'), segs = this.build(), els = track ? Array.from(track.querySelectorAll('button.snap')) : [], total = this.curTotal || 0;
     if (this.mv || !track || !track.isConnected || !total || !segs[i] || els.length !== segs.length || s.phase !== 'cut' || s.trim || s.tpop >= 0) return null;
     if (this._miniOff) this._miniOff(); clearTimeout(this.tpT); clearTimeout(this._mvT); this.rootEl.classList.remove('mvset'); this.cEnd(); this.tdrag = true;
-    const r = track.getBoundingClientRect(), M = this.mv = { i, to: i, els, el: b, track, sec: track.closest('.tlsec'), segs, total, fz: s.fz, grab: x0 - r.left - segs[i].start / total * r.width, x: x0, down: true, at: performance.now(), o: 0, up: 0, shown: 0, scrolled: false };
+    const r = track.getBoundingClientRect(), M = this.mv = { i, to: i, els, el: b, track, sec: track.closest('.tlsec'), segs, total, fz: s.fz, grab: x0 - r.left - segs[i].start / total * r.width, gy: y0 - r.top, x: x0, y: y0, down: true, at: performance.now(), ox: 0, oy: 0, up: 0, sx: 0, sy: 0, scrolled: false };
+    const q = b.getBoundingClientRect(), f = M.fl = b.cloneNode(true), lab = b.querySelector('.stype'); f.classList.add('mvfl'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.width = q.width + 'px'; f.style.height = q.height + 'px'; f.style.transform = ''; f.style.bottom = f.style.right = 'auto';
+    if (lab && getComputedStyle(lab).display === 'none') f.querySelector('.stype').style.display = 'none'; M.inset = q.left - r.left - segs[i].start / total * r.width; this.rootEl.appendChild(f);
     this.rootEl.classList.add('mvon'); if (s.playing) this.setState({ playing: false });
     const loop = () => { if (this.mv !== M) return; this.mvFrame(M); if (this.mv === M) M.raf = requestAnimationFrame(loop); }; loop(); return M;
   }
   mvFrame(M) {
     const s = this.state, now = performance.now(), dt = Math.min(50, now - M.at), ease = 1 - Math.pow(0.62, dt / 16.7); M.at = now;
     if (s.phase !== 'cut' || s.trim || s.fz !== M.fz || !M.track.isConnected) { this.mv = null; this.tdrag = false; this.mvClear(); return; }   // the film changed under it (undo, for example)
-    const r = M.track.getBoundingClientRect(), W = r.width, S = M.segs, px = t => t / M.total * W, w = px(S[M.i].len), a0 = px(S[M.i].start), free = Math.max(-12, Math.min(W - w + 12, M.x - r.left - M.grab));
+    const r = M.track.getBoundingClientRect(), W = r.width, S = M.segs, px = t => t / M.total * W, w = px(S[M.i].len), a0 = px(S[M.i].start), fx = M.x - r.left - M.grab, fy = M.y - r.top - M.gy, free = Math.max(-12, Math.min(W - w + 12, fx));
     if (M.down) {
       const c = M.sec, q = c.getBoundingClientRect(), Z = 52, d = M.x > q.right - Z && free < W - w ? M.x - q.right + Z : M.x < q.left + Z && free > 0 ? M.x - q.left - Z : 0;   // near the edge of the screen the strip rolls on
       if (d && c.scrollWidth > c.clientWidth + 1) { const was = c.scrollLeft; c.scrollLeft = was + Math.max(-1, Math.min(1, d / Z)) * 0.65 * dt; if (c.scrollLeft !== was) M.scrolled = true; }
       let to = M.i; for (let j = 0; j < S.length; j++) { const mid = px(S[j].start + S[j].len / 2); if (j > M.i && free + w > mid) to = j; else if (j < M.i && free < mid) { to = j; break; } }
       if (to !== M.to) { M.to = to; this.mvFeel('cut'); }
     } else if (M.home) M.to = M.i;
-    const goal = M.to > M.i ? px(S[M.to].start + S[M.to].len) - w : px(S[M.to].start), near = Math.abs(goal - free) < 18;   // the magnet
-    if (M.down) { M.o += ((near ? goal - free : 0) - M.o) * ease; M.shown = free + M.o; M.up += (1 - M.up) * ease; }
-    else { M.shown += (goal - M.shown) * ease; M.up += (0 - M.up) * ease; }
+    const goal = M.to > M.i ? px(S[M.to].start + S[M.to].len) - w : px(S[M.to].start), near = Math.abs(goal - fx) < 18 && Math.abs(fy) < 18;   // the magnet: close to its place the clip clicks into the row
+    if (M.down) { M.ox += ((near ? goal - fx : 0) - M.ox) * ease; M.oy += ((near ? -fy : 0) - M.oy) * ease; M.sx = r.left + fx + M.ox; M.sy = r.top + fy + M.oy; M.up += ((near ? 0.6 : 1) - M.up) * ease; }
+    else { M.sx += (r.left + goal - M.sx) * ease; M.sy += (r.top - M.sy) * ease; M.up += (0 - M.up) * ease; }
+    M.fl.style.transform = 'translate3d(' + (M.sx + M.inset).toFixed(1) + 'px,' + M.sy.toFixed(1) + 'px,0) scale(' + (1 + Math.min(0.05, 8 / Math.max(1, w)) * M.up).toFixed(4) + ')';
     M.els.forEach((el, j) => {
-      let v;
-      if (j === M.i) { if (!el.classList.contains('mvp')) el.classList.add('mvp'); v = 'translate3d(' + (M.shown - a0).toFixed(1) + 'px,' + (-4 * M.up).toFixed(1) + 'px,0) scale(' + (1 + Math.min(0.05, 8 / Math.max(1, w)) * M.up).toFixed(4) + ')'; }
-      else v = 'translate3d(' + (j > M.i && j <= M.to ? -w : j < M.i && j >= M.to ? w : 0).toFixed(1) + 'px,0,0)';
+      if (j === M.i && !el.classList.contains('mvp')) el.classList.add('mvp');
+      const v = 'translate3d(' + (j === M.i ? goal - a0 : j > M.i && j <= M.to ? -w : j < M.i && j >= M.to ? w : 0).toFixed(1) + 'px,0,0)';
       if (el._mvV !== v || !el.style.transform) { el._mvV = v; el.style.transform = v; }
     });
-    if (!M.down && (Math.abs(goal - M.shown) < 0.6 && now - M.upAt > 120 || now - M.upAt > 400)) this.mvLand(M);
+    if (!M.down && (Math.hypot(r.left + goal - M.sx, r.top - M.sy) < 0.6 && now - M.upAt > 120 || now - M.upAt > 400)) this.mvLand(M);
   }
   mvLand(M) {
     this.mv = null; this.tdrag = false; const s = this.state, total = M.total; let t = s.t;
@@ -1540,7 +1543,7 @@ class Component extends DCLogic {
     this.mvFeel('cut'); this.histPush(before); this.lastCur = -1; this.setState({ fz, trans, sel: -1, t }, () => { if (!this.mv) this.mvClear(); });   // the held positions go in the same picture in which the film gets its new order
   }
   mvClear() {
-    const R = this.rootEl; if (!R) return; R.classList.add('mvset'); R.classList.remove('mvon');
+    const R = this.rootEl; if (!R) return; R.querySelectorAll('.mvfl').forEach(el => el.remove()); R.classList.add('mvset'); R.classList.remove('mvon');
     R.querySelectorAll('[data-track] button.snap').forEach(el => { el.classList.remove('mvp'); el.style.transform = ''; el._mvV = ''; });
     clearTimeout(this._mvT); this._mvT = setTimeout(() => R.classList.remove('mvset'), 260);
   }
