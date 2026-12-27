@@ -1115,7 +1115,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z13 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z14 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1434,6 +1434,12 @@ class Component extends DCLogic {
     Promise.race([this.pcStart(sg, tr, k), new Promise(r => setTimeout(r, 3000))]).then(() => { if (tk === this._rcTk) go(); }, () => { if (tk === this._rcTk) go(); }); }
   cPos(now) { return this.cA.t + (now - this.cA.at) / 1000 * this.cA.v; }
   // One smooth clock for the strip (larger views) and for the white line (smallest view, desktop). It follows the film without ever stepping.
+  timeTxt(t, total) { return this.fmt(t) + ' / ' + this.fmt(Math.round(total * 10) / 10); }   // a film of 14.99 s is a 15 s film
+  // The time is written with every picture while the film plays, from the same clock as the white line. The page itself is drawn again only a few times a second.
+  timeFrame(root, s) {
+    if (!s.playing || s.phase !== 'cut' || s.trim || s.step !== 'edit' || !(this.cPlay || this.hPlay)) return; const el = root.querySelector('.tm'); if (!el) return; let n = this._tmN; if (!n || !el.contains(n)) { n = this._tmN = document.createTreeWalker(el, 4).nextNode(); if (!n) return; }
+    const x = this.timeTxt(Math.min(this.cT, (this.curTotal || 0) - 0.01), this.curTotal || 0); if (n.nodeValue !== x) n.nodeValue = x;
+  }
   cNow() { const q = document.timeline && document.timeline.currentTime; return typeof q === 'number' && Math.abs(q - performance.now()) < 200 ? q : performance.now(); }
   // Pin a new animation to the clock itself. Left alone, the phone starts it a picture or two late, which showed as a small hop backwards and forwards.
   cPin(an, now) { try { an.startTime = now; } catch (e) {} return an; }
@@ -1473,6 +1479,7 @@ class Component extends DCLogic {
   cFrame() {
     this.cRaf = requestAnimationFrame(() => this.cFrame());
     const root = this.rootEl, s = this.state; if (!root) return;
+    this.timeFrame(root, s);
     this.measure(false); this.pvMeter(performance.now());
     const el = root.querySelector('.tlsec.cmode'), host = el && el.querySelector('.tlin');
     if (el !== this.cEl) { if (this.cEl && this.cEl !== el) this.cReset(this.cEl, this.cEl.querySelector('.tlin')); this.cEl = el; this.cPlay = false; }
@@ -3511,7 +3518,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z13 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z14 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
@@ -3692,7 +3699,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       fsOn: !!s.fs, fsCls: s.fs ? 'fs' + (s.fsOut ? ' out' : '') : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); },
       frameTap: () => { if (!this.isMobile() || s.trim || s.exp >= 0) return; if (!s.fs) this.fsFlip(); if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); } else this.setState({ fs: true }); },
       tmTap: () => this.pvReport(), prepDot: s.prep ? 'block' : 'none',
-      timeLabel: this.fmt(s.t) + ' / ' + this.fmt(total),
+      timeLabel: this.timeTxt(s.t, total),
       mascotCls: this.mood(),
       mascotTitle: ({ 'm-think': 'Thinking…', 'm-busy': 'Cutting your film', 'm-joy': 'Done.', 'm-idle': 'Tell me what to change' })[this.mood()],
       mascotSub: ({ 'm-think': 'Reading your request', 'm-busy': 'Watching every shot', 'm-joy': 'Say undo to go back', 'm-idle': 'Try “make it punchier”' })[this.mood()],
