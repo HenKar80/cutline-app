@@ -218,6 +218,21 @@
     const chs = []; for (let c = 0; c < buf.numberOfChannels; c++) chs.push(buf.getChannelData(c));
     return analyzeSamples(chs, buf.sampleRate);
   }
+  // The same analysis beside the page, so the screen never stands still while a song is read. Any trouble: it runs here, as before.
+  let code = null;
+  async function analyzeAside(buf) {
+    let w = null, url = '';
+    try {
+      if (!code) code = fetch('music.js').then(r => { if (!r.ok && r.status) throw new Error('no code'); return r.text(); });
+      const src = await code; if (src.indexOf('CutlineMusic') < 0) throw new Error('no code');
+      url = URL.createObjectURL(new Blob([src + '\nonmessage = e => postMessage(CutlineMusic.analyzeSamples([e.data.x], e.data.sr));'], { type: 'text/javascript' }));
+      w = new Worker(url);
+      const chs = []; for (let c = 0; c < buf.numberOfChannels; c++) chs.push(buf.getChannelData(c));
+      const dm = downmix(chs, buf.sampleRate);
+      return await new Promise((res, rej) => { const to = setTimeout(() => rej(new Error('late')), 15000); w.onmessage = e => { clearTimeout(to); res(e.data); }; w.onerror = e => { clearTimeout(to); rej(new Error('worker')); }; w.postMessage({ x: dm.x, sr: dm.sr }, [dm.x.buffer]); });
+    } catch (e) { code = null; return analyze(buf); }
+    finally { if (w) w.terminate(); if (url) URL.revokeObjectURL(url); }
+  }
 
   function energyAt(m, t) { if (!m) return 0.5; const i = Math.max(0, Math.min(m.energy.length - 1, Math.floor(t / m.energyHop))); return m.energy[i]; }
 
@@ -235,6 +250,6 @@
     return best;
   }
 
-  const api = { analyzeSamples, analyze, energyAt, bestStart };
+  const api = { analyzeSamples, analyze, analyzeAside, energyAt, bestStart };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CutlineMusic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

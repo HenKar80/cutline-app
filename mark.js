@@ -103,6 +103,16 @@
       });
       return !tired;
     },
+    // More clips for a finished film: the plus at the end of the timeline opens its eyes and looks toward the film while they load. The line is the real progress.
+    addl: function (c, t, d, a, m) {
+      var N = window.CutlineNative, s = a.state, small = c.W < 50, r = s.imp && !s.imp.end && N && N.prep ? 0.9 * N.prep() : 0.9 + 0.1 * cl(1 - (a.pending || 0) / Math.max(1, (s.user || []).length - (a._keep ? a._keep.n : 0)));
+      if (!N || !N.prep) r = cl(1 - (a.pending || 0) / Math.max(1, (s.user || []).length - (a._keep ? a._keep.n : 0)), 0.08, 1);
+      if (m.p === undefined) { m.p = 0; m.lx = 0; } m.top = Math.max(m.top || 0, r); m.p = near(m.p, m.top, d, 0.3);
+      var q = kf(t, 0, [0.05, 0.5, 1, bk]), e = cl(q), g = t % 2.6 < 1.9 ? -0.85 : 0.2; m.lx = near(m.lx, g * e, d, 0.05); var o = shut(blinks(t) * e);
+      c.save(); c.translate(c.W / 2 + 3 * m.lx, c.H / 2); c.scale(small ? 0.24 : 0.3, small ? 0.24 : 0.3); c.fillStyle = W;
+      [-1, 1].forEach(function (z) { var w = mix(8, 30 - 5 * Math.max(0, z * m.lx), e), h = mix(56, 88 * o, e); c.save(); c.translate(z * 27 * q + 10 * m.lx, 0); c.rotate(z > 0 ? PI / 2 * (1 - q) : 0); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(6, h / 2, w / 2)); c.fill(); c.restore(); });
+      c.restore(); line(c, m.p, 12, 2);
+    },
     // Making the cut: a small blade above the timeline. It snips exactly when the app puts a shot down.
     cut: function (c, t, d, a, m, cv) {
       var s = a.state, L = a.build(), tr = a.rootEl.querySelector('[data-track]'); if (!L.length || !tr) return;
@@ -112,6 +122,36 @@
       if (m.x === undefined) { m.x = x; m.k = -1; } m.x = near(m.x, x, d, 0.02);
       if (!s.hold && s.p >= 0.84 ? s.k > m.k : s.k - 1 > m.k) { m.k = s.p >= 0.84 ? s.k : s.k - 1; feel('cut'); }   // the blades close now
       c.globalAlpha = cl(t / 0.12); at(c, m.x, y, z * cl(0.4 + t / 0.2), Object.assign({}, BASE, { rot: 90 * D, gap: gap, sx: 1 + sq, sy: 1 - sq }));
+    },
+    // A song was added: it steps out of the play button, puts headphones on and nods while the song is read.
+    // Then it nods to the song's own beat and watches the shots move onto it, and goes back into the button when the film starts.
+    listen: function (c, t, d, a, m, cv) {
+      var s = a.state, pb = a.rootEl.querySelector('.pbtn'); if (!pb) return; var r = pb.getBoundingClientRect(), b = cv.getBoundingClientRect(), A = s.mw > 1 && a.music && a.music.a;
+      if (m.ph === undefined) { m.ph = 0; m.P = 0.52; m.lx = m.ly = 0; m.o = 1; m.w = 0; m.n = 0; }
+      if (A && m.t2 === undefined) { m.t2 = t; m.PT = A.period; while (m.PT < 0.4) m.PT *= 2; }
+      if (s.mw === 3 && m.t3 === undefined) m.t3 = t;
+      m.P = near(m.P, m.PT || 0.52, d, 0.12); m.ph += d / m.P;
+      var u = A ? t - m.t2 : 0, out = m.t3 === undefined ? 0 : io(cl((t - m.t3) / 0.24)), e = kf(t, 0, [0, 0.36, 1, bk]) * (1 - out), hp = kf(t, 0, [0.24, 0.52, 1, bk]) * (1 - cl(out * 2)), f = m.ph % 1, nod = (f < 0.72 ? Math.pow(1 - f / 0.72, 1.6) : sn((f - 0.72) / 0.28)) * cl(t / 0.4) * (1 - out), sw = Math.sin(PI * m.ph), side = (sw < 0 ? -1 : 1) * Math.pow(Math.abs(sw), 0.7) * cl(t / 0.5) * (1 - out);   // down hard on the beat, loose on the way up; one beat left, one beat right
+      var see = A && u > 0.05 ? 1 : 0, dig = !see || u > 0.62; m.lx = near(m.lx, dig ? 0.25 * side : see ? mix(-0.6, 0.6, sn(cl((u - 0.1) / 0.6))) : 0, d, 0.05); m.ly = near(m.ly, dig ? 0 : 0.7, d, 0.05); m.o = near(m.o, dig ? (t > 0.45 ? 0.13 : 1) : 0.86, d, 0.06);   // a look at the shots, then eyes closed again: lost in the song
+      if (A) while (m.n < 4 && u > 0.2 + m.n * 0.07 * 2) { m.n++; feel('cut'); }   // the shots click into place
+      var x = r.left + r.width / 2 - b.left, y = m.y = near(m.y === undefined ? r.top + r.height / 2 - b.top : m.y, r.top + r.height / 2 - b.top, d, 0.08), z = mix(0.23, 0.42, cl(e, 0, 1.1)), tilt = 0.17 * side, op = m.o * (see ? shut(blink(u, 0.72)) : 1);
+      c.globalAlpha = cl(t / 0.1) * (1 - cl((out - 0.6) / 0.4));
+      // the sound around it: small bars, from the song itself as soon as it is known
+      var G = A && A.peaks, at0 = G ? a.musicStart() + (m.ph % 16) * m.P : 0;
+      for (var i = 0; i < 5; i++) {
+        var v = G ? G[Math.min(G.length - 1, Math.floor(Math.max(0, at0 - i * 0.05) / A.peaksHop))] || 0 : 0.35 + 0.35 * Math.sin(t * 9 - i * 1.1) * Math.sin(t * 3.7 - i * 0.6), h = (4 + 24 * v * (1 - i * 0.13)) * cl((t - 0.3 - i * 0.05) / 0.25) * (1 - cl(out * 2)); if (h <= 0.5) continue;
+        c.save(); c.globalAlpha *= 0.62 - 0.11 * i; c.fillStyle = W; [-1, 1].forEach(function (q) { c.beginPath(); c.roundRect(x + q * (52 + i * 8) - 1.5, y - h / 2, 3, h, 1.5); c.fill(); }); c.restore();
+      }
+      c.save(); c.translate(x + 4 * side, y - 2 + 7 * nod); c.scale(z, z); c.rotate(tilt);
+      draw(c, pose(e, { lx: m.lx * cl(e), ly: m.ly * cl(e), k: 1 - 0.27 * cl(hp), y: 7 * nod + 6 * cl(hp), oL: op, oR: op, joy: dig ? 0.8 * cl(e) : 0, top: 9 * Math.max(0, m.ly), sy: 1 - 0.09 * nod }));
+      if (hp > 0.02) {
+        // headphones (Henrik's drawing): one half circle and two half-moon pads, flat toward the head, round outside; they follow the nod a touch later than the eyes
+        c.globalAlpha *= cl(hp); c.translate(17 * m.lx, -34 * (1 - hp) + 4 * nod + 10 * m.ly); c.fillStyle = W;
+        c.beginPath(); c.moveTo(-69, 2); c.lineTo(-69, -10); c.arc(0, -10, 69, PI, 0); c.lineTo(69, 2); c.lineTo(62.5, 2); c.lineTo(62.5, -10); c.arc(0, -10, 62.5, 0, PI, true); c.lineTo(-62.5, 2); c.closePath();
+        [[62.5, -15, 39, 1], [-62.5, 39, -15, -1]].forEach(function (q) { var x = q[0], a = q[1], b = q[2], z = q[3]; c.moveTo(x, a + 4 * z); c.quadraticCurveTo(x, a, x + 4 * z, a); c.bezierCurveTo(x + 36 * z, a, x + 36 * z, b, x + 4 * z, b); c.quadraticCurveTo(x, b, x, b - 4 * z); c.closePath(); });
+        c.fill();   // one shape in one go, so nothing shows double while it fades
+      }
+      c.restore();
     },
     // Exporting: the eyes follow the real line around the film; from 80 % it can't wait.
     exp: function (c, t, d, a, m) {
@@ -172,10 +212,10 @@
     }
   };
   // the white line around the box, the same one as around the film while it exports
-  function line(c, p) {
-    var b = 2, w = c.W - 2 * b, h = c.H - 2 * b, r = Math.min(46.5, w / 2, h / 2), L = 2 * (w + h) - 8 * r + 2 * PI * r; if (p < 0.002) return;
+  function line(c, p, R0, lw) {
+    var b = lw ? lw / 2 : 2, w = c.W - 2 * b, h = c.H - 2 * b, r = Math.min(R0 ? R0 - b : 46.5, w / 2, h / 2), L = 2 * (w + h) - 8 * r + 2 * PI * r; if (p < 0.002) return;
     c.save(); c.beginPath(); c.moveTo(b + r, b); c.arcTo(b + w, b, b + w, b + h, r); c.arcTo(b + w, b + h, b, b + h, r); c.arcTo(b, b + h, b, b, r); c.arcTo(b, b, b + w, b, r); c.closePath();
-    c.strokeStyle = W; c.lineWidth = 4; c.lineCap = 'round'; c.setLineDash([L * Math.min(1, p), L * 2]); c.stroke(); c.restore();
+    c.strokeStyle = W; c.lineWidth = lw || 4; c.lineCap = 'round'; c.setLineDash([L * Math.min(1, p), L * 2]); c.stroke(); c.restore();
   }
   function bits() {
     var out = [], G = ['#fff', '#c7c7cc', '#fff', '#8e8e93', '#e5e5ea', '#636366'], R = Math.random;
@@ -198,7 +238,7 @@
     raf = 0; if (!app || !app.rootEl) { live = []; return; } if (half() && (odd = !odd)) { raf = requestAnimationFrame(loop); return; } var n = now(), d = Math.min(0.05, Math.max(0.001, n - last)); last = n; var busy = false;
     live = live.filter(function (L) { return L.cv.isConnected; });
     live.forEach(function (L) {
-      if (L.off) return; if (calm()) { if (L.calm && L.key !== 'exp' && L.key !== 'ask' && L.key !== 'cut' && L.key !== 'watch') return; L.calm = true; }
+      if (L.off) return; if (calm()) { if (L.calm && L.key !== 'exp' && L.key !== 'ask' && L.key !== 'cut' && L.key !== 'watch' && L.key !== 'listen' && L.key !== 'addl') return; L.calm = true; }
       var c = ctx(L.cv); if (!c) return; var t = calm() ? 60 : n - L.t0, r;
       try { r = S[L.key](c, t, d, app, L.m, L.cv); } catch (e) { L.off = true; return; }
       if (r === false) { L.off = true; if (L.key === 'ask') L.sleep = true; } else busy = true;
@@ -206,7 +246,7 @@
     if (busy) raf = requestAnimationFrame(loop);
   }
   function wake() { if (!raf && live.some(function (L) { return !L.off; })) { last = now() - 0.016; raf = requestAnimationFrame(loop); } }
-  function sig(s) { return [s.step, s.phase, s.exp >= 0, !!s.ready, !!s.imp, s.added > 0, s.panel && s.ptab !== 'tr', s.playing, s.sel, s.slv, s.fz ? s.fz.map(function (g) { return g.slow || 1; }).join() : ''].join('|'); }
+  function sig(s) { return [s.step, s.phase, s.exp >= 0, !!s.ready, !!s.imp, s.mw, s.adding, s.added > 0, s.panel && s.ptab !== 'tr', s.playing, s.sel, s.slv, s.fz ? s.fz.map(function (g) { return g.slow || 1; }).join() : ''].join('|'); }
   var was = '', beat = 0, asked = '', hadReady = false, ph = '';
   // called by the app's own clock (many times a second), so this must stay light
   function sync(a) {
@@ -215,7 +255,7 @@
     if (!!s.ready !== hadReady) { hadReady = !!s.ready; if (hadReady && s.ready.name) feel('done'); }
     if (s.phase === 'analyzing' && ph !== 'analyzing') feel('ready'); ph = s.phase;
     was = k; var askNew = ask !== asked; asked = ask;
-    document.documentElement.classList.toggle('mk-asm', s.step === 'edit' && s.phase === 'assemble');
+    document.documentElement.classList.toggle('mk-asm', s.step === 'edit' && s.phase === 'assemble'); document.documentElement.classList.toggle('mk-mus', s.mw === 1 || s.mw === 2);
     a.rootEl.querySelectorAll('canvas[data-mk]').forEach(function (cv) {
       var key = cv.getAttribute('data-mk'); if (!S[key]) return; var L = live.find(function (x) { return x.cv === cv; });
       if (key === 'ask') {
