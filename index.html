@@ -2127,7 +2127,7 @@ class Component extends DCLogic {
     if (film && N && N.playerMusic && this.npOn()) { this._nmSent = null; early = this._nmE = { m: null, p: this.nativeSendMusic(file) }; early.p.catch(() => {}); }
     try {
       const m = await this.decodeSong(file), a = m.a, name = m.name; if (film && gen !== this.gen) return;   // another film was opened meanwhile
-      const ns = this.needSong, before = this.snapH();
+      const ns = this.needSong, before = this.snapH(), hs = this.state, hand = hs.phase === 'cut' && hs.fz && hs.fz.length ? { fz: this.freeze(), trans: this.transList(hs.fz.length) } : null;
       if (early) early.m = m;
       this.audioStop(); this.music = m;
       if (ns && this.state.phase === 'cut' && (!ns.name || ns.name === file.name)) {   // the song of a reopened film: the cut stays exactly as it was saved
@@ -2139,11 +2139,12 @@ class Component extends DCLogic {
       if (cut) {
         this.histPush(before);
         Object.assign(up, { fz: null, swaps: {}, trans: null, drops: [], trims: {}, lens: {}, sel: -1, t: 0, playing: !film, mw: film ? 2 : 0 });
+        if (hand) Object.assign(up, { fz: this.beatFit(hand.fz, a.period), trans: hand.trans });   // a film edited by hand keeps its shots, order, speed and transitions: only the cuts move onto the beat
         this.lastCur = -1;
       }
       this.setState(Object.assign(up, { mfade: 4, msel: false }));
-      this.say(Math.round(a.bpm) + ' BPM found. Your shots are re-timing to the beat', film ? 2400 : 4200);
-      if (cut) { if (film) this.mwGo(tk, gen, true); else this.queueDirector(1200); }
+      this.say(Math.round(a.bpm) + (cut && hand ? ' BPM found. Your shots stay, the cuts move to the beat' : ' BPM found. Your shots are re-timing to the beat'), film ? 2400 : 4200);
+      if (cut) { if (film) this.mwGo(tk, gen, !hand); else if (!hand) this.queueDirector(1200); }
     } catch (e) {
       if (early) await early.p.catch(() => {});   // the next song must not mix with the rest of this one
       if (film && gen !== this.gen) return;
@@ -2562,6 +2563,15 @@ class Component extends DCLogic {
   }
   freeze() { return this.build().map(g => { const o = { slot: g.slot, clip: g.clip, off: g.slowW ? g.off0 : g.off, len: g.len }, f = g.slow || g.slowW; if (f) o.slow = f; return o; }); }
   beat() { return this.music && this.music.a ? this.music.a.period : 0; }
+  // moves every cut to the nearest beat; a shot never gets longer than its clip allows
+  beatFit(fz, P) {
+    const lib = this.lib(), min = Math.max(1, Math.ceil(0.4 / P - 1e-6)); let cum = 0, at = 0;
+    return fz.map(g => {
+      cum += g.len; const cd = (lib[g.clip].dur || 8) - 0.05; let n = Math.max(min, Math.round(cum / P) - at); while (n > min && this.need(g, n * P) > cd) n--;
+      const len = this.need(g, n * P) > cd ? g.len : n * P; at += n;
+      return Object.assign({}, g, { len, off: +Math.max(0, Math.min(g.off, cd - this.need(g, len))).toFixed(3) });
+    });
+  }
   // keeps a shot inside its clip; with music a shot that must shrink shrinks by whole beats, so the cuts after it stay in time
   fitShot(clip, off, len) {
     const cd = this.lib()[clip].dur || 8, P = this.beat(), mx = Math.max(0.3, cd - 0.05); let l = len;
