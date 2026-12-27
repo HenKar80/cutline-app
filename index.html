@@ -365,7 +365,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <button class="bincard" data-clip="{{c.idx}}" onClick="{{c.pick}}" onPointerDown="{{c.down}}" title="{{c.name}}" aria-label="{{c.name}}" style="{{c.cardStyle}}">
 <div class="th {{c.th}}" style="position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08)">
 <span style="{{c.dim}}"></span>
-<sc-if value="{{c.used}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: 7px; bottom: 7px; min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: rgba(245,245,247,0.94); color: #111; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center">{{c.badgeText}}</span></sc-if>
+<sc-if value="{{c.used}}" hint-placeholder-val="{{false}}"><svg role="img" aria-label="In your film" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 8px; bottom: 8px; opacity: 0.75; pointer-events: none"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>
 </div>
 </button>
 </sc-for>
@@ -3560,7 +3560,6 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       binFilterBtns: [['all', 'All'], ['unused', 'Unused ' + Math.max(0, lib.length - Object.keys(used).length)]].map(b => ({ label: b[1], style: 'flex: 1; height: 30px; border-radius: 15px; border: 0; font-size: 13px; font-weight: 600; ' + ((s.binF || 'all') === b[0] ? 'background: #3A3A3C; color: #F5F5F7;' : 'background: transparent; color: #8E8E93;'), pick: () => this.setState({ binF: b[0] }) })),
       clips: lib.map((c, i) => ({
         idx: i, name: c.name, tag: c.type, th: c.th, used: cut && !!used[i],
-        badgeText: (() => { const ps = []; segs.forEach((g, k) => { if (g.clip === i) ps.push(k + 1); }); return ps.length ? ps[0] + (ps.length > 1 ? ' +' + (ps.length - 1) : '') : ''; })(),
         dim: 'position: absolute; inset: 0; pointer-events: none; transition: background .25s ease, backdrop-filter .25s ease; ' + (cut && used[i] ? 'background: rgba(10,10,12,0.5); -webkit-backdrop-filter: grayscale(0.85) brightness(0.8); backdrop-filter: grayscale(0.85) brightness(0.8);' : 'background: rgba(10,10,12,0);') ,
         cardStyle: 'display: block; padding: 0; border-radius: 12px; color: inherit; min-width: 0; background: transparent; border: 0; ' + (asm && s.k < n && allSegs[s.k].clip === i ? 'opacity: 0.4;' : (!cut && !asm && s.prev === i) ? 'outline: 2px solid #F5F5F7; outline-offset: 3px;' : ''),
         down: e => { if (cut && !used[i] && !s.trim) this.startBinDrag(e, i, c.name, c.th); },
