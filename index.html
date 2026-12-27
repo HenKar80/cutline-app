@@ -1078,7 +1078,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z8 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z12 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1395,16 +1395,19 @@ class Component extends DCLogic {
     Promise.race([this.pcStart(sg, tr, k), new Promise(r => setTimeout(r, 3000))]).then(() => { if (tk === this._rcTk) go(); }, () => { if (tk === this._rcTk) go(); }); }
   cPos(now) { return this.cA.t + (now - this.cA.at) / 1000 * this.cA.v; }
   // One smooth clock for the strip (larger views) and for the white line (smallest view, desktop). It follows the film without ever stepping.
+  cNow() { const q = document.timeline && document.timeline.currentTime; return typeof q === 'number' && Math.abs(q - performance.now()) < 200 ? q : performance.now(); }
+  // Pin a new animation to the clock itself. Left alone, the phone starts it a picture or two late, which showed as a small hop backwards and forwards.
+  cPin(an, now) { try { an.startTime = now; } catch (e) {} return an; }
   cClock(s, total, now) {
+    // A difference to the film is closed once, over one or two seconds, and then the speed is exactly 1 again. (It used to run on until it was off
+    // in the other direction, so the strip swung between too fast and too slow for as long as the film played.)
+    const A = this.cA;
+    if (A.v !== 1 && now >= A.end) { this.cA = { t: this.cPos(now), at: now, v: 1 }; this.cE = 0; this.cKey = ''; }
     if (s.t !== this.cLast) {
-      const e = s.t - this.cPos(now); this.cLast = s.t; this.cE = (this.cE || 0) * 0.9 + e * 0.1;
+      const e = s.t - this.cPos(now); this.cLast = s.t; this.cE = (this.cE || 0) * 0.85 + e * 0.15;
       if (Math.abs(e) > 0.4) { this.cA = { t: s.t, at: now, v: 1 }; this.cE = 0; this.cKey = ''; }
-      // a small difference is closed by running a little faster or slower for two seconds: no visible step, never backwards
-      else if (this.cA.v === 1 && Math.abs(this.cE) > 0.04) { this.cA = { t: this.cPos(now), at: now, v: 1 + this.cE / 2 }; this.cE = 0; this.cKey = ''; }
-      // the picture itself is running late or catching up: same idea, only quicker
-      else if (Math.abs(e) > 0.1 && now - this.cA.at > 300) { this.cA = { t: this.cPos(now), at: now, v: Math.max(0.4, Math.min(1.6, 1 + e * 2)) }; this.cE = 0; this.cKey = ''; }
+      else if (this.cA.v === 1 && now - this.cA.at > 250 && Math.abs(this.cE) > 0.045) { const T = Math.abs(this.cE) > 0.2 ? 1 : 2; this.cA = { t: this.cPos(now), at: now, v: 1 + this.cE / T, end: now + T * 1000 }; this.cE = 0; this.cKey = ''; }
     }
-    if (this.cA.v !== 1 && now - this.cA.at > 2000) { this.cA = { t: this.cPos(now), at: now, v: 1 }; this.cE = 0; this.cKey = ''; }
     this.cT = Math.min(total, this.cPos(now));
   }
   // Where the whole film is in view, the white line glides over it the same way the strip does: one long animation the device runs by itself.
@@ -1419,7 +1422,7 @@ class Component extends DCLogic {
     const key = total + '|' + W;
     if (!this.hAn || this.cKey !== key || this.hHead !== head) {
       const X = t => 'translate3d(' + ((t / total) * W).toFixed(2) + 'px,0,0)', old = this.hAn;
-      this.hAn = head.animate([{ transform: X(this.cT) }, { transform: X(total) }], { duration: Math.max(1, (total - this.cT) * 1000 / this.cA.v), easing: 'linear', fill: 'forwards' }); if (old) old.cancel(); this.cKey = key; this.hHead = head;
+      this.hAn = head.animate([{ transform: X(this.cT) }, { transform: X(total) }], { duration: Math.max(1, (total - this.cT) * 1000 / this.cA.v), easing: 'linear', fill: 'forwards' }); this.cPin(this.hAn, now)._t0 = this.cT; if (old) old.cancel(); this.cKey = key; this.hHead = head;
       const w = host.querySelector('[data-wave]'); if (w && w._wv) this.waveRun(w._wv, total);
     }
   }
@@ -1434,11 +1437,11 @@ class Component extends DCLogic {
     this.measure(false); this.pvMeter(performance.now());
     const el = root.querySelector('.tlsec.cmode'), host = el && el.querySelector('.tlin');
     if (el !== this.cEl) { if (this.cEl && this.cEl !== el) this.cReset(this.cEl, this.cEl.querySelector('.tlin')); this.cEl = el; this.cPlay = false; }
-    if (!el || !host) { this.headFrame(root, s, performance.now()); return; }
+    if (!el || !host) { this.headFrame(root, s, this.cNow()); return; }
     this.headEnd();
     const total = this.curTotal || 0, W = (this.lay && this.lay.W) || host.clientWidth; if (!total || !W) return;
-    const now = performance.now();
-    if (this.jd) { if (s.playing || s.trim || s.phase !== 'cut') this.cEnd(); else { this.jdFrame(host, total, W, now); return; } }
+    const now = this.cNow();
+    if (this.jd) { if (s.playing || s.trim || s.phase !== 'cut') this.cEnd(); else { this.jdFrame(host, total, W, performance.now()); return; } }
     const want = !!(s.playing && !this._hold && !this.tdrag && s.phase === 'cut' && !s.trim && s.step === 'edit' && now - (this.lastUserScroll || 0) > 200);
     if (!want) { this.cEnd(); return; }
     if (!this.cPlay) { this.cPlay = true; this.cS0 = el.scrollLeft; this.cA = { t: s.t, at: now, v: 1 }; this.cLast = s.t; this.cE = 0; this.cKey = ''; host.style.willChange = 'transform'; this.jdStart = this.jdStart || (e => this.jdDown(e)); el.addEventListener('touchstart', this.jdStart, { passive: false }); }   // the strip stays scrollable: a drag that starts while the film plays must work at once
@@ -1448,7 +1451,7 @@ class Component extends DCLogic {
     const key = total + '|' + W + '|' + this.cS0;
     if (!this.cAn || this.cKey !== key || this.cHost !== host) {
       const X = t => 'translate3d(' + (-((t / total) * W - this.cS0)).toFixed(2) + 'px,0,0)', old = this.cAn;
-      this.cAn = host.animate([{ transform: X(this.cT) }, { transform: X(total) }], { duration: Math.max(1, (total - this.cT) * 1000 / this.cA.v), easing: 'linear', fill: 'forwards' }); if (old) old.cancel(); this.cKey = key; this.cHost = host; const w = host.querySelector('[data-wave]'); if (w && w._wv) this.waveRun(w._wv, total);
+      this.cAn = host.animate([{ transform: X(this.cT) }, { transform: X(total) }], { duration: Math.max(1, (total - this.cT) * 1000 / this.cA.v), easing: 'linear', fill: 'forwards' }); this.cPin(this.cAn, now)._t0 = this.cT; if (old) old.cancel(); this.cKey = key; this.cHost = host; const w = host.querySelector('[data-wave]'); if (w && w._wv) this.waveRun(w._wv, total);
     }
   }
   // A drag that starts while the film plays. The strip is then moved by its running animation, and the phone's own scrolling would first
@@ -2676,8 +2679,8 @@ class Component extends DCLogic {
   }
   waveAn() { return (this.cPlay && this.cAn) || (this.hPlay && this.hAn) || null; }
   waveRun(W, total) {
-    const an = this.waveAn(), T = an.effect.getTiming(), left = (1 - this.cT / total) * 100, o = { duration: T.duration, easing: 'linear', fill: 'forwards' }, a = W.a1, b = W.a2; W.an = an; W.x = '';
-    W.a1 = W.box.animate([{ transform: 'translateX(-' + left + '%)' }, { transform: 'translateX(0%)' }], o); W.a2 = W.play.animate([{ transform: 'translateX(' + left + '%)' }, { transform: 'translateX(0%)' }], o); if (a) a.cancel(); if (b) b.cancel();
+    const an = this.waveAn(), T = an.effect.getTiming(), left = (1 - an._t0 / total) * 100, o = { duration: T.duration, easing: 'linear', fill: 'forwards' }, a = W.a1, b = W.a2; W.an = an; W.x = '';
+    W.a1 = W.box.animate([{ transform: 'translateX(-' + left + '%)' }, { transform: 'translateX(0%)' }], o); W.a2 = W.play.animate([{ transform: 'translateX(' + left + '%)' }, { transform: 'translateX(0%)' }], o); const at = an.startTime; if (typeof at === 'number') { this.cPin(W.a1, at); this.cPin(W.a2, at); } if (a) a.cancel(); if (b) b.cancel();
   }
   drawWave() {
     const host = this.rootEl && this.rootEl.querySelector('[data-wave]'); const m = this.music && this.music.a;
@@ -3469,7 +3472,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z8 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z12 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
