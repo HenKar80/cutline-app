@@ -19,15 +19,15 @@ window.CutlineFX = (function () {
   // ramp, pop, flick and dirf are measured frame by frame from the reference videos; the others follow the written descriptions
   const DEF = {
     ramp: { dur: 0.33, zoom: 'Off', land: 135, blur: 20, speed: 'Even', dir: 'Forward' },
-    whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
+    whip: { dur: 0.4, dir: 'Left', intensity: 'Strong', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
-    slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
+    slide: { dur: 0.6, dir: 'Left', dist: 'Strong', blur: 70, speed: 'Dynamic', edge: 'Crop' },
     speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
-    leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
+    leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 65, spread: 70, soft: 60, burn: 20, random: 'On', blur: 0, speed: 'Smooth' },
     pop: { dur: 0.17, way: 'Next clip in', flash: 'White' },
     flick: { dur: 0.17, blinks: 2, way: 'Next clip in', flash: 'White' },
     dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
-    flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 0, expo: 0 }
+    flash: { dur: 0.4, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 20, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
   const cfgs = {}; Object.keys(DEF).forEach(k => { cfgs[k] = Object.assign({}, DEF[k]); });
@@ -133,14 +133,13 @@ window.CutlineFX = (function () {
       
     } else if (type === 'flash') {
       const c = cfgs.flash, u = clamp((rel + sp.pre) / (sp.pre + sp.post), 0, 1), uc = sp.pre / (sp.pre + sp.post);
-      const w = { Smooth: 0.27, Fast: 0.18, Aggressive: 0.1 }[c.timing], pulses = c.style === 'Triple' ? [[-0.36, 0.5], [-0.18, 0.75], [0, 1]] : c.style === 'Double' ? [[-0.2, 0.75], [0, 1]] : [[0, 1]];
-      let env = 0; pulses.forEach(([o, a]) => { const x = (u - (uc + o * Math.min(uc, 1 - uc) * 2.2)) / w; env = Math.max(env, a * Math.exp(-x * x * 1.6)); });
-      // the settle after the cut is a touch longer than the build, so the incoming shot is revealed smoothly
-      if (u > uc) env = Math.max(env * 0, 1 * Math.exp(-Math.pow((u - uc) / (w * 1.35), 2) * 1.6)) * 1;
-      env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
+      // the negative switches fully on and off (half a negative is only grey); Double and Triple are equal beats with a black and white picture between them
+      const span = { Smooth: 0.44, Fast: 0.32, Aggressive: 0.2 }[c.timing], n = c.style === 'Triple' ? 3 : c.style === 'Double' ? 2 : 1, tot = Math.min(0.8, span * (1 + 0.4 * (n - 1))), q = (u - uc) / tot + 0.5 + 1e-4;
+      const hit = q >= 0 && q < 1 && Math.floor(q * (2 * n - 1)) % 2 === 0, side = Math.max(1e-6, 0.5 - tot / 2), away = Math.max(0, Math.abs(u - uc) - tot / 2) / side;   // away: 0 in the flash, 1 at the edge of the window
+      let env = 1 - away; env = clamp(env, 0, 1); const bw = c.treat === 'B&W Negative';
       p.zc = 1; p.ty = 'flash'; p.L = [{ w: u <= uc ? 'out' : 'in', tx: 0, ty: 0, k: 1 + 0.035 * env }];
-      p.neg = (c.negStr / 100) * env; p.bw = bw ? clamp((env - 0.03) / 0.22, 0, 1) : 0;   // fully black and white as soon as the negative starts, so no blue x-ray tint
-      p.contrast = (c.contrast / 100) * env; p.flash = (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
+      p.neg = hit ? c.negStr / 100 : 0; p.bw = bw ? env : 0;   // colour drains, the negative snaps in, colour returns
+      p.contrast = (c.contrast / 100) * env; p.flash = (hit ? 1 : 0) * (c.flashInt / 100) * Math.pow(env, 3) * 0.75; p.expo = (c.expo / 50) * env;
     } else if (type === 'speed') {
       const c = cfgs.speed, out = rel < 0, x = out ? (rel + sp.pre) / sp.pre : rel / sp.post, v = speedAt(out ? 'out' : 'in', x), sh = speedShape();
       const peak = Math.max(sh.vo, sh.vi), fastness = clamp((v - 1) / Math.max(0.01, peak - 1), 0, 1), env = out ? Math.pow(clamp(x, 0, 1), 1.5) : Math.pow(1 - clamp(x, 0, 1), 1.5);
