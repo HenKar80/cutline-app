@@ -5,6 +5,7 @@ window.CutlineFX = (function () {
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const inOutCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const SPEED = {
+    Even: { f: x => x, slope: 1 },
     Smooth: { f: x => 0.5 - Math.cos(Math.PI * x) / 2, slope: Math.PI / 2 },
     Dynamic: { f: inOutCubic, slope: 3 },
     Aggressive: { f: x => (x < 0.5 ? 16 * Math.pow(x, 5) : 1 - Math.pow(-2 * x + 2, 5) / 2), slope: 5 }
@@ -15,15 +16,16 @@ window.CutlineFX = (function () {
     return x => { x = clamp(x, 0, 1); let t = x; for (let i = 0; i < 6; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } t = clamp(t, 0, 1); let lo = 0, hi = 1; if (Math.abs(X(t) - x) > 1e-4) { for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; } } return Y(t); }; };
   const SLIDE_E = { Smooth: bez(0.65, 0, 0.25, 1), Dynamic: bez(0.78, 0, 0.12, 1), Aggressive: bez(0.92, 0, 0.06, 1) };
   // ---- settings (one shared set per transition type; the app pushes them in with setCfg) ----
+  // ramp, pop, flick and dirf are measured frame by frame from the reference videos; the others follow the written descriptions
   const DEF = {
-    ramp: { dur: 0.5, zoom: 'Medium', land: 125, blur: 70, speed: 'Dynamic', dir: 'Forward' },
+    ramp: { dur: 0.33, zoom: 'Off', land: 135, blur: 20, speed: 'Even', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Medium', blur: 70, speed: 'Dynamic' },
     mask: { dur: 0.6, dir: 'Left', shape: 'Organic', soft: 40, blur: 60, speed: 'Dynamic' },
     slide: { dur: 0.6, dir: 'Left', dist: 'Medium', blur: 70, speed: 'Dynamic', edge: 'Crop' },
     speed: { dur: 0.8, shape: 'Both', strength: 65, speed: 'Dynamic', blur: 70, zoom: 30, impact: 35, glow: 35, chroma: 40 },
     leak: { dur: 0.8, dir: 'Left', color: 'Warm', intensity: 75, spread: 70, soft: 60, burn: 35, random: 'On', blur: 0, speed: 'Smooth' },
-    pop: { dur: 0.2, way: 'Next clip in', flash: 'White' },
-    flick: { dur: 0.4, blinks: 3, way: 'Next clip in', flash: 'White' },
+    pop: { dur: 0.17, way: 'Next clip in', flash: 'White' },
+    flick: { dur: 0.17, blinks: 2, way: 'Next clip in', flash: 'White' },
     dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
     flash: { dur: 0.55, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 0, expo: 0 }
   };
