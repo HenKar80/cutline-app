@@ -316,7 +316,6 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <div class="dzbtns" style="display: flex; gap: 16px; align-items: center">
 <label for="files" style="height: 68px; padding: 0 48px; border-radius: 34px; background: #F5F5F7; color: #111; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; cursor: pointer">Choose clips</label>
 <input id="files" type="file" accept="video/quicktime,video/mp4,video/x-m4v,.mov,.mp4,.m4v" multiple onChange="{{pickFiles}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none">
-<button onClick="{{importClips}}" style="height: 68px; padding: 0 40px; border-radius: 34px; border: 0; background: #1F1F22; color: #F5F5F7; font-size: 20px; font-weight: 500">Use sample clips</button>
 </div>
 
 </div>
@@ -3531,7 +3530,6 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
       back: () => go('name'),
       noneAdded: s.added === 0 && !s.importing, someAdded: s.added > 0 || s.importing,
-      importClips: () => { this.gen = (this.gen || 0) + 1; this.pending = 0; this.setState({ user: [], added: 8, importing: false }); },
       pickFiles: e => { const fl = Array.from(e.target.files || []); try { e.target.value = ''; } catch (x) {} this.addFiles(fl); },
       pbOn: !window.CutlineMark && !!s.playing, pbOff: !window.CutlineMark && !s.playing,
       impOn: !!s.imp && step === 'clips', dzCls: s.imp && step === 'clips' ? 'mkimp' : '', impTxt: s.imp ? s.imp.txt : '', impSt: s.imp && !s.imp.end ? '' : 'opacity: 0',
