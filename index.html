@@ -1118,7 +1118,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z15 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z16 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1773,7 +1773,8 @@ class Component extends DCLogic {
     const last = segs[segs.length - 1], total = last.start + last.len, frames = Math.round(total * fps), M = 3;
     for (let ci = 1; ci < segs.length; ci++) {
       const ty = trans[ci]; if (!ty || ty === 'cut' || ty === 'none') continue;
-      const w = FX.win(segs, trans, ci); if (w) cuts.push({ ci, t0: w.t0, t1: w.t1, dual: ty === 'slide' || ty === 'pop' || ty === 'flick', pop: ty !== 'pop' && !(ty === 'flick' && window.CutlineNative && window.CutlineNative.cutoutFlicker) ? 0 : FX.cfgs[ty].way === 'Old clip stays' ? 2 : 1, flip: ty === 'flick' });
+      // White Flash is a straight cut to the player (no window of its own, so nothing extra to get ready): only the numbers of its frames differ
+      const w = FX.win(segs, trans, ci); if (w) cuts.push({ ci, t0: w.t0, t1: ty === 'white' ? w.t0 : w.t1, dual: ty === 'slide' || ty === 'pop' || ty === 'flick', pop: ty !== 'pop' && !(ty === 'flick' && window.CutlineNative && window.CutlineNative.cutoutFlicker) ? 0 : FX.cfgs[ty].way === 'Old clip stays' ? 2 : 1, flip: ty === 'flick' });
     }
     if (!cuts.length) return { cuts: [], params: {}, maps: [], total };
     // Speed Ramp: the footage itself changes speed around the cut. For each shot with a ramp, give the native side a timeline to source-time map in short pieces.
@@ -1856,7 +1857,7 @@ class Component extends DCLogic {
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
       await full; if (this.expCancel) { this.expCancelled(); return; }
-      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z9 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z16 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -2225,7 +2226,7 @@ class Component extends DCLogic {
     const play = this.state.step !== 'edit' || this.state.playing;
     const only = this.state.step === 'edit' && this.curVidIdx !== undefined ? String(this.curVidIdx) : null;
     const film = this.pvOn && this.pvOk(), fe = this.pvEl();
-    if (fe && fe.np) { if (fe.ready) { const c = this._hold ? 0 : this.state.vc, m = this._hold ? 0 : this.state.vm, q = c + '|' + m; if (fe.vol !== q) { fe.vol = q; fe.post('npVol', { v: c / 100, m: m / 100 }); } } if (film && this.actx && this.actx.state === 'running' && !this.asrc && (!this.music || this.musNow()) && !Object.values(this.state.sfx || {}).some(k => k && k !== 'none') && !this.state.musBusy) this.actx.suspend().catch(() => {}); } else if (fe) fe.muted = !(film && this.state.playing && this.state.vc > 0);
+    if (fe && fe.np) { if (fe.ready) { const c = this._hold ? 0 : this.state.vc, m = this._hold ? 0 : this.state.vm, q = c + '|' + m; if (fe.vol !== q) { fe.vol = q; fe.post('npVol', { v: c / 100, m: m / 100 }); } } const snd = film && this.filmSounds(); if (snd && this.state.playing && !(this.actx && this.actx.state === 'running')) this.ensureCtx(); if (film && !snd && this.actx && this.actx.state === 'running' && !this.asrc && (!this.music || this.musNow()) && !this.state.musBusy) this.actx.suspend().catch(() => {}); } else if (fe) fe.muted = !(film && this.state.playing && this.state.vc > 0);
     this.rootEl.querySelectorAll('video').forEach(v => {
       if (v === fe || v.classList.contains('flm')) return; if (film && v.getAttribute('data-v') !== null) { const g = this._cg && this._cg.get(v); if (g) g.gain.value = 0; if (!v.paused) v.pause(); return; }
       const dv = v.getAttribute('data-v'), st0 = this.state;
@@ -2526,6 +2527,9 @@ class Component extends DCLogic {
     const NEW = { shutter: 'camera', click: 'camera', whoosh: 'none', swoosh: 'none', thud: 'none' }, a = this.state.sfx || {}, o = {};
     Object.keys(a).forEach(k => { o[k] = NEW[a[k]] || a[k]; }); if (!o.white) o.white = 'flash'; return o;   // White Flash comes with its own click until another sound (or None) is picked
   }
+  // Does a cut in this film make a sound? Then the page's sound stays awake for the whole playback, from the start: on an iPhone each time it falls asleep or wakes up
+  // the film's own picture and music stop for a moment, so it must never happen at a cut.
+  filmSounds() { const sf = this.sfxMap(); return this.transList(this.build().length).some((x, k) => k > 0 && sf[x] && sf[x] !== 'none'); }
   sfxStop() { (this._sfxOn || []).forEach(x => { try { x.stop(); } catch (e) {} }); this._sfxOn = []; }
   // from: seconds into the sound. film: the sound belongs to the playing film and stops with it.
   async sfxPlay(key, from, film) {
@@ -3521,7 +3525,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z15 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z16 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
