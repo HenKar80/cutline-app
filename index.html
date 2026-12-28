@@ -1094,7 +1094,7 @@ class Component extends DCLogic {
       get seeking() { return N.sid !== N.sdone; }, get readyState() { return N.ready ? 4 : 0; }, get duration() { return N.total; },
       get paused() { return !N.want || (!N.run && !N.seeking && performance.now() - N.wantAt > 700); },
       get currentTime() { return N.seeking ? N.target : N.run ? Math.min(N.total, N.t + (performance.now() - N.at) / 1000) : N.t; },
-      set currentTime(v) { N.target = v; N.sid++; post('npSeek', { t: v, id: N.sid }); },
+      set currentTime(v) { N.target = v; N.sid++; N.cold = true; post('npSeek', { t: v, id: N.sid }); },
       play() { N.want = true; N.wantAt = performance.now(); post('npPlay'); }, pause() { if (!N.want) return; N.t = N.currentTime; N.want = N.run = false; post('npPause'); },
       load() { N.ready = false; N.want = N.run = false; N.sdone = N.sid; post('npOff'); }, removeAttribute() {},
       style: { get display() { return N.disp; }, set display(v) { if (v === N.disp) return; N.disp = v; document.documentElement.classList.toggle('np', v === 'block'); N.key = ''; } } };
@@ -1111,7 +1111,7 @@ class Component extends DCLogic {
       const ot = Math.max(0, o.t - N.lag);
       // just after Play the phone says "playing" while its clock still stands: wait for the clock, or the timeline runs ahead and has to step back
       if (o.p && N.want && !N.run) { if (!N.w0) N.w0 = now; if (ot <= N.t + 0.0005 && now - N.w0 < 500) return; } N.w0 = 0;
-      if (o.p && N.want) { const cur = N.t + (now - N.at) / 1000, e = ot + (now - at) / 1000 - cur; N.t = N.run && Math.abs(e) < 0.15 ? cur + e * 0.2 : cur + e; N.at = now; N.run = true; }
+      if (o.p && N.want) { const cur = N.t + (now - N.at) / 1000, e = ot + (now - at) / 1000 - cur; N.t = N.run && Math.abs(e) < 0.15 ? cur + e * 0.2 : cur + e; N.at = now; N.run = true; N.cold = false; }
       else if (!N.want || now - N.wantAt > 700) { N.t = o.t; N.lag = 0; N.at = now; N.run = false; }
     };
     return N;
@@ -1193,7 +1193,7 @@ class Component extends DCLogic {
     window.__npFail = (id, m) => { if (id === tk) end(m || 'unknown error'); };
     window.__npReady = (id, o) => {
       if (id !== tk || this.pvJob !== j) return; const first = !el.ready;
-      el.ready = true; el.total = last.start + last.len; el.sdone = el.sid; el.t = o.t; el.at = performance.now(); el.run = !!o.p && el.want; if (el.want) el.wantAt = el.at; el.frames = o.f || 0;
+      el.ready = true; el.cold = true; el.total = last.start + last.len; el.sdone = el.sid; el.t = o.t; el.at = performance.now(); el.run = !!o.p && el.want; if (el.want) el.wantAt = el.at; el.frames = o.f || 0;
       this.pv = { key, np: true, url: 'np', mus: mus && !o.nomus ? mus : null, total: el.total, asp: v ? 9 / 16 : 16 / 9 }; if (first) { this.pvOn = false; this.pvEng = null; } else this._pvT = this.state.playing && this.pvOn ? this.state.t : undefined;
       if (mus && o.nomus) this._nmBad = mus;   // a file the phone's player cannot read: the page plays it, as before
       this._npBad = 0; this._pvMs = Date.now() - t0; end(''); this.vids();
@@ -1445,9 +1445,10 @@ class Component extends DCLogic {
     Promise.race([this.pcStart(sg, tr, k), new Promise(r => setTimeout(r, 3000))]).then(() => { if (tk === this._rcTk) go(); }, () => { if (tk === this._rcTk) go(); }); }
   // Play was pressed, but the phone's player has not moved yet (its sound takes a moment to start): the strip and the line wait for it.
   // When it moves, they start from where they stand and catch up gently, so they neither run ahead nor jump.
+  // Only after a new timeline or a jump (cold): after a pause the player goes on at once.
   cStands(s) {
     const N = this._np, now = performance.now(); if (!s.playing) { this._plAt = 0; return false; } if (!this._plAt) { this._plAt = now; this._plT = s.t; }
-    return !!(N && this.npOn() && this.pvOn && this.pvOk() && !N.run && now - this._plAt < 900);
+    return !!(N && this.npOn() && this.pvOn && this.pvOk() && !N.run && N.cold && now - this._plAt < 900);
   }
   cFrom(s) { return s.t > this._plT && s.t - this._plT < 0.2 && performance.now() - this._plAt < 1000 ? this._plT : s.t; }
   cPos(now) { return this.cA.t + (now - this.cA.at) / 1000 * this.cA.v; }
@@ -1646,6 +1647,11 @@ class Component extends DCLogic {
     if (Math.abs(J.v) < 0.03 || !this.jdTo(this.cT - J.v * dt / W * total, host, total, W, now)) { this.lastUserScroll = 0; this.cEnd(); return; }
     J.v *= k;
   }
+  // Play while the strip still glides after a swipe: the glide ends here. Its last scroll events used to count as a new swipe and cancelled Play.
+  glideStop() {
+    const el = this.rootEl && this.rootEl.querySelector('.tlsec.cmode'), now = performance.now(); if (!el || this.jd || this.tdrag || now - (this.lastUserScroll || 0) > 400) return;
+    this._glOff = now + 300; this.lastUserScroll = 0; el.style.overflowX = 'hidden'; this.lastSet = el.scrollLeft; requestAnimationFrame(() => requestAnimationFrame(() => { el.style.overflowX = ''; }));
+  }
   syncScroll() {
     const root = this.rootEl; if (!root) return;
     const el = root.querySelector('.tlsec.cmode'); if (!el) return;
@@ -1659,7 +1665,7 @@ class Component extends DCLogic {
     if (this.cInit || !this.rootEl) return; this.cInit = true;
     const root = this.rootEl, on = e => e.target && e.target.classList && e.target.classList.contains('tlsec') && e.target.classList.contains('cmode');
     root.addEventListener('scroll', e => {
-      if (this.mv || !on(e)) return; const el = e.target, hw = el.querySelector('.tlin'), cw = hw ? hw.clientWidth : 0;
+      if (this.mv || !on(e) || performance.now() < (this._glOff || 0)) return; const el = e.target, hw = el.querySelector('.tlin'), cw = hw ? hw.clientWidth : 0;
       // the strip just became wider or narrower (zoom, new clips): keep the time, the old scroll position means another moment now
       if (cw && cw !== this._hw && this.curTotal) { this._hw = cw; if (!this.tdrag) { this.lastUserScroll = 0; this.lastSet = (this.state.t / this.curTotal) * cw; el.scrollLeft = this.lastSet; this.lastSet = el.scrollLeft; return; } }
       if (Math.abs(el.scrollLeft - (this.lastSet === undefined ? -99 : this.lastSet)) < 1.5) return;
@@ -1668,7 +1674,7 @@ class Component extends DCLogic {
       const t = Math.max(0, Math.min(total - 0.05, (el.scrollLeft / host.clientWidth) * total));
       this.scrubTo(t);
     }, true);
-    const st = e => { if (this.jd || this.mv) return; if (e.target.closest && e.target.closest('.tlsec.cmode')) { this.cEnd(); this.tdrag = true; if (this.state.playing) this.setState({ playing: false }); } };
+    const st = e => { this._glOff = 0; if (this.jd || this.mv) return; if (e.target.closest && e.target.closest('.tlsec.cmode')) { this.cEnd(); this.tdrag = true; if (this.state.playing) this.setState({ playing: false }); } };
     const en = () => { if (!this.mv) this.tdrag = false; this.jdUp(); };
     root.addEventListener('touchmove', e => this.jdMove(e), { passive: true });
     root.addEventListener('pointerdown', e => this.miniDown(e), true);
@@ -3708,7 +3714,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); this.rootEl.classList.remove('tgrab'); };
         window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
       },
-      togglePlay: () => { if (this._go) { this._go = null; this.setState({ playing: false }); return; } this.setState({ playing: !s.playing }); },
+      togglePlay: () => { if (this._go) { this._go = null; this.setState({ playing: false }); return; } if (!s.playing) this.glideStop(); this.setState({ playing: !s.playing }); },
       cphDown: e => {
         const el = this.rootEl && this.rootEl.querySelector('.tlsec.cmode'); if (!el) return; e.preventDefault(); e.stopPropagation();
         this.cEnd(); this.tdrag = true; if (this.state.playing) this.setState({ playing: false });
