@@ -16,7 +16,7 @@ window.CutlineFX = (function () {
     return x => { x = clamp(x, 0, 1); let t = x; for (let i = 0; i < 6; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } t = clamp(t, 0, 1); let lo = 0, hi = 1; if (Math.abs(X(t) - x) > 1e-4) { for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; } } return Y(t); }; };
   const SLIDE_E = { Smooth: bez(0.65, 0, 0.25, 1), Dynamic: bez(0.78, 0, 0.12, 1), Aggressive: bez(0.92, 0, 0.06, 1) };
   // ---- settings (one shared set per transition type; the app pushes them in with setCfg) ----
-  // ramp, pop, flick and dirf are measured frame by frame from the reference videos; the others follow the written descriptions
+  // ramp, pop, flick, dirf and white are measured frame by frame from the reference videos; the others follow the written descriptions
   const DEF = {
     ramp: { dur: 0.33, zoom: 'Off', land: 135, blur: 20, speed: 'Even', dir: 'Forward' },
     whip: { dur: 0.4, dir: 'Left', intensity: 'Strong', blur: 70, speed: 'Dynamic' },
@@ -27,6 +27,7 @@ window.CutlineFX = (function () {
     pop: { dur: 0.17, way: 'Next clip in', flash: 'White' },
     flick: { dur: 0.17, blinks: 2, way: 'Next clip in', flash: 'White' },
     dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
+    white: { dur: 0.04, flash: 60 },
     flash: { dur: 0.4, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 20, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
@@ -34,7 +35,7 @@ window.CutlineFX = (function () {
   const cfg = cfgs.ramp; // kept for older callers
   const ZOOM = { Off: 0, Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { pop: [0.1, 0.5], flick: [0.1, 0.6], dirf: [0.08, 0.5], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
+  const LIM = { pop: [0.1, 0.5], flick: [0.1, 0.6], dirf: [0.08, 0.5], white: [0.04, 0.5], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
@@ -43,6 +44,7 @@ window.CutlineFX = (function () {
     if (!(t.speed in SPEED)) t.speed = d.speed;
     if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; t.land = clamp(Number(t.land) || d.land, 100, 150); }
     if (type === 'dirf') { if (t.dir !== 'Vertical') t.dir = 'Horizontal'; t.neg = clamp(Number(t.neg), 0, 100); if (isNaN(t.neg)) t.neg = d.neg; }
+    if (type === 'white') { t.flash = clamp(Number(t.flash), 0, 100); if (isNaN(t.flash)) t.flash = d.flash; }
     if (type === 'flick') { t.blinks = clamp(Math.round(Number(t.blinks)) || d.blinks, 1, 6); if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative' && t.flash !== 'Off') t.flash = 'White'; }
     if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash === 'Negative') t.flash = 'Color'; if (t.flash !== 'Color') t.flash = 'White'; }   // Negative was replaced by Color (2026-12-27); older films follow
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
@@ -58,6 +60,7 @@ window.CutlineFX = (function () {
     if (type === 'ramp') { const r = t.dir === 'Reverse' ? 0.36 : 0.5; return { pre: D * r, post: D * (1 - r) }; }
     if (type === 'pop') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only
     if (type === 'flick') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only, like the cutout
+    if (type === 'white') return { pre: 0, post: Math.max(D, 1 / 24) };   // a clean cut, then the flash on the next clip
     if (type === 'whip') return { pre: D * 0.62, post: D * 0.38 };   // slow build, quick settle
     return { pre: D * 0.5, post: D * 0.5 };
   }
@@ -91,7 +94,8 @@ window.CutlineFX = (function () {
   }
   // points for the curve preview in the settings sheet: [{x, v}] over the whole window
   function speedCurve() { const o = []; for (let i = 0; i <= 40; i++) { const x = i / 40; o.push({ x, v: x <= 0.5 ? speedAt('out', x * 2) : speedAt('in', (x - 0.5) * 2) }); } return o; }
-  function params(type, rel, f, ci) {
+  // fps: frames per second of the film being made (export and iPhone player); left out in the live browser preview
+  function params(type, rel, f, ci, fps) {
     const p = ZERO(), sp = spec(type, f); if (!sp) return p;
     p.ci = ci; p.rel = rel;
     if (type === 'ramp') {
@@ -105,6 +109,11 @@ window.CutlineFX = (function () {
       p.zc = 1; p.ty = 'dirf'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < -1e-4 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
       p.neg = -(c.neg / 100) * (1 - Math.abs(2 * u - 1));   // below zero = swap lightness only
       if (c.dir === 'Vertical') p.by = bl; else p.bx = bl;
+    } else if (type === 'white') {
+      // White Flash: a clean cut whose first picture is blown out (1.5 stops brighter, then 60 % white: measured from the reference video). At the shortest duration that is one film frame; longer ones fade back.
+      const c = cfgs.white, hold = fps ? Math.max(1, Math.floor(fps / 24)) / fps : 1 / 24, x = Math.max(0, rel), env = x < hold - 1e-4 ? 1 : c.dur > 0.045 ? Math.pow(clamp(1 - (x - hold + 1 / 30) / Math.max(1e-6, sp.post), 0, 1), 1.6) : 0;
+      p.zc = 1; p.ty = 'white'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < -1e-4 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
+      p.flash = (c.flash / 100) * env; p.expo = 1.5 * Math.min(1, c.flash / 60) * env;
     } else if (type === 'flick') {
       // Cutout Flicker: the person or thing from one shot, cut out, on top of the other shot. The shape stays on and flickers between as filmed and white (or negative).
       // Cutting out (p.pop) needs the iPhone app 0.11 or later, or cutout.js in a browser. Without either, the whole shot blinks on the same beats.
@@ -238,17 +247,17 @@ window.CutlineFX = (function () {
     if (p.neg > 0.003) fill('difference', '#fff', p.neg); else if (p.neg < -0.003) { fill('difference', '#fff', -p.neg); fill('saturation', '#808080', -p.neg * 0.6); }
     if (p.bw > 0.003) fill('saturation', '#808080', p.bw);
     if (p.contrast > 0.003) { const n = 1 + Math.round(p.contrast * 2); for (let i = 0; i < n; i++) { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = clamp(0.5 + p.contrast, 0, 1); cx.drawImage(cx.canvas, 0, 0); cx.restore(); } }
-    if (p.expo > 0.003) fill('screen', '#fff', p.expo); else if (p.expo < -0.003) fill('multiply', '#000', -p.expo * 0.8);
+    if (p.expo > 0.003) fill('screen', '#fff', p.ty === 'white' ? p.expo * 0.25 : p.expo); else if (p.expo < -0.003) fill('multiply', '#000', -p.expo * 0.8);
     if (p.flash > 0.003) fill('screen', '#fff', p.flash);
   }
   // segs: [{start,len}], trans: [type per segment], t: seconds -> params at that moment
-  function at(segs, trans, t) {
+  function at(segs, trans, t, fps) {
     let cur = 0; for (let i = 0; i < segs.length; i++) if (t >= segs[i].start - 1e-6) cur = i;
     const nx = cur + 1;
     // window scale: never let a transition eat more than ~45% of either neighbouring shot
     const fit = (i, sp) => { if (!sp) return 1; const lo = segs[i - 1] ? segs[i - 1].len : 9, li = segs[i] ? segs[i].len : 9; return Math.min(1, 0.45 * lo / Math.max(1e-6, sp.pre), 0.45 * li / Math.max(1e-6, sp.post)); };
-    if (nx < segs.length) { const s0 = spec(trans[nx]); if (s0) { const f = fit(nx, s0), sp = spec(trans[nx], f); if (t >= segs[nx].start - sp.pre) return params(trans[nx], t - segs[nx].start, f, nx); } }
-    if (cur > 0) { const s0 = spec(trans[cur]); if (s0) { const f = fit(cur, s0), sp = spec(trans[cur], f); if (t - segs[cur].start < sp.post) return params(trans[cur], t - segs[cur].start, f, cur); } }
+    if (nx < segs.length) { const s0 = spec(trans[nx]); if (s0) { const f = fit(nx, s0), sp = spec(trans[nx], f); if (t >= segs[nx].start - sp.pre) return params(trans[nx], t - segs[nx].start, f, nx, fps); } }
+    if (cur > 0) { const s0 = spec(trans[cur]); if (s0) { const f = fit(cur, s0), sp = spec(trans[cur], f); if (t - segs[cur].start < sp.post) return params(trans[cur], t - segs[cur].start, f, cur, fps); } }
     return ZERO();
   }
   // time window [t0,t1] of the transition into shot ci

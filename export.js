@@ -277,7 +277,9 @@ window.CutlineExport = (function () {
         if ((p.rel < 0) !== (si < p.ci)) return Object.assign({}, p, { pop: null, dual: 0, flash: 0, L: [{ w: si < p.ci ? 'out' : 'in', tx: 0, ty: 0, k: 1, a: 1 }] });   // the frame right at the cut belongs to the other shot: no shape on it
         const q = CutlineCutout.apply(p, opts.cutAt(p.ci, j / FP)); q.L.forEach(l => { if (l.cut) l.oy = oyOf(l.w === 'out' ? p.ci - 1 : p.ci); }); return q;
       };
-      const eff0 = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
+      // White Flash is one film frame long: it is counted from the first frame of the shot, which can lie up to half a frame before or after the cut
+      const eff0 = j => { const p = eff1(j); if (!window.CutlineFX || (opts.trans[si] !== 'white' && p.ty !== 'white')) return p; const q = CutlineFX.at(segs, opts.trans, (j + 0.5) / FP + 1e-6, FP); return p.ty === 'white' || q.ty === 'white' ? q : p; };
+      const eff1 = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP, FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · opening'; stage(curStage);
       let c = await getClip(g.clip);
       curStage = 'shot ' + (si + 1) + '/' + segs.length + (c && !opts.forceSeek ? ' · decoding' : ' · slow seek');
