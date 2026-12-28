@@ -280,8 +280,8 @@
     drawBtn(); btn.raf = requestAnimationFrame(stepBtn);
   }
   function button(a) {
-    if (!btn.cv || !btn.cv.isConnected) { var cv = a.state.step === 'edit' && a.rootEl.querySelector('canvas[data-mk="play"]'); if (!cv) return; btn.cv = cv; btn.an = null; btn.to = a.state.playing ? 1 : 0; btn.q = btn.to; btn.v = 0; if (!drawBtn()) { btn.cv = null; return; } life(); return; }
-    var to = a.state.playing ? 1 : 0; if (to === btn.to) return; btn.to = to; life();
+    if (!btn.cv || !btn.cv.isConnected) { var cv = a.state.step === 'edit' && a.rootEl.querySelector('canvas[data-mk="play"]'); if (!cv) return; btn.cv = cv; btn.an = null; btn.to = a.state.playing || a._go ? 1 : 0; btn.q = btn.to; btn.v = 0; if (!drawBtn()) { btn.cv = null; return; } life(); return; }
+    var to = a.state.playing || a._go ? 1 : 0; if (to === btn.to) return; btn.to = to; life();
     if (calm()) { btn.q = to; btn.v = 0; drawBtn(); return; }
     btn.last = now() - 0.016; if (!btn.raf) btn.raf = requestAnimationFrame(stepBtn);
   }
