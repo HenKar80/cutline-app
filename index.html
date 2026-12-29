@@ -438,7 +438,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <div class="rcbody"><div class="txf"><sc-for list="{{txFonts}}" as="o" hint-placeholder-count="8"><button class="{{o.cls}}" style="{{o.st}}" onPointerDown="{{txKeep}}" onClick="{{o.pick}}">{{o.n}}</button></sc-for></div>
 <div class="txc"><sc-for list="{{txColors}}" as="o" hint-placeholder-count="6"><button class="dot {{o.cls}}" style="{{o.st}}" aria-label="{{o.aria}}" onPointerDown="{{txKeep}}" onClick="{{o.pick}}"></button></sc-for><button class="bt {{txBeatC}}" onPointerDown="{{txKeep}}" onClick="{{txBeat}}">Color beat</button></div>
 <div class="rcrow"><div class="rcl"><span>Size</span></div><input type="range" min="25" max="150" step="1" value="{{txSize}}" onInput="{{txSizeSet}}" aria-label="Size"></div>
-<sc-if value="{{txCanB}}" hint-placeholder-val="{{true}}"><div class="rcrow"><div class="rcseg"><button class="{{txFn}}" onClick="{{txFront}}">Normal</button><button class="{{txFb}}" onClick="{{txBack}}">Behind person</button></div></div></sc-if>
+<sc-if value="{{txCanB}}" hint-placeholder-val="{{true}}"><div class="rcrow"><div class="rcseg"><button class="{{txFn}}" onClick="{{txFront}}">Normal</button><button class="{{txFb}}" onClick="{{txBack}}">Behind subject</button></div></div></sc-if>
 <div class="txn">{{txNote}}</div>
 <div class="lgacts"><button onClick="{{txDel}}">Delete text</button><button onClick="{{txClose}}" style="background: #F5F5F7; color: #111">Done</button></div></div></div>
 <div class="swbk {{lvOnC}}" onClick="{{lvClose}}"></div>
@@ -1138,7 +1138,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z19 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z20 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._perMs ? ' · subject: ' + this._perMs + ' ms per frame' + (this._perAll ? ', ' + this._perAll.n + ' frames, ' + (this._perAll.all / 1000).toFixed(1) + ' s in all' + (this._perAll.load ? ' (loading ' + (this._perAll.load / 1000).toFixed(1) + ' s)' : '') + ', ' + this._perAll.how : '') : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1892,7 +1892,7 @@ class Component extends DCLogic {
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
       await full; if (this.expCancel) { this.expCancelled(); return; }
-      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z19 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z20 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -2241,7 +2241,7 @@ class Component extends DCLogic {
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
     ['pointerdown', 'touchend', 'click'].forEach(t => window.addEventListener(t, this.unlock, true));
-    try { if (localStorage.getItem('cutline-build') !== 'Z17') { localStorage.setItem('cutline-build', 'Z17'); setTimeout(() => this.say('Cutline updated: build Z19. Tap the time to check playback', 6000), 900); } } catch (e) {}
+    try { if (localStorage.getItem('cutline-build') !== 'Z17') { localStorage.setItem('cutline-build', 'Z17'); setTimeout(() => this.say('Cutline updated: build Z20. Tap the time to check playback', 6000), 900); } } catch (e) {}
     this.lastTickAt = performance.now();
     this.iv = setInterval(() => this.tick(), 24);
     this.onDrag = e => {
@@ -2614,7 +2614,7 @@ class Component extends DCLogic {
     const per = this._per = this._per || {}, t = s.t, todo = this.txPlan().filter(p => p.o.fx === 'b' && (p.o.str || '').trim()).map(p => ({ p, w: this.txWho(p) })).filter(q => { const x = q.w && per[q.w.name]; return q.w && !(x && x.st !== 'run' && x.from <= q.w.from + 0.02 && x.to >= q.w.to - 0.02); }).sort((a, b) => Math.abs(a.p.span[0] - t) - Math.abs(b.p.span[0] - t))[0]; if (!todo) { this._perK = ''; return; }
     const w = todo.w, key = w.name + w.from + w.to; if (key !== this._perK) { this._perK = key; this._perAt = performance.now(); return; } if (performance.now() - this._perAt < 250) return;   // still being trimmed or moved
     window.__nativePersonP = (n, q) => { if (this._perRun && this._perRun.w.name === n) { this._perRun.p = q; this._perRun.at = performance.now(); } };
-    window.__nativePerson = (n, ok, ms) => { const R = this._perRun; if (!R || R.w.name !== n) return; this._perRun = null; per[n] = { st: ok ? 'ok' : 'none', from: R.w.from, to: R.w.to }; if (ms) this._perMs = ms; this.setState({ n: this.state.n + 1 }); };
+    window.__nativePerson = (n, ok, ms, more) => { const R = this._perRun; if (!R || R.w.name !== n) return; this._perRun = null; per[n] = { st: ok ? 'ok' : 'none', from: R.w.from, to: R.w.to }; if (ms) { this._perMs = ms; this._perAll = more; } this.setState({ n: this.state.n + 1 }); };
     this._perRun = { w, at: performance.now(), p: 0 }; per[w.name] = { st: 'run', from: w.from, to: w.to }; try { window.webkit.messageHandlers.native.postMessage(Object.assign({ cmd: 'personFind' }, w)); } catch (e) { this._perRun = null; }
   }
   txWhoState(p) { const w = this.txWho(p), x = w && (this._per || {})[w.name]; return !x ? '' : x.st === 'ok' && !(x.from <= w.from + 0.02 && x.to >= w.to - 0.02) ? 'run' : x.st; }
@@ -2681,7 +2681,7 @@ class Component extends DCLogic {
   txDel() { const o = this.txCur(); if (!o) return; const el = this.txEl(); if (el) el.blur(); if ((o.str || '').trim()) { this.histPush(); this.say('Text deleted'); } else this.txVoid(o); this.setState({ tx: this.state.tx.filter(x => x !== o), txo: null, txT: false }); }
   txNote() {
     const o = this.txCur(); if (!o || o.fx !== 'b') return ''; if (!(o.str || '').trim()) return 'Write your text first'; const p = this.txPlan().find(x => x.o.id === o.id); if (!p) return ''; const st = this.txWhoState(p);
-    return st === 'none' ? 'No person found in this shot, so the text stays in front' : st === 'ok' ? 'Tap another person in the video to put them in front' : 'Finding the person' + (this._perRun && this._perRun.p > 0.02 ? ' · ' + Math.round(this._perRun.p * 100) + '%' : '…');
+    return st === 'none' ? 'No clear subject in this shot, so the text stays in front' : st === 'ok' ? 'Tap something else in the video to put it in front' : 'Finding the subject' + (this._perRun && this._perRun.p > 0.02 ? ' · ' + Math.round(this._perRun.p * 100) + '%' : '…');
   }
   // a tap beside the text: ends the writing, or picks the person in front
   txFrame(e) {
@@ -3754,7 +3754,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z19 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z20 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
