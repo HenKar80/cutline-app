@@ -249,7 +249,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 .rdp{position:absolute;left:50%;bottom:calc(100% + 12px);width:280px;box-sizing:border-box;padding:10px 18px 6px;border-radius:20px;background:#2C2C2E;box-shadow:0 -12px 40px -8px rgba(0,0,0,.45);text-align:left;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s,transform .28s var(--ease),visibility 0s .28s;z-index:3}.rdp.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .28s var(--ease)}.rdr{display:flex;justify-content:space-between;font-size:14px;line-height:34px;color:#A1A1A6}.rdr b{font-weight:500;color:#F5F5F7;font-variant-numeric:tabular-nums}.rdp p{margin:8px 0 4px;font-size:13px;line-height:1.4;color:#A1A1A6}.rdp button{width:100%;height:44px;margin-top:2px;padding:0;border:0;background:none;color:#8E8E93;font-size:13px;font-weight:500;text-align:left;cursor:pointer}.rdp button:hover{color:#F5F5F7}
 .rdb{position:relative;display:flex;gap:12px;width:344px;max-width:100%;margin-top:26px}.rdb>i{width:50px;flex-shrink:0}.rds{flex:1;min-width:0;padding:0;white-space:nowrap;height:50px;border:0;border-radius:25px;background:#F5F5F7;color:#111;font-size:17px;font-weight:600;cursor:pointer}.rdsh{width:50px;height:50px;flex-shrink:0;padding:0;border:0;border-radius:50%;background:#2C2C2E;color:#F5F5F7;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}.rdsh:hover{background:#3A3A3C}.rdd{height:44px;margin-top:8px;padding:0 24px;border:0;background:none;color:#8E8E93;font-size:15px;font-weight:500;cursor:pointer}.rdd:hover{color:#F5F5F7}
 .mkready{position:absolute;left:50%;bottom:100%;margin-left:-83px;width:160px;height:150px;pointer-events:none}.mkparty{position:absolute;left:50%;top:-150px;bottom:0;margin-left:-50vw;width:100vw;height:calc(100% + 150px);pointer-events:none}@media (max-height:740px){.mkready,.mkparty{display:none}}@media (max-width:900px) and (min-height:741px){.rdyg{padding-top:76px;animation:rdyg .9s cubic-bezier(.45,.05,.2,1) .2s both}}@keyframes rdyg{from{transform:translateY(-38px)}}@media (prefers-reduced-motion:reduce){.rdyg{animation:none!important}}
-.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tlsec:not(.cmode) [data-track],.tlsec:not(.cmode) [data-track] *{touch-action:none}.tlsec:not(.cmode) .phd{pointer-events:none!important}.tlsec:not(.cmode) .phd>span:first-child{top:-4px!important;bottom:-12px!important;background:#fff!important}.tlsec{--mfb:none}.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
+.mnote{position:absolute;left:50%;bottom:0;width:44px;height:34px;margin-left:-22px;padding:0;border:0;border-radius:0;background:#18181A;color:#A1A1A6;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .12s;z-index:10}.mnote.on{opacity:1;pointer-events:auto;transition:opacity .5s}.tlsec:not(.cmode) .cph .mnote{display:none}@media (max-width:900px){.phd .mnote{bottom:-12px;height:34px}}@media (max-width:900px) and (min-height:701px){.tlsec:not(.tzon):not(.hasmus):has(.mnote){height:172px!important}}@media (max-width:900px) and (max-height:700px){.phd .mnote{display:none}}@media (min-width:901px){.tlsec:not(.hasmus):has(.mnote){height:216px!important}.cph{height:0!important;overflow:hidden}.phd .mnote{height:28px;bottom:-6px}}.mnote:active{color:#F5F5F7}.mnote svg{pointer-events:none}.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tlsec:not(.cmode) [data-track],.tlsec:not(.cmode) [data-track] *{touch-action:none}.tlsec:not(.cmode) .phd{pointer-events:none!important}.tlsec:not(.cmode) .phd>span:first-child{top:-4px!important;bottom:-12px!important;background:#fff!important}.tlsec{--mfb:none}.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
 .mkfill.mkline{left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.mkpl{position:relative;display:block;width:120px;height:84px;cursor:pointer}.mksay{position:absolute;left:24px;right:24px;bottom:28px;text-align:center;font-size:14px;color:#8E8E93;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .4s}.mkdz{position:absolute;inset:0;border-radius:12px;background:rgba(18,18,20,.6)}.ctl{transition:opacity .2s}.mk-asm .ctl,.mk-mus .ctl{opacity:0;pointer-events:none}.mret [data-track] button.snap:nth-of-type(2),.mret .tmk:nth-of-type(2){transition-delay:0.07s}.mret [data-track] button.snap:nth-of-type(3),.mret .tmk:nth-of-type(3){transition-delay:0.14s}.mret [data-track] button.snap:nth-of-type(4),.mret .tmk:nth-of-type(4){transition-delay:0.21s}.mret [data-track] button.snap:nth-of-type(5),.mret .tmk:nth-of-type(5){transition-delay:0.28s}.mret [data-track] button.snap:nth-of-type(n+6),.mret .tmk:nth-of-type(n+6){transition-delay:.3s}
 @media (max-width:900px){.mkcut{bottom:calc(62px + env(safe-area-inset-bottom))}.asmbar{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))!important}.mk-asm .toastc{top:calc(126px + env(safe-area-inset-top))!important;pointer-events:none}.mkask{display:block;position:fixed;left:50%;top:0;width:150px;height:120px;z-index:41;pointer-events:none;transform:translate(-50%,-200px)}}
 .snap{animation:snap .4s cubic-bezier(.2,1.5,.4,1)}@keyframes snap{0%{transform:scale(1.18) translateY(-10px);opacity:.3}100%{transform:none;opacity:1}}
@@ -495,7 +495,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <button class="zbtn" onClick="{{tzToggle}}" aria-label="Zoom timeline" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 0; background: #2C2C2E; color: #E5E5EA; font-size: 14px; font-weight: 600">{{tzLabel}}</button>
 <sc-for list="{{durs}}" as="d" hint-placeholder-count="3"><button onClick="{{d.pick}}" style="{{d.style}}">{{d.label}}</button></sc-for>
 </div>
-<div class="cph"><span class="cg cg1" onPointerDown="{{cphDown}}"></span><span class="cg cg2" onPointerDown="{{cphDown}}"></span></div>
+<div class="cph"><span class="cg cg1" onPointerDown="{{cphDown}}"></span><span class="cg cg2" onPointerDown="{{cphDown}}"></span><sc-if value="{{noteOn}}" hint-placeholder-val="{{false}}"><button class="mnote" tabindex="-1" onPointerDown="{{txStop}}" onClick="{{noteTap}}" aria-label="Start music here"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4.9l9.2-1.9c.7-.1 1.4.4 1.4 1.2v11.9a2.9 2.7 0 1 1-2-2.550V8.3L10 9.950v8.150a2.9 2.7 0 1 1-2-2.550V6.6c0-.8.6-1.500 1.4-1.7z" fill="currentColor"/></svg></button></sc-if></div>
 <div class="tlin" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px">
 <sc-if value="{{sideOn}}" hint-placeholder-val="{{false}}"><div class="tlside"><sc-if value="{{canLogo}}" hint-placeholder-val="{{true}}"><button class="{{sideLg}}" onClick="{{lgTap}}" aria-label="Logo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.7" y="5.7" width="16.6" height="12.6" rx="3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>Logo</span></button></sc-if><button class="{{sideMu}}" onClick="{{sideMus}}" aria-label="Music"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4.9l9.2-1.9c.7-.1 1.4.4 1.4 1.2v11.9a2.9 2.7 0 1 1-2-2.550V8.3L10 9.950v8.150a2.9 2.7 0 1 1-2-2.550V6.6c0-.8.6-1.500 1.4-1.7z" fill="currentColor"/></svg><span>{{sideMusT}}</span></button></div></sc-if>
 <sc-if value="{{addOn}}" hint-placeholder-val="{{false}}"><button class="tladd {{addCls}}" onClick="{{addTap}}" aria-label="{{addAria}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><sc-if value="{{addBusy}}" hint-placeholder-val="{{false}}"><canvas data-mk="addl" class="mkfill"></canvas></sc-if></button></sc-if>
@@ -523,11 +523,11 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <sc-if value="{{noCut}}" hint-placeholder-val="{{true}}">
 <div style="height: 72px; border-radius: 14px; background: #1F1F22; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #6E6E73">{{emptyTl}}</div>
 </sc-if>
-<sc-if value="{{hasMusic}}" hint-placeholder-val="{{false}}"><div style="position: relative; height: 56px"><div data-wave="1" onPointerDown="{{headDown}}" onClick="{{musTap}}" role="button" aria-label="Music track" style="touch-action: none; position: absolute; inset: 0; border-radius: 12px; background: #161618; overflow: hidden; cursor: pointer; {{musRing}}"></div>
+<sc-if value="{{hasMusic}}" hint-placeholder-val="{{false}}"><div style="position: relative; height: 56px"><div data-wave="1" onPointerDown="{{headDown}}" onClick="{{musTap}}" role="button" aria-label="Music track" style="touch-action: none; position: absolute; inset: 0; border-radius: 12px; background: #161618; overflow: hidden; cursor: pointer; left: {{musLeft}}; {{musRing}}"></div>
 <sc-if value="{{fadeOn}}" hint-placeholder-val="{{false}}"><div class="mfd" style="width: {{fadeW}}"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C45 0 55 56 100 56V0Z" fill="rgba(18,18,20,.82)"/><path d="M0 1C45 1 55 55 100 55" fill="none" stroke="#F5F5F7" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div></sc-if>
 <button class="mfb" onClick="{{fadeTap}}" aria-label="{{fadeAria}}">{{fadeTxt}}</button></div></sc-if>
 <sc-if value="{{hasGuide}}" hint-placeholder-val="{{false}}"><div style="position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.7); pointer-events: none; z-index: 6; left: {{guideLeft}}"></div></sc-if>
-<div class="phd" onPointerDown="{{headDown}}" style="position: absolute; top: -6px; bottom: 0; width: 44px; margin-left: -22px; z-index: 7; cursor: grab; touch-action: none; left: {{headPct}}"><span style="position: absolute; top: 2px; bottom: -6px; left: 21px; width: 2px; background: #fff; border-radius: 1px; pointer-events: none"></span></div>
+<div class="phd" onPointerDown="{{headDown}}" style="position: absolute; top: -6px; bottom: 0; width: 44px; margin-left: -22px; z-index: 7; cursor: grab; touch-action: none; left: {{headPct}}"><span style="position: absolute; top: 2px; bottom: -6px; left: 21px; width: 2px; background: #fff; border-radius: 1px; pointer-events: none"></span><sc-if value="{{noteOn}}" hint-placeholder-val="{{false}}"><button class="mnote" tabindex="-1" onPointerDown="{{txStop}}" onClick="{{noteTap}}" aria-label="Start music here"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4.9l9.2-1.9c.7-.1 1.4.4 1.4 1.2v11.9a2.9 2.7 0 1 1-2-2.550V8.3L10 9.950v8.150a2.9 2.7 0 1 1-2-2.550V6.6c0-.8.6-1.500 1.4-1.7z" fill="currentColor"/></svg></button></sc-if></div>
 </div>
 </section>
 </sc-if>
@@ -744,7 +744,7 @@ const HINTS = ['Tell Cutline: “open on an outside shot”', 'Tell Cutline: “
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { vm: 100, vc: 100, vf: 80, mfade: 4, msel: false, tx: [], txo: null, txT: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
+    this.state = { vm: 100, vc: 100, vf: 80, mfade: 4, mst: 0, msel: false, tx: [], txo: null, txT: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
     this.init0 = JSON.parse(JSON.stringify(this.state));
   }
   // the clip library is only rebuilt when the clips themselves change (it is read thousands of times a second during playback)
@@ -868,7 +868,7 @@ class Component extends DCLogic {
   projSave(force) {
     const s = this.state; if (s.phase !== 'cut' || s.step !== 'edit' || !(s.user && s.user.length) || s.exp >= 0) return;
     if (!s.pid) { this.setState({ pid: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36) }); return; }
-    const th = this.projThumb(s.pid), dk = [s.pid, s.name, s.user, this.build(), s.fz, s.trans, s.trims, s.swaps, s.drops, s.lens, s.plan, s.zones, s.sfx, s.tc, s.rc, s.look, s.vibe, s.dur, s.aspect, s.bias, s.vm, s.vc, s.vf, s.mfade, s.lg, s.tx, this.logo, this.music, this.needSong, th ? 1 : 0];
+    const th = this.projThumb(s.pid), dk = [s.pid, s.name, s.user, this.build(), s.fz, s.trans, s.trims, s.swaps, s.drops, s.lens, s.plan, s.zones, s.sfx, s.tc, s.rc, s.look, s.vibe, s.dur, s.aspect, s.bias, s.vm, s.vc, s.vf, s.mfade, s.mst, s.lg, s.tx, this.logo, this.music, this.needSong, th ? 1 : 0];
     if (!force && this._sK && dk.every((x, i) => x === this._sK[i])) return;   // nothing changed since the last save
     this._sK = dk; if (this.needSong && !this.needSong.fz && !(this.hist || []).length) return;   // an older save waiting for its song: do not touch it
     this.audioKeep(s.pid);
@@ -1141,7 +1141,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z23 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z24 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1170,9 +1170,9 @@ class Component extends DCLogic {
   }
   // everything that changes the picture; worked out again only when one of these changed
   pvKey() {
-    const s = this.state, segs = this.build(), k = [segs, s.trans, s.look, s.vibe, s.tc, s.rc, s.aspect, this.npOn() ? 'np' : s.vc, this.npMus() ? this.music : 0, s.mfade, s.n >> 4], o = this._pkK;
+    const s = this.state, segs = this.build(), k = [segs, s.trans, s.look, s.vibe, s.tc, s.rc, s.aspect, this.npOn() ? 'np' : s.vc, this.npMus() ? this.music : 0, s.mfade, s.mst, s.n >> 4], o = this._pkK;
     if (o && k.every((x, i) => x === o[i])) return this._pkV;
-    this._pkK = k; const lib = this.lib(); return (this._pkV = JSON.stringify([s.aspect, segs.map(g => [lib[g.clip].src, +g.off.toFixed(3), +g.len.toFixed(3), this.cropY(lib[g.clip]), g.slowM ? g.slowM.id : 0]), this.transList(segs.length), window.CutlineFX && CutlineFX.cfgs, this.npOn() ? 'np' : s.vc, this.npMus() ? [this.music.id = this.music.id || ++this._mid || (this._mid = 1), +this.musicStart().toFixed(3), +this.fadeLen().toFixed(3)] : 0]));
+    this._pkK = k; const lib = this.lib(); return (this._pkV = JSON.stringify([s.aspect, segs.map(g => [lib[g.clip].src, +g.off.toFixed(3), +g.len.toFixed(3), this.cropY(lib[g.clip]), g.slowM ? g.slowM.id : 0]), this.transList(segs.length), window.CutlineFX && CutlineFX.cfgs, this.npOn() ? 'np' : s.vc, this.npMus() ? [this.music.id = this.music.id || ++this._mid || (this._mid = 1), +this.musicStart().toFixed(3), +this.fadeLen().toFixed(3)].concat(this.musAt() > 0 ? [+this.musAt().toFixed(3)] : []) : 0]));
   }
   pvEl() { if (this.npOn()) return this.npEl(); return this.rootEl && this.rootEl.querySelector('video.flm'); }
   pvOk() { const F = this.pv, s = this.state; return !!(F && s.phase === 'cut' && s.step === 'edit' && !s.trim && s.exp < 0 && this.pvSame(F)); }
@@ -1213,9 +1213,9 @@ class Component extends DCLogic {
       if (mus && o.nomus) this._nmBad = mus;   // a file the phone's player cannot read: the page plays it, as before
       this._npBad = 0; this._pvMs = Date.now() - t0; end(''); this.vids();
     };
-    const mus = this.npMus() ? this.music : null, extra = mus ? { music: { offset: this.musicStart(), fade: this.fadeLen() } } : {};
+    const mus = this.npMus() ? this.music : null, song = mus ? this.songFor() : null, extra = mus ? { music: { offset: song.offset, fade: this.fadeLen() } } : {};
     const go = () => { try { el.post('npLoad', Object.assign({ token: tk, t: s.t, shots: this.npShots(segs, true), w: v ? 720 : 1280, h: v ? 1280 : 720, fps }, extra, this.nativeTransitions(segs, fps))); } catch (e) { end(String(e && e.message || e)); } };
-    if (mus && this._nmSent !== mus) (this._nmE && this._nmE.m === mus ? this._nmE.p : this.nativeSendMusic(mus.file)).then(() => { this._nmE = null; this._nmSent = mus; if (this.pvJob === j) { arm(); go(); } }).catch(() => { this._nmE = null; this._nmBad = mus; end(''); }); else { arm(); go(); }
+    if (mus && this._nmSent !== song.key) (this._nmE && this._nmE.m === song.key ? this._nmE.p.then(() => { this._nmSent = song.key; }) : this.songSend(song)).then(() => { this._nmE = null; if (this.pvJob === j) { arm(); go(); } }).catch(() => { this._nmE = null; this._nmBad = mus; end(''); }); else { arm(); go(); }
   }
   pvMake(key) {
     const s = this.state, segs = this.build(), lib = this.lib(), v = s.aspect === 'v', fps = 30, last = segs[segs.length - 1];
@@ -1550,7 +1550,7 @@ class Component extends DCLogic {
   // A tap keeps its own meaning (choose a clip, a transition or the music); cuts are only moved in the larger views, where they can be hit.
   miniDown(e) {
     const T = e.target, s = this.state; if (!T || !T.closest || !this.isMobile() || e.button > 0 || s.trim || s.phase !== 'cut' || this._mini) return;
-    const sec = T.closest('.tlsec'), host = T.closest('.tlin'); if (!sec || !host || sec.classList.contains('cmode') || T.closest('.tlside,.tladd,.tpop,.mfb')) return;
+    const sec = T.closest('.tlsec'), host = T.closest('.tlin'); if (!sec || !host || sec.classList.contains('cmode') || T.closest('.tlside,.tladd,.tpop,.mfb,.mnote')) return;
     const total = this.curTotal || 0; if (!total) return; e.stopPropagation();
     const r = host.getBoundingClientRect(), x0 = e.clientX, id = e.pointerId, line = r.left + (s.t / total) * r.width, grab = Math.abs(x0 - line) < 22 ? line - x0 : 0; let moved = false;
     const go = x => { const t = Math.max(0, Math.min(total - 0.05, ((x + grab - r.left) / r.width) * total)); this.scrubTo(t); };   // the line follows at once, the rest of the screen a few times a second
@@ -1875,11 +1875,11 @@ class Component extends DCLogic {
     this.expCancel = false; this.expLive = false; this.expStage = 'full quality'; this.expBeat = Date.now(); this.lastExpErr = '';
     let left = document.hidden; const onHide = () => { if (document.hidden) left = true; }; document.addEventListener('visibilitychange', onHide);
     this.keepAwake(true); this.setState({ exp: 0, playing: false });
-    if (this.music && this.music.file) job.music = { offset: this.musicStart(), fade: this.fadeLen() }; { const l = this.logoJob(); if (l) job.logo = l; }
+    const song = this.music && this.music.file ? this.songFor() : null; if (song) job.music = { offset: song.offset, fade: this.fadeLen() }; { const l = this.logoJob(); if (l) job.logo = l; }
     const totalT = segs.length ? segs[segs.length - 1].start + segs[segs.length - 1].len : 0;
     Promise.resolve().then(async () => {
       await this.pvStop(); if (this.npOn() && this.pv) this.pvDrop();   // the export gets the phone's video chips to itself
-      if (this.music && this.music.file && !(this._nmSent === this.music && window.CutlineNative.playerMusic)) { await this.nativeSendMusic(this.music.file); this._nmSent = this.music; }
+      if (song && !(this._nmSent === song.key && window.CutlineNative.playerMusic)) { this._nmSent = null; await this.songSend(song); }
       let fx = null; try { fx = await this.renderFx(totalT, segs, false); } catch (e) {}
       if (fx) await this.nativeSendFx(fx);
       job.mix = { music: this.state.vm / 100, clip: this.state.vc / 100, fx: !!fx };
@@ -1895,7 +1895,7 @@ class Component extends DCLogic {
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
       await full; if (this.expCancel) { this.expCancelled(); return; }
-      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z23 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z24 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -2244,7 +2244,7 @@ class Component extends DCLogic {
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
     ['pointerdown', 'touchend', 'click'].forEach(t => window.addEventListener(t, this.unlock, true));
-    try { if (localStorage.getItem('cutline-build') !== 'Z23') { localStorage.setItem('cutline-build', 'Z23'); setTimeout(() => this.say('Cutline updated: build Z23. Tap the time to check playback', 6000), 900); } } catch (e) {}
+    try { if (localStorage.getItem('cutline-build') !== 'Z24') { localStorage.setItem('cutline-build', 'Z24'); setTimeout(() => this.say('Cutline updated: build Z24. Tap the time to check playback', 6000), 900); } } catch (e) {}
     this.lastTickAt = performance.now();
     this.iv = setInterval(() => this.tick(), 24);
     this.onDrag = e => {
@@ -2279,7 +2279,7 @@ class Component extends DCLogic {
     });
   }
   tick() {
-    const s = this.state; if (window.CutlineMark) window.CutlineMark.sync(this);
+    this.noteTick(); const s = this.state; if (window.CutlineMark) window.CutlineMark.sync(this);
     if (s.tpop >= 0) this.placePicker();
     { const hl = (this.hist || []).length; if (this.hl !== undefined && hl > this.hl) this.redoS = []; this.hl = hl; }
     const n = s.n + 1;
@@ -2446,17 +2446,18 @@ class Component extends DCLogic {
   }
   // A song added to a finished cut: the film pauses and the character listens (mw 1) while the song is read and sent to the player.
   // Then the shots move onto the beat (mw 2), and the film starts when the player has the new cut. Nothing waits for the character.
-  async loadMusic(file) {
-    if (!file) return;
+  // at: start the song at this moment of the film. Everything before it stays exactly as it is.
+  async loadMusic(file, at) {
+    if (!file) return; const mid = this.state.phase === 'cut' ? Math.max(0, at === undefined ? this.musAt() : at) : 0;
     const ctx = this.ensureCtx();
     if (!ctx) { this.say('This browser cannot play audio'); return; }
     const s0 = this.state, film = s0.phase === 'cut' && s0.step === 'edit' && !s0.trim && s0.exp < 0, was = s0.playing, gen = this.gen, tk = this._mwT = (this._mwT || 0) + 1;
     this.setState(Object.assign({ musBusy: true }, film ? { mw: 1, playing: false, msel: false, sel: -1, tpop: -1, panel: false } : {}));
     let early = null; const N = window.CutlineNative;
-    if (film && N && N.playerMusic && this.npOn()) { this._nmSent = null; early = this._nmE = { m: null, p: this.nativeSendMusic(file) }; early.p.catch(() => {}); }
+    if (film && !mid && N && N.playerMusic && this.npOn()) { this._nmSent = null; early = this._nmE = { m: null, p: this._nmQ = (this._nmQ || Promise.resolve()).catch(() => {}).then(() => { this._nmSent = null; return this.nativeSendMusic(file); }) }; early.p.catch(() => {}); }
     try {
       const m = await this.decodeSong(file), a = m.a, name = m.name; if (film && gen !== this.gen) return;   // another film was opened meanwhile
-      const ns = this.needSong, before = this.snapH(), hs = this.state, hand = hs.phase === 'cut' && hs.fz && hs.fz.length ? { fz: this.freeze(), trans: this.transList(hs.fz.length) } : null;
+      const ns = this.needSong, before = this.snapH(), hs = this.state, hand = hs.phase === 'cut' && hs.fz && hs.fz.length ? { fz: this.freeze(), trans: this.transList(hs.fz.length) } : null, held = mid ? { fz: this.freeze(), trans: this.transList(this.build().length) } : null;
       if (early) early.m = m;
       this.audioStop(); this.music = m;
       if (ns && this.state.phase === 'cut' && (!ns.name || ns.name === file.name)) {   // the song of a reopened film: the cut stays exactly as it was saved
@@ -2464,16 +2465,18 @@ class Component extends DCLogic {
         this.setState(Object.assign({}, keep, { mus: { name, bpm: Math.round(a.bpm) }, musBusy: false, t: 0, playing: !film, mw: film ? 2 : 0 })); this.say('Song added. Your cut is as you left it.', 4200); if (film) this.mwGo(tk, gen, false); return;
       }
       this.needSong = null;
-      const up = { mus: { name, bpm: Math.round(a.bpm) }, musBusy: false, zones: [] }, cut = this.state.phase === 'cut';
+      const up = { mus: { name, bpm: Math.round(a.bpm) }, musBusy: false, zones: [], mst: mid }, cut = this.state.phase === 'cut';
       if (cut) {
         this.histPush(before);
         Object.assign(up, { fz: null, swaps: {}, trans: null, drops: [], trims: {}, lens: {}, sel: -1, t: 0, playing: !film, mw: film ? 2 : 0 });
         if (hand) Object.assign(up, { fz: this.beatFit(hand.fz, a.period), trans: hand.trans });   // a film edited by hand keeps its shots, order, speed and transitions: only the cuts move onto the beat
+        if (mid) { Object.assign(up, { fz: this.beatFrom(held.fz, a.period, mid), trans: held.trans, t: Math.max(0, mid - 1.5) }); }
         this.lastCur = -1;
       }
       this.setState(Object.assign(up, { mfade: 4, msel: false }));
-      this.say(Math.round(a.bpm) + (cut && hand ? ' BPM found. Your shots stay, the cuts move to the beat' : ' BPM found. Your shots are re-timing to the beat'), film ? 2400 : 4200);
-      if (cut) { if (film) this.mwGo(tk, gen, !hand); else if (!hand) this.queueDirector(1200); }
+      if (mid) this.say('The song starts at ' + Math.floor(mid / 60) + ':' + String(Math.floor(mid % 60)).padStart(2, '0') + '. The cuts after it move to the beat', 3000);
+      else this.say(Math.round(a.bpm) + (cut && hand ? ' BPM found. Your shots stay, the cuts move to the beat' : ' BPM found. Your shots are re-timing to the beat'), film ? 2400 : 4200);
+      if (cut) { if (film) this.mwGo(tk, gen, !hand && !mid); else if (!hand && !mid) this.queueDirector(1200); }
     } catch (e) {
       if (early) await early.p.catch(() => {});   // the next song must not mix with the rest of this one
       if (film && gen !== this.gen) return;
@@ -2496,16 +2499,16 @@ class Component extends DCLogic {
   // the cut stays exactly as it is, only the sound goes
   clearMusic() {
     const fz = this.state.phase === 'cut' ? this.freeze() : null; this.histPush(); this.audioStop(); this.music = null; this.needSong = null;
-    this.setState({ mus: null, musBusy: false, msel: false, fz });
+    this.setState({ mus: null, musBusy: false, msel: false, mst: 0, fz });
     this.lastCur = -1; this.say('Music deleted. Your cut stays the same.');
   }
   // ---- the music fades out at the end of the film ----
   filmLen() { const b = this.build(), l = b[b.length - 1]; return l ? l.start + l.len : 0; }
-  fadeLen() { const f = this.state.mfade; return this.state.mus && f > 0 ? Math.min(f, this.filmLen() * 0.35) : 0; }
+  fadeLen() { const f = this.state.mfade; return this.state.mus && f > 0 ? Math.min(f, Math.max(0, this.filmLen() - this.musAt()) * 0.35) : 0; }
   fadeSet(v) { this.histPush(); this.audioStop(); this.setState({ mfade: v }); this.say(v ? 'The music fades out at the end' : 'No fade, the music plays to the end'); }
   // 1 until the fade starts, then an S-curve down to 0 at the end of the film (or of the song, when that is shorter)
   fadeNode(ctx, at, from) {
-    const g = ctx.createGain(), f = this.fadeLen(), end = Math.min(this.filmLen(), this.music ? this.music.a.seconds - this.musicStart() : 1e9), N = 64; if (!(f > 0.05)) return g;
+    const g = ctx.createGain(), f = this.fadeLen(), end = Math.min(this.filmLen(), this.music ? this.music.a.seconds - this.musOff() : 1e9), N = 64; if (!(f > 0.05)) return g;
     const t0 = Math.max(from, end - f), left = end - t0; if (left < 0.02) { g.gain.value = 0; return g; }
     const c = new Float32Array(N); for (let i = 0; i < N; i++) c[i] = 0.5 + 0.5 * Math.cos(Math.PI * (t0 + left * i / (N - 1) - (end - f)) / f);
     g.gain.setValueCurveAtTime(c, at + t0 - from, left); return g;
@@ -2775,12 +2778,12 @@ class Component extends DCLogic {
   audioSync(t) {
     const m = this.music; if (!m) return; if (this.musNow()) { this.audioStop(); return; }
     const ctx = this.ensureCtx(); if (!ctx) return;
-    const want = this.musicStart() + t;
+    const wait = Math.max(0, this.musAt() - t), want = this.musOff() + t + wait;
     if (this.asrc) { const at = ctx.currentTime - this.aBase - (ctx.outputLatency || 0); if (Math.abs(at - t) <= 0.12) return; this.audioStop(); }
     if (ctx.state !== 'running') return;
     try {
       const src = ctx.createBufferSource(); src.buffer = m.buf; const mg = ctx.createGain(); mg.gain.value = this.state.vm / 100; const fg = this.fadeNode(ctx, ctx.currentTime, t); src.connect(mg); mg.connect(fg); fg.connect(ctx.destination); this.mgain = mg;
-      src.start(0, Math.max(0, Math.min(want, m.buf.duration - 0.05)));
+      src.start(wait ? ctx.currentTime + wait : 0, Math.max(0, Math.min(want, m.buf.duration - 0.05)));
       this.asrc = src; this.aBase = ctx.currentTime - t;
       src.onended = () => { if (this.asrc === src) this.asrc = null; };
     } catch (e) {}
@@ -2840,7 +2843,7 @@ class Component extends DCLogic {
     if (!ev.length && !mus) return null;
     const oc = new OfflineAudioContext(mus || ev.some(e => e.b.numberOfChannels > 1) ? 2 : 1, Math.max(1, Math.ceil(total * SR)), SR), vf = this.state.vf / 100;
     ev.forEach(e => { const src = oc.createBufferSource(), g = oc.createGain(); src.buffer = e.b; g.gain.value = vf; src.connect(g); g.connect(oc.destination); src.start(Math.max(0, e.at), Math.max(0, -e.at)); });
-    if (mus) { const src = oc.createBufferSource(), g = oc.createGain(); src.buffer = mus.buf; g.gain.value = this.state.vm / 100; const fg = this.fadeNode(oc, 0, 0); src.connect(g); g.connect(fg); fg.connect(oc.destination); src.start(0, Math.max(0, Math.min(this.musicStart(), mus.buf.duration - 0.05))); }
+    if (mus) { const src = oc.createBufferSource(), g = oc.createGain(); src.buffer = mus.buf; g.gain.value = this.state.vm / 100; const fg = this.fadeNode(oc, 0, 0); src.connect(g); g.connect(fg); fg.connect(oc.destination); src.start(this.musAt(), Math.max(0, Math.min(this.musicStart(), mus.buf.duration - 0.05))); }
     return oc.startRendering();
   }
   wavBlob(buf) {
@@ -2989,7 +2992,7 @@ class Component extends DCLogic {
     const total = this.curTotal || 1, x0 = e.clientX, before = this.snapH(), fz0 = this.freeze(), cdA = this.lib()[A.clip].dur || 8, cdB = this.lib()[B.clip].dur || 8;
     const lo = Math.min(B.start, Math.max(A.start + 0.4, B.start + B.len - (cdB - 0.05))), hi = Math.max(B.start, Math.min(B.start + B.len - 0.4, A.start + cdA - 0.05));
     let moved = false;
-    const mus = this.music && this.music.a ? this.music.a : null, o = mus ? this.musicStart() : 0;
+    const mus = this.music && this.music.a ? this.music.a : null, o = mus ? this.musOff() : 0;
     const move = ev => {
       if (this.jd || (!moved && Math.abs(ev.clientX - x0) < 5)) return;
       if (!moved) { moved = true; this.rootEl.classList.add('tdrag'); this.setState({ tpop: -1 }); }
@@ -3019,19 +3022,20 @@ class Component extends DCLogic {
   drawWave() {
     const host = this.rootEl && this.rootEl.querySelector('[data-wave]'); const m = this.music && this.music.a;
     if (!host || !m) return;
-    if (host._mAt !== this.mAt || !host._w) { host._mAt = this.mAt; host._w = Math.round(host.clientWidth); host._h = Math.round(host.clientHeight); }   // asking for the size costs a layout: only when it may have changed
+    if (host._mAt !== this.mAt || !host._w) { host._mAt = this.mAt; host._w = Math.round(host.parentElement.clientWidth); host._h = Math.round(host.clientHeight); }   // asking for the size costs a layout: only when it may have changed
     const w = host._w, h = host._h, total = this.curTotal || 1; if (w < 20) return;
-    const o = this.musicStart(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const o = this.musOff(), m0 = this.musAt(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const mini = this.isMobile() && !host.closest('.tzon');   // the whole film on one screen: a calm wave, no beats and no dots
-    const key = [w, h, total.toFixed(2), o.toFixed(2), dpr, m.bpm.toFixed(2), m.first.toFixed(3), (m.kicks || []).length, mini ? 'v4m' : 'v4'].join('|');
+    const key = [w, h, total.toFixed(2), o.toFixed(2), dpr, m.bpm.toFixed(2), m.first.toFixed(3), (m.kicks || []).length, mini ? 'v4m' : 'v4', m0.toFixed(3)].join('|');
     let W = host._wv;
     if (!W) {
       const css = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;', mk = (to) => { const c = document.createElement('canvas'); c.style.cssText = css; to.appendChild(c); return c; };
-      const base = mk(host), box = document.createElement('div'); box.style.cssText = css + 'overflow:hidden;will-change:transform'; host.appendChild(box); const play = mk(box); play.style.willChange = 'transform';
-      W = host._wv = { base, box, play, key: '' };
+      const all = document.createElement('div'); all.style.cssText = css; host.appendChild(all);   // as wide as the whole film; the track itself begins where the song begins
+      const base = mk(all), box = document.createElement('div'); box.style.cssText = css + 'overflow:hidden;will-change:transform'; all.appendChild(box); const play = mk(box); play.style.willChange = 'transform';
+      W = host._wv = { all, base, box, play, key: '' };
     }
     if (W.key !== key) {
-      W.key = key;
+      W.key = key; { const q = Math.min(0.999, m0 / total); W.all.style.left = q ? (-q / (1 - q) * 100).toFixed(4) + '%' : '0'; W.all.style.right = 'auto'; W.all.style.width = (100 / (1 - q)).toFixed(4) + '%'; }
       [W.base, W.play].forEach(c => { c.width = w * dpr; c.height = h * dpr; });
       const gb = W.base.getContext('2d'), gp = W.play.getContext('2d');
       [gb, gp].forEach(g => g.setTransform(dpr, 0, 0, dpr, 0, 0));
@@ -3046,13 +3050,13 @@ class Component extends DCLogic {
       const mid = h / 2 + (mini ? 0 : 2), amp = h / 2 - (mini ? 14 : 11), low = sorted[Math.floor(sorted.length * 0.1)] || 0, span = Math.max(ref - low, ref * 0.3);
       gb.fillStyle = '#5E5E63'; gp.fillStyle = '#F5F5F7';
       for (let i = 0; i < n; i++) {
-        const v = mini ? Math.max(0.12, Math.min(1, 0.3 + 0.7 * (vals[i] - ref + span) / span)) : Math.pow(Math.min(1, vals[i] / ref), 0.8), hh = Math.max(2, v * amp), x = i * (bw + gap) + gap / 2;
+        if (m0 && (i + 0.5) / n * total < m0) continue; const v = mini ? Math.max(0.12, Math.min(1, 0.3 + 0.7 * (vals[i] - ref + span) / span)) : Math.pow(Math.min(1, vals[i] / ref), 0.8), hh = Math.max(2, v * amp), x = i * (bw + gap) + gap / 2;
         [gb, gp].forEach(g => { g.beginPath(); if (g.roundRect) g.roundRect(x, mid - hh, bw, hh * 2, 1.5); else g.rect(x, mid - hh, bw, hh * 2); g.fill(); });
       }
       if (!mini) [gb, gp].forEach(gt => {   // beats and drum hits, on both strips: fewer layers for the phone to stack
-      const k0 = Math.ceil((o - m.first) / m.period - 0.001);
+      const k0 = Math.ceil((o + m0 - m.first) / m.period - 0.001);
       for (let k = k0; m.first + k * m.period < o + total + 0.001; k++) {
-        const tt = m.first + k * m.period - o; if (tt < -0.001) continue;
+        const tt = m.first + k * m.period - o; if (tt < m0 - 0.001) continue;
         const x = Math.round((tt / total) * w) + 0.5, dn = (((k % 4) + 4) % 4) === (m.bar % 4);
         gt.fillStyle = dn ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.4)'; gt.fillRect(x - 0.5, 0, 1, dn ? 9 : 5);
         gt.fillStyle = dn ? 'rgba(10,10,12,0.5)' : 'rgba(10,10,12,0.3)'; gt.fillRect(x - 0.5, dn ? 9 : 5, 1, h - (dn ? 9 : 5));
@@ -3060,7 +3064,7 @@ class Component extends DCLogic {
       }
       const kk = m.kicks || [];
       for (let q = 0; q < kk.length; q++) {
-        const tt = kk[q] - o; if (tt < 0 || tt > total) continue;
+        const tt = kk[q] - o; if (tt < m0 || tt > total) continue;
         const x = (tt / total) * w, big = m.kstr && m.kstr[q] >= m.kbig; if (!big) continue; gt.fillStyle = 'rgba(255,255,255,0.95)'; gt.beginPath(); gt.arc(x, h - 8, big ? 4.4 : 2.2, 0, 6.2832); gt.fill();
         gt.strokeStyle = 'rgba(10,10,12,0.55)'; gt.lineWidth = 1; gt.stroke();
       }
@@ -3077,7 +3081,7 @@ class Component extends DCLogic {
           let hit = false; for (let q = 0; q < m.kicks.length; q++) { if (Math.abs(m.kicks[q] - o - c) < 0.02 && m.kstr[q] >= m.kbig) { hit = true; break; } }
           if (!hit) continue;
           const d = document.createElement('span'); d.className = 'dbounce'; d.style.cssText = 'left:' + ((c / total) * w).toFixed(1) + 'px;top:' + (h - 8) + 'px';
-          host.appendChild(d); setTimeout(() => d.remove(), 600);
+          W.all.appendChild(d); setTimeout(() => d.remove(), 600);
         }
       }
     }
@@ -3087,7 +3091,38 @@ class Component extends DCLogic {
     const s = this.state; if (Date.now() < (this.joyUntil || 0)) return 'm-joy';
     if (s.thinking) return 'm-think'; if (s.phase !== 'cut' || this.directing) return 'm-busy'; return 'm-idle';
   }
-  musicStart() { const m = this.music; if (!m) return 0; const d = this.state.dur; m.sf = m.sf || {}; if (m.sf[d] === undefined) m.sf[d] = CutlineMusic.bestStart(m.a, d); return m.sf[d]; }
+  // mst: the moment in the film where the song starts (0 = from the beginning). musicStart: the place inside the song that plays there, always a strong beat.
+  musAt() { return this.music ? Math.max(0, this.state.mst || 0) : 0; }
+  musicStart() { const m = this.music; if (!m) return 0; const d = Math.max(1, this.state.dur - this.musAt()); m.sf = m.sf || {}; if (m.sf[d] === undefined) m.sf[d] = CutlineMusic.bestStart(m.a, d); return m.sf[d]; }
+  // song time minus film time; below 0 when the song starts later in the film
+  musOff() { return this.musicStart() - this.musAt(); }
+  // a new film length: a song that starts later stays where it is, unless the film would be over by then
+  mstFor(d) { const a = this.musAt(); return a <= d - 3 ? a : Math.round(d * 5) / 10; }
+  // The iPhone's player and export start a song at 0:00. For a later start they get the song with silence in front of it, so no new app version is needed.
+  songFor() {
+    const m = this.music, at = this.musAt(), st = this.musicStart(); if (!(at > 0)) return { key: m, offset: st, file: () => m.file };
+    m.id = m.id || ++this._mid || (this._mid = 1);
+    const span = Math.min(at + m.buf.duration - st, Math.ceil((this.filmLen() + 5) / 15) * 15), key = [m.id, at.toFixed(3), st.toFixed(3), span.toFixed(2)].join('|');
+    return { key, offset: 0, file: () => { if (!this._padF || this._padF.key !== key) this._padF = { key, file: this.padSong(m.buf, at, st, span) }; return this._padF.file; } };
+  }
+  padSong(buf, at, st, span) {
+    const R = buf.sampleRate, C = Math.min(2, buf.numberOfChannels), n = Math.max(1, Math.round(span * R)), a = Math.round(at * R), o = Math.round(st * R), out = new ArrayBuffer(44 + n * C * 2), v = new DataView(out), pcm = new Int16Array(out, 44), W = (p, t) => { for (let i = 0; i < t.length; i++) v.setUint8(p + i, t.charCodeAt(i)); };
+    W(0, 'RIFF'); v.setUint32(4, 36 + n * C * 2, true); W(8, 'WAVE'); W(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, C, true); v.setUint32(24, R, true); v.setUint32(28, R * 2 * C, true); v.setUint16(32, 2 * C, true); v.setUint16(34, 16, true); W(36, 'data'); v.setUint32(40, n * C * 2, true);
+    const soft = Math.round(R * 0.01);   // 10 ms, so the start does not click
+    for (let c = 0; c < C; c++) { const x = buf.getChannelData(c), e = Math.min(n - a, x.length - o); for (let i = 0; i < e; i++) { const y = x[o + i] * (i < soft ? i / soft : 1); pcm[(a + i) * C + c] = (y > 1 ? 1 : y < -1 ? -1 : y) * 32767; } }
+    return new File([out], 'song.wav', { type: 'audio/wav' });
+  }
+  // songs go to the phone one after the other: two at once would mix their pieces
+  songSend(song) {
+    return this._nmQ = (this._nmQ || Promise.resolve()).catch(() => {}).then(async () => { if (this._nmSent === song.key) return; this._nmSent = null; await this.nativeSendMusic(song.file()); this._nmSent = song.key; });
+  }
+  // the note at the foot of the white line: only while the film stands still, and gone as soon as it moves
+  noteTick() {
+    const s = this.state, els = this.rootEl ? this.rootEl.querySelectorAll('.mnote') : []; if (!els.length) { this._noT = undefined; return; }
+    const now = performance.now(), T = this.curTotal || 0, idle = !s.playing && !this._go && !this.tdrag && !(s.sel >= 0) && !(s.tpop >= 0) && !s.panel && !s.msel && !s.lgOpen && !s.lvOpen && !s.txo && !s.dragging && s.exp < 0 && !s.mw && !s.fs && !s.ready && s.t > 0.5 && s.t < T - 1;
+    if (!idle || this._noT !== s.t) { this._noT = idle ? s.t : undefined; this._noAt = now; }
+    const on = idle && now - this._noAt > 450; els.forEach(e => { if (e.classList.contains('on') !== on) { e.classList.toggle('on', on); e.tabIndex = on ? 0 : -1; } });
+  }
   // The shot list. It is worked out once and remembered until something that affects it changes, so playback never pays for it.
   build() {
     const s = this.state, k = [s.user, s.fz, s.dur, s.vibe, s.swaps, s.drops, s.trims, s.lens, s.plan, s.zones, s.bias, this.music, this.qver, this.aiScore, this.qmap, s.slv], o = this._bK;
@@ -3115,6 +3150,16 @@ class Component extends DCLogic {
   }
   freeze() { return this.build().map(g => { const o = { slot: g.slot, clip: g.clip, off: g.slowW ? g.off0 : g.off, len: g.len }, f = g.slow || g.slowW; if (f) o.slow = f; return o; }); }
   beat() { return this.music && this.music.a ? this.music.a.period : 0; }
+  // the same for a song that starts at `at`: shots before it stay, every cut after it lands on a beat of the song
+  beatFrom(fz, P, at) {
+    const lib = this.lib(); let was = 0, now = 0;
+    return fz.map(g => {
+      was += g.len; if (was <= at + 0.001) { now += g.len; return g; }
+      const cd = (lib[g.clip].dur || 8) - 0.05; let e = at + Math.round((was - at) / P) * P; while (e - now < 0.4) e += P; while (this.need(g, e - now) > cd && e - P - now >= 0.4) e -= P;
+      const len = this.need(g, e - now) > cd ? g.len : e - now; now += len;
+      return Object.assign({}, g, { len, off: +Math.max(0, Math.min(g.off, cd - this.need(g, len))).toFixed(3) });
+    });
+  }
   // moves every cut to the nearest beat; a shot never gets longer than its clip allows
   beatFit(fz, P) {
     const lib = this.lib(), min = Math.max(1, Math.ceil(0.4 / P - 1e-6)); let cum = 0, at = 0;
@@ -3165,7 +3210,7 @@ class Component extends DCLogic {
   }
   buildCalc() {
     const s = this.state, lib = this.lib(), N = lib.length;
-    const mus = this.music && this.music.a ? this.music : null, MA = mus ? mus.a : null, P = MA ? MA.period : 0, ms = mus ? this.musicStart() : 0;
+    const mus = this.music && this.music.a ? this.music : null, MA = mus ? mus.a : null, P = MA ? MA.period : 0, ms = mus ? this.musOff() : 0;
     const plan0 = s.plan && s.plan.length ? s.plan : null, zones = s.zones || [];
     const zmul = t => { let m = 1; zones.forEach(z => { if (t >= z.from && t < z.to) m *= z.mul; }); return m; };
     const D = mus ? Math.min(s.dur, Math.max(4, MA.seconds - ms - 0.1)) : s.dur;
@@ -3198,6 +3243,7 @@ class Component extends DCLogic {
         if (lens.length > 3) lens[lens.length - 1] += 0.8;
       }
     }
+    if (P && lens.length && this.musAt()) lens[0] += this.musAt() % P;   // a song that starts later: the cuts follow its beat, not the start of the film
     if (P && MA.kicks && MA.kicks.length > 6 && lens.length > 2) {
       // keep natural shot lengths; nudge a cut onto a big bass hit when one is close (about a beat), otherwise leave it
       const tot = lens.reduce((a, b) => a + b, 0); let prevB = 0, cum = 0; const nl = [];
@@ -3495,7 +3541,7 @@ class Component extends DCLogic {
     if (/\b(shorter|shorten|trim it down)\b/.test(q) || /\b(longer|lengthen|extend)\b/.test(q)) {
       const short = /shorter|shorten|trim it down/.test(q), o = this.lenOpts(), cur = this.fitDur(this.state.dur), i = o.indexOf(cur), nd = short ? o[i - 1] : o[i + 1];
       if (nd === undefined) return short ? 'It is already the shortest option (' + cur + ' s).' : cur + ' s is the longest your footage allows without repeating clips.';
-      this.histPush(); this.lastCur = -1; this.setState({ dur: nd, fz: null, lens: {}, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); return 'Re-cut to ' + nd + ' s.';
+      this.histPush(); this.lastCur = -1; this.setState({ dur: nd, mst: this.mstFor(nd), fz: null, lens: {}, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); return 'Re-cut to ' + nd + ' s.';
     }
     if (/\b(open|start|begin)\b.*\b(wide|outside|establishing|far|exterior)\b/.test(q) || /\b(wide|outside|establishing)\b.*\b(first|opening|open|start)\b/.test(q)) {
       let best = -1; lib.forEach((c, i) => { if (best < 0 || (c.size || 0) < (lib[best].size || 0)) best = i; });
@@ -3555,7 +3601,7 @@ class Component extends DCLogic {
     const end = o.fz && o.fz.length ? o.fz.reduce((a, g) => a + g.len, 0) : o.dur || 0; this.setState(Object.assign(o, { t: Math.max(0, Math.min(this.state.t, end - 0.05)), sel: -1, tpop: -1, txo: null, txT: false }));
     if (held) { this.build(); if (this._bK[0] && held.every(g => this._bK[0][g.clip])) this._bV = held; }   // exactly the cut that was on screen then
   }
-  snap() { const s = this.state; return JSON.parse(JSON.stringify({ fz: s.fz || null, sfx: s.sfx || {}, rc: s.rc || null, tc: s.tc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, aspect: s.aspect, bias: s.bias || 0, mfade: s.mfade, lg: s.lg || null, tx: (s.tx || []).filter(o => (o.str || '').trim()) })); }
+  snap() { const s = this.state; return JSON.parse(JSON.stringify({ fz: s.fz || null, sfx: s.sfx || {}, rc: s.rc || null, tc: s.tc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, aspect: s.aspect, bias: s.bias || 0, mfade: s.mfade, mst: s.mst || 0, lg: s.lg || null, tx: (s.tx || []).filter(o => (o.str || '').trim()) })); }
   async agent(raw) {
     const text = (raw || '').trim();
     if (!text || this.state.thinking) return;
@@ -3608,9 +3654,9 @@ class Component extends DCLogic {
   }
   musicBrief() {
     const m = this.music; if (!m) return 'none';
-    const st = this.musicStart(), a = m.a, total = Math.min(this.state.dur, a.seconds - st), dig = [];
+    const st = this.musOff(), a = m.a, total = Math.min(this.state.dur, a.seconds - st), dig = [];
     for (let t = 0; t < total; t += 1) dig.push(Math.min(9, Math.round(CutlineMusic.energyAt(a, st + t + 0.5) * 9)));
-    return JSON.stringify({ song: m.name, bpm: Math.round(a.bpm), film_starts_at_song_second: +st.toFixed(1), film_seconds: Math.round(total), cuts_are_snapped_to_beats: true, energy_each_second_0_to_9: dig.join('') });
+    return JSON.stringify({ song: m.name, bpm: Math.round(a.bpm), film_starts_at_song_second: +this.musicStart().toFixed(1), music_starts_at_film_second: +this.musAt().toFixed(1), film_seconds: Math.round(total), cuts_are_snapped_to_beats: true, energy_each_second_0_to_9: dig.join('') });
   }
   async askClaude(text, mode) {
     const C = await this.aiContext(); if (!C) return null;
@@ -3619,7 +3665,7 @@ class Component extends DCLogic {
     const segs = this.build(), trans = this.transList(segs.length);
     const cut = segs.map((g, k) => ({ shot: k + 1, clip: g.clip, clip_name: this.nm(g.clip), starts_at: +g.start.toFixed(1), seconds: +g.len.toFixed(1), source_in: +g.off.toFixed(1), source_out: +(g.off + this.need(g)).toFixed(1), framing: g.type, transition_into_shot: k ? trans[k] : 'none' }));
     const hist = (this.chat || []).map(h => 'User: ' + h.u + '\nCutline: ' + h.a).join('\n');
-    const T = Math.round(this.music ? Math.min(s.dur, this.music.a.seconds - this.musicStart()) : s.dur);
+    const T = Math.round(this.music ? Math.min(s.dur, this.music.a.seconds - this.musOff()) : s.dur);
     const styleNote = { Hype: 'fast, punchy, energetic', Cinematic: 'slower pacing with room to breathe', Clean: 'simple, calm, understated' }[s.vibe] || '';
     const head = `${brain}\n\n---\nYou are working inside Cutline, a video editor, and your decisions are applied directly to the real timeline.\nThe attached images are contact sheets of the user's clips: ${imgNote.join('; ')}. Look at them to judge what is really in each clip (outside, building, people, trophy, faces, camera movement) instead of trusting the framing guess, and use the frame times to choose source in and out points.\n`;
     const data = `LIBRARY:\n${JSON.stringify(clips)}\nSETTINGS: style=${s.vibe} (${styleNote}), length=${T}s, format=${s.aspect === 'v' ? '9:16' : '16:9'}\nMUSIC: ${this.musicBrief()}\n`;
@@ -3666,7 +3712,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       const s = this.state, lib = this.lib(), N = lib.length;
       if (Array.isArray(v.scores)) { this.aiScore = {}; v.scores.forEach(r => { const c = Number(r.clip); if (c >= 0 && c < N) this.aiScore[c] = ((+r.story || 0) + (+r.composition || 0) + (+r.emotion || 0) + (+r.technical || 0) + (+r.movement || 0)) / 5; }); }
       const edited = Object.keys(s.swaps).length || s.drops.length || Object.keys(s.trims || {}).length || Object.keys(s.lens || {}).length || (s.fz && s.fz.length);
-      const D = this.music ? Math.min(s.dur, this.music.a.seconds - this.musicStart()) : s.dur;
+      const D = this.music ? Math.min(s.dur, this.music.a.seconds - this.musOff()) : s.dur;
       let out = [];
       (Array.isArray(v.plan) ? v.plan : []).forEach(p => {
         const c = Number(p.clip); if (!(c >= 0 && c < N)) return; if (out.length && out[out.length - 1].clip === c) return;
@@ -3783,7 +3829,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
     const beats = [], wave = [];
     const MM = this.music && this.music.a ? this.music.a : null;
     if (MM && total > 0) {
-      const o = this.musicStart(); const P = MM.period;
+      const o = this.musOff(); const P = MM.period;
       const k0 = Math.ceil((o - MM.first) / P - 0.001);
       for (let k = k0; MM.first + k * P < o + total + 0.001; k++) {
         const tt = MM.first + k * P - o; if (tt < -0.001) continue;
@@ -3818,7 +3864,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z23 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z24 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
@@ -3866,13 +3912,13 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       spds: spd ? [1, 0.5, 0.25].map(f => { const on = (selSeg.slow || selSeg.slowW || 1) === f, no = f === 0.25 && !((this.lib()[selSeg.clip].pfps || 0) >= 50); return { t: f * 100 + '%', sub: f === 1 ? 'Normal' : 'Slow', aria: f === 1 ? 'Normal speed' : f * 100 + '% slow motion', st: on ? 'background: #F5F5F7; color: #121214;' : no ? 'opacity: 0.4;' : '', mst: on ? 'color: #F5F5F7;' : no ? 'opacity: 0.35;' : 'color: #8E8E93;', pick: () => this.slowSet(selSeg.slot, f) }; }) : [],
       selTrim: () => { if (selSeg) this.openTrim(selSeg, s.sel); }, selDone: () => this.setState({ sel: -1, tpop: -1 }),
       noSel: !(selSeg && !s.trim) && !msel, musBar: msel, musDone: () => this.setState({ msel: false }), musDel: () => this.clearMusic(), musTap: () => { if (this.state.trim || this.state.phase !== 'cut') return; this.setState({ msel: !msel, sel: -1, tpop: -1, playing: false }); },
-      musRing: msel ? 'box-shadow: inset 0 0 0 2px #F5F5F7' : '', fadeOn: this.fadeLen() > 0, fadeW: (this.fadeLen() / Math.max(0.1, total) * 100).toFixed(3) + '%', fadeTxt: s.mfade > 0 ? 'Fade out ✕' : '+ Fade out', fadeAria: s.mfade > 0 ? 'Remove the fade at the end of the music' : 'Fade the music out at the end', fadeLbl: s.mfade > 0 ? 'No fade' : 'Fade out', fadeTap: e => { if (e && e.stopPropagation) e.stopPropagation(); this.fadeSet(s.mfade > 0 ? 0 : 4); },
+      musLeft: (Math.min(0.999, this.musAt() / Math.max(0.1, total)) * 100).toFixed(4) + '%', musRing: msel ? 'box-shadow: inset 0 0 0 2px #F5F5F7' : '', fadeOn: this.fadeLen() > 0, fadeW: (this.fadeLen() / Math.max(0.1, total) * 100).toFixed(3) + '%', fadeTxt: s.mfade > 0 ? 'Fade out ✕' : '+ Fade out', fadeAria: s.mfade > 0 ? 'Remove the fade at the end of the music' : 'Fade the music out at the end', fadeLbl: s.mfade > 0 ? 'No fade' : 'Fade out', fadeTap: e => { if (e && e.stopPropagation) e.stopPropagation(); this.fadeSet(s.mfade > 0 ? 0 : 4); },
       txCan: this.txCan(), txNo: !this.txCan(), txBtn: cut && this.txCan(), txTap: () => this.txTap(), txOn: cut && this.txCan() && !s.trim, txOnC: txE ? 'on' : '', txClose: () => this.txEnd(), txIns: [['', 'None', false], ['fade', 'Fade in', true]].concat(!window.CutlineNative || window.CutlineNative.textLetters ? [['up', 'Letters', 'up']] : []).map(x => ({ n: x[1], cls: txE && this.txIn(txE) === x[0] ? 'on' : '', pick: () => { const o = this.txCur(); if (!o) return; this.mvFeel('cut'); this.txSet({ fade: x[2] }); this._txDm = x[0] && (o.str || '').trim() ? { id: o.id, at: performance.now(), len: x[0] === 'up' ? window.CutlineText.letters(o, 1080, 1920).done + 0.1 : 0.6 } : null; } })), txInput: e => this.txWrite(e.target), txBlur: () => this.txBlur(), txStop: e => { if (e && e.stopPropagation) e.stopPropagation(); }, txKeep: e => { if (this.state.txT && e && e.preventDefault) e.preventDefault(); },
       txBoxes: this.txBoxes(), txFonts: txE ? window.CutlineText.FONTS.map(f => ({ n: f.n, cls: txE.font === f.k ? 'on' : '', st: "font-family: '" + window.CutlineText.fam(f.k) + "', sans-serif", pick: () => this.txSet({ font: f.k }) })) : [], txColors: txE ? this.TXC.map(c => ({ aria: c[1], cls: txE.color === c[0] ? 'on' : '', st: 'background: ' + c[0], pick: () => this.txSet({ color: c[0], beat: false }) })) : [],
       txOwnC: txE && !this.TXC.some(c => c[0] === txE.color) ? 'on' : '', txOwnV: txE ? txE.color.toLowerCase() : '#ffffff', txOwnS: 'background: ' + (txE && !this.TXC.some(c => c[0] === txE.color) ? 'radial-gradient(circle, ' + txE.color + ' 0 56%, transparent 58%), ' : '') + 'conic-gradient(#FF3B30, #FFCC00, #34C759, #32ADE6, #5856D6, #FF2D92, #FF3B30)', txOwn: e => { const v = String(e.target.value || '').toUpperCase(); if (/^#[0-9A-F]{6}$/.test(v)) this.txSet({ color: v, beat: false }, 'txcolor'); }, txSize: txE ? txE.size : 100, txSizeSet: e => this.txSet({ size: Number(e.target.value) }, 'txsize'), txCanB: this.txCanB(), txFn: txE && txE.fx !== 'b' ? 'on' : '', txFb: txE && txE.fx === 'b' ? 'on' : '', txFront: () => { this.state.txFix = ''; this.txSet({ fx: 'n' }); }, txBack: () => this.txSet({ fx: 'b' }), txFixOn: this.txFixOn(), txAdd: () => this.txFixSet('add'), txCut: () => this.txFixSet('cut'), txAddC: s.txFix === 'add' ? 'on' : '', txCutC: s.txFix === 'cut' ? 'on' : '', txNote: this.txNote(), txDel: () => this.txDel(),
       canLogo: this.logoCan(), logoBtn: cut && this.logoCan(), lgTap: () => { if (s.phase !== 'cut') { this.say('Your film first, then the logo'); return; } if (this.logo && s.lg) this.setState({ lgOpen: true, tpop: -1, sel: -1, msel: false }); else this.logoAsk(); }, logoChange: () => this.logoAsk(), logoPick: e => { const f = e.target.files && e.target.files[0]; if (f) this.logoAdd(f); e.target.value = ''; }, logoOff: () => { this.histPush(); this.logo = null; this.setState({ lg: null, lgOpen: false }); this.say('Logo removed'); },
-      lgOnC: s.lgOpen && this.logo && s.lg ? 'on' : '', lgClose: () => this.setState({ lgOpen: false }), lgShow: !!(this.logo && s.lg && cut && !s.trim), lgUrl: this.logo ? this.logo.url : '', lgStyle: this.logoCss() + '; opacity: ' + (s.lgOpen && !s.playing ? 1 : this._lpQ || 0), lgRows: this.logoRows(), openAI: () => this.setState(s.panel && s.ptab !== 'tr' ? { panel: false } : { panel: true, ptab: 'ai' }), openTr: () => this.setState(s.panel && s.ptab === 'tr' ? { panel: false } : { panel: true, ptab: 'tr' }), durLabel: s.dur + ' s', cycleDur: () => { const o = this.lenOpts(), d = o[(o.indexOf(this.fitDur(s.dur)) + 1) % o.length]; if (cut) { this.lastCur = -1; this.histPush(); this.setState({ dur: d, fz: null, lens: {}, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); },
-      tzCls: (tzv ? 'tzon tz' + tzv : '') + (s.dur < 30 ? ' tzs' : '') + (this.isMobile() && tzv >= 1 ? ' cmode' : '') + (s.tpop >= 0 ? ' tpo' : '') + (s.mus && !s.musBusy ? ' hasmus' : '') + (sideOn ? ' side' : '') + (s.mw === 2 ? ' mret' : '') + (addOn ? ' hasadd' : ''), addOn, binAdd: cut && !s.trim && !!(s.user && s.user.length), addBusy: !!s.adding, addCls: s.adding ? 'busy' : '', addAria: s.adding ? 'Adding clips' : 'Add clips', addTap: () => this.addAsk(), addPick: e => { const fl = Array.from(e.target.files || []); try { e.target.value = ''; } catch (x) {} this.addMore(fl); }, mwOn: s.mw > 0, sideOn, sideLg: this.logo && s.lg ? 'on' : '', sideMu: s.mus && !s.musBusy ? 'on' : '', sideMusT: s.musBusy ? 'Loading' : 'Music', sideMus: () => { if (s.musBusy) return; if (s.mus) { this.setState({ msel: !msel, sel: -1, tpop: -1, playing: false }); return; } const el = this.rootEl && this.rootEl.querySelector('#musicFile'); if (el) el.click(); }, tzLabel: tzv >= tzMax ? 'Fit' : 'Zoom', tzToggle: () => this.setState({ tz: tzv >= tzMax ? 0 : tzv + 1 }),
+      lgOnC: s.lgOpen && this.logo && s.lg ? 'on' : '', lgClose: () => this.setState({ lgOpen: false }), lgShow: !!(this.logo && s.lg && cut && !s.trim), lgUrl: this.logo ? this.logo.url : '', lgStyle: this.logoCss() + '; opacity: ' + (s.lgOpen && !s.playing ? 1 : this._lpQ || 0), lgRows: this.logoRows(), openAI: () => this.setState(s.panel && s.ptab !== 'tr' ? { panel: false } : { panel: true, ptab: 'ai' }), openTr: () => this.setState(s.panel && s.ptab === 'tr' ? { panel: false } : { panel: true, ptab: 'tr' }), durLabel: s.dur + ' s', cycleDur: () => { const o = this.lenOpts(), d = o[(o.indexOf(this.fitDur(s.dur)) + 1) % o.length]; if (cut) { this.lastCur = -1; this.histPush(); this.setState({ dur: d, mst: this.mstFor(d), fz: null, lens: {}, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); },
+      tzCls: (tzv ? 'tzon tz' + tzv : '') + (s.dur < 30 ? ' tzs' : '') + (this.isMobile() && tzv >= 1 ? ' cmode' : '') + (s.tpop >= 0 ? ' tpo' : '') + (s.mus && !s.musBusy ? ' hasmus' : '') + (sideOn ? ' side' : '') + (s.mw === 2 ? ' mret' : '') + (addOn ? ' hasadd' : ''), addOn, binAdd: cut && !s.trim && !!(s.user && s.user.length), addBusy: !!s.adding, addCls: s.adding ? 'busy' : '', addAria: s.adding ? 'Adding clips' : 'Add clips', addTap: () => this.addAsk(), addPick: e => { const fl = Array.from(e.target.files || []); try { e.target.value = ''; } catch (x) {} this.addMore(fl); }, mwOn: s.mw > 0, sideOn, sideLg: this.logo && s.lg ? 'on' : '', sideMu: s.mus && !s.musBusy ? 'on' : '', sideMusT: s.musBusy ? 'Loading' : 'Music', sideMus: () => { if (s.musBusy) return; if (s.mus) { this.setState({ msel: !msel, sel: -1, tpop: -1, playing: false }); return; } this._musNext = undefined; const el = this.rootEl && this.rootEl.querySelector('#musicFile'); if (el) el.click(); }, tzLabel: tzv >= tzMax ? 'Fit' : 'Zoom', tzToggle: () => this.setState({ tz: tzv >= tzMax ? 0 : tzv + 1 }),
       asmSkip: () => this.finish(),
       isH: s.aspect === 'h', isV: s.aspect === 'v',
       hBtn: seg2(s.aspect === 'h'), vBtn: seg2(s.aspect === 'v'),
@@ -4052,13 +4098,13 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       types: ALL_TYPES.map(t => { const on = cut && segs.some(g => g.type === t); const cu = cut && n && segs[cur].type === t; return { name: t, style: 'font-size: 13px; padding: 7px 12px; border-radius: 16px; white-space: nowrap; ' + (cu ? 'background: #F5F5F7; color: #111; font-weight: 600;' : on ? 'background: #3A3A3C; color: #F5F5F7;' : 'background: #1C1C1E; color: #6E6E73;') }; }),
       tl: s.tl,
       tlMeta: cut ? n + ' shots · ' + s.dur + ' s · ' + s.vibe : asm ? 'Assembling · ' + placed + ' of ' + n : 'Waiting for the AI',
-      durs: this.lenOpts().map(d => ({ label: d + ' s', style: seg2(s.dur === d, 34).replace('font-size: 15px', 'font-size: 14px') + (s.dur === d ? '' : ' background: transparent;'), pick: () => { if (cut) { this.lastCur = -1; this.histPush(); this.setState({ dur: d, fz: null, lens: {}, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); } })),
+      durs: this.lenOpts().map(d => ({ label: d + ' s', style: seg2(s.dur === d, 34).replace('font-size: 15px', 'font-size: 14px') + (s.dur === d ? '' : ' background: transparent;'), pick: () => { if (cut) { this.lastCur = -1; this.histPush(); this.setState({ dur: d, mst: this.mstFor(d), fz: null, lens: {}, trans: null, sel: -1, t: 0, playing: true, swaps: {}, drops: [], plan: null, zones: [], trims: {} }); this.queueDirector(900); this.say('Re-cut to ' + d + ' s' + (this.music ? ', on the beat' : '')); } else if (!asm) this.setState({ dur: d }); } })),
       seek: e => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ t: Math.max(0, Math.min(total - 0.05, ((e.clientX - r.left) / r.width) * total)) }); },
       beats, wave,
-      musicPick: e => { const f = e.target.files && e.target.files[0]; if (f) this.loadMusic(f); e.target.value = ''; },
-      musicClick: () => { const el = this.rootEl && this.rootEl.querySelector('#musicFile'); if (el) el.click(); },
+      musicPick: e => { const f = e.target.files && e.target.files[0]; const at = this._musNext; this._musNext = undefined; if (f) this.loadMusic(f, this.music ? undefined : at || 0); e.target.value = ''; },
+      musicClick: () => { this._musNext = undefined; const el = this.rootEl && this.rootEl.querySelector('#musicFile'); if (el) el.click(); },
       musicOff: () => this.clearMusic(),
-      hasMusic: !!s.mus && !s.musBusy, noMusic: !s.mus || !!s.musBusy,
+      hasMusic: !!s.mus && !s.musBusy, noMusic: !s.mus || !!s.musBusy, noteOn: cut && !s.trim && !s.mus && !s.musBusy && !this.needSong, noteTap: e => { if (e && e.stopPropagation) e.stopPropagation(); if (!this.rootEl.querySelector('.mnote.on')) return; this._musNext = this.state.t; const el = this.rootEl.querySelector('#musicFile'); if (el) el.click(); },
       musicLabel: s.musBusy ? 'Listening…' : 'Add music',
       musicName: s.mus ? s.mus.name : '', musicBpm: s.mus ? s.mus.bpm + ' BPM' : '',
       hasCut: cut || asm, noCut: !(cut || asm),
