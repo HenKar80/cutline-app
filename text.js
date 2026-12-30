@@ -42,19 +42,58 @@ window.CutlineText = (function () {
   function draw(x, o, W, H, color, caret) {
     const b = box(o, W, H), m = b.m, px = b.px, x0 = b.cx + (m.l - m.r) * px / 2, y0 = b.cy - b.h / 2 + m.up * px;
     x.save(); x.font = px + 'px ' + fam(o.font); x.textBaseline = 'alphabetic'; x.fillStyle = color;
-    m.L.forEach((s, i) => { x.textAlign = 'left'; const w = x.measureText(s).width; x.fillText(s, x0 - w / 2, y0 + i * m.lh * px); });
+    if (alone(o)) { x.textAlign = 'left'; letters(o, W, H).all.forEach(l => x.fillText(l.c, l.x, l.y)); } else m.L.forEach((s, i) => { x.textAlign = 'left'; const w = x.measureText(s).width; x.fillText(s, x0 - w / 2, y0 + i * m.lh * px); });
     if (caret !== undefined) {
       const pre = String(o.str || '').slice(0, caret).split('\n'), i = Math.min(pre.length - 1, 3), s = String(o.str || '').split('\n')[i] || '', cxp = x0 - x.measureText(s).width / 2 + x.measureText(pre[i]).width, c = Math.max(2, W / 260);
       x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = c * 2; x.fillRect(cxp + c, y0 + i * m.lh * px - m.up * px, c, m.up * px);
     }
     x.restore(); return b;
   }
+  // Letters: one after the other they rise from below a straight edge, go a little above their place and settle. A pure function of time, the same in the app (Compositor.swift: rise)
+  const s7 = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * x * (35 - 84 * x + 70 * x * x - 20 * x * x * x); };
+  const rise = t => s7(t / 0.86) * 1.1372 - 0.1372 * s7((t - 0.52) / 0.9), ONE = 1.42;   // 0 = hidden below the edge, 1 = in its place
+  const alone = o => o.fade === 'up' && (o.font === 'cav' || o.font === 'pac');
+  const cutUp = s => window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), q => q.segment) : Array.from(s);
+  // every letter with its place (left end and baseline), its line's edge and way, and the second it starts
+  const known = new Map();
+  function letters(o, W, H) {
+    const id = [o.str, o.font, o.size, o.x, o.y, o.fade, W, H, isReady(o.font)].join('|'); let L = known.get(id); if (!L) { L = lay(o, W, H); known.set(id, L); if (known.size > 40) known.delete(known.keys().next().value); } return L;
+  }
+  function lay(o, W, H) {
+    const b = box(o, W, H), m = b.m, px = b.px, x = SMALL, x0 = b.cx + (m.l - m.r) * px / 2, y0 = b.cy - b.h / 2 + m.up * px, k = px / 200, out = []; x.font = '200px ' + fam(o.font); let n = 0;
+    m.L.forEach((s, i) => {
+      const q = x.measureText(s || ' '), up = q.actualBoundingBoxAscent * k, dn = Math.max(0, q.actualBoundingBoxDescent * k), y = y0 + i * m.lh * px; let run = '';
+      const bits = alone(o) ? cutUp(s) : s.split(/(f[fijl]+)/).flatMap(z => /^f[fijl]+$/.test(z) ? [z] : cutUp(z));
+      bits.forEach(c => { run += c; if (!c.trim()) return; out.push({ c, x: x0 - q.width * k / 2 + (x.measureText(run).width - x.measureText(c).width) * k, y, n: n++, edge: y + dn + 0.012 * px, way: up + dn + 0.03 * px }); });
+    });
+    const gap = n > 1 ? Math.min(0.095, 0.6 / (n - 1)) : 0; out.forEach(l => { l.at = l.n * gap; }); return { px, all: out, done: n ? (n - 1) * gap + ONE : 0 };
+  }
+  // how fast the letters come: in a very short shot everything is quicker, so that the text stands for the last 40 %
+  const pace = (o, len) => Math.max(1, letters(o, 1080, 1920).done / Math.max(0.1, 0.6 * len));
+  // draws the text t seconds after its first moment
+  function drawIn(x, o, W, H, color, t) {
+    const L = letters(o, W, H); if (t >= L.done) return draw(x, o, W, H, color);
+    x.save(); x.font = L.px + 'px ' + fam(o.font); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = color;
+    L.all.forEach(l => { const p = rise(t - l.at); if (p <= 0) return; x.save(); x.beginPath(); x.rect(0, -H, W, H + l.edge); x.clip(); x.fillText(l.c, l.x, l.y + (1 - p) * l.way); x.restore(); }); x.restore();
+  }
+  // all letters side by side in one picture, for the app. One letter: middle x, y, width, height in the film, its place in the picture (left, top, right, bottom), start, edge, way. All as fractions, times in seconds
+  function sheet(o, W, H, color) {
+    const L = letters(o, W, H), px = L.px, pad = Math.ceil(px * 0.03) + 2, cells = []; SMALL.font = '200px ' + fam(o.font); let X = 0, Y = 0, row = 0, wide = 0;
+    L.all.forEach(l => {
+      const q = SMALL.measureText(l.c), k = px / 200, a = Math.floor(-q.actualBoundingBoxLeft * k) - pad, r = Math.ceil(q.actualBoundingBoxRight * k) + pad, u = Math.floor(-q.actualBoundingBoxAscent * k) - pad, d = Math.ceil(q.actualBoundingBoxDescent * k) + pad, w = r - a, h = d - u;
+      if (X && X + w > 4000) { X = 0; Y += row; row = 0; } cells.push({ l, a, u, w, h, X, Y }); X += w; row = Math.max(row, h); wide = Math.max(wide, X);
+    });
+    const tall = Y + row; if (!wide || !tall) return null; const f = Math.min(1, 4000 / Math.max(wide, tall)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(wide * f)); c.height = Math.max(1, Math.round(tall * f));
+    const x = c.getContext('2d'); x.scale(c.width / wide, c.height / tall); x.font = px + 'px ' + fam(o.font); x.textBaseline = 'alphabetic'; x.fillStyle = color; const z = v => +v.toFixed(6);
+    const items = cells.map(e => { x.fillText(e.l.c, e.X - e.a, e.Y - e.u); return [(e.l.x + e.a + e.w / 2) / W, (e.l.y + e.u + e.h / 2) / H, e.w / W, e.h / H, e.X / wide, e.Y / tall, (e.X + e.w) / wide, (e.Y + e.h) / tall, e.l.at, e.l.edge / H, e.l.way / H].map(z); });
+    return { cv: c, items, done: z(L.done) };
+  }
   // the text as its own transparent picture, with its place in the film as fractions: middle, width, height
   function picture(o, W, H, color) {
-    const key = [o.str, o.font, o.size, o.x, o.y, W, H, color, isReady(o.font)].join('|'), had = pics.get(key); if (had) return had;
+    const key = [o.str, alone(o), o.font, o.size, o.x, o.y, W, H, color, isReady(o.font)].join('|'), had = pics.get(key); if (had) return had;
     const b = box(o, W, H), pad = Math.ceil(b.px * 0.12) + 2, w = Math.max(2, Math.ceil(b.w + pad * 2)), h = Math.max(2, Math.ceil(b.h + pad * 2)), k = Math.min(1, 4000 / Math.max(w, h)), c = document.createElement('canvas');
     c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d'); x.scale(k, k); x.translate(w / 2 - b.cx, h / 2 - b.cy); draw(x, o, W, H, color);
     const p = { cv: c, x: b.cx / W, y: b.cy / H, w: w / W, h: h / H }; pics.set(key, p); if (pics.size > 40) pics.delete(pics.keys().next().value); return p;
   }
-  return { FONTS: FONTS.map(f => ({ k: f.k, n: f.n })), fam, load, isReady, box, draw, picture };
+  return { FONTS: FONTS.map(f => ({ k: f.k, n: f.n })), fam, load, isReady, box, draw, picture, letters, drawIn, sheet, pace, rise };
 })();
