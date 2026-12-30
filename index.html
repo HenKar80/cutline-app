@@ -695,6 +695,8 @@ const canCut = () => !!(window.CutlineNative ? window.CutlineNative.cutout : win
 const canUse = k => (k.key === 'pop' ? canCut() : k.key === 'dirf' ? canDir() : true);
 const canDir = () => !window.CutlineNative || canCut();   // the older iPhone app cannot draw it
 const NT = k => ((k === 'pop' && !canCut()) || (k === 'dirf' && !canDir()) ? 'flash' : LEGACY_T[k] !== undefined ? LEGACY_T[k] : k);
+// the sound that comes with each transition when it is picked (its standard settings are DEF in fx.js). Straight cut and Light Leak: no sound in the app fits them
+const BEST_SFX = { flick: 'flicker', white: 'flash', dirf: 'flash', pop: 'shutter2', flash: 'shutter2', whip: 'swoosh2', slide: 'swoosh2', ramp: 'swoosh2', speed: 'swoosh2' };
 // settings sheet per transition (rows: o = options, r = [min, max, step])
 const TCTL = {
   ramp: { title: 'Cinematic Zoom Flow', sub: 'The next clip starts too big and settles to its normal size. The old clip can zoom in first.', rows: [{ k: 'zoom', l: 'Old clip zooms in', o: ['Off', 'Subtle', 'Medium', 'Strong'] }, { k: 'land', l: 'Next clip starts at', r: [100, 150, 1], u: '%', d: 0 }, { k: 'speed', l: 'Speed', o: ['Even', 'Smooth', 'Dynamic', 'Aggressive'] }, { k: 'dir', l: 'Direction', o: ['Forward', 'Reverse'] }, { k: 'dur', l: 'Duration', r: [0.3, 1.2, 0.01], u: ' s', d: 2 }, { k: 'blur', l: 'Motion blur', r: [0, 100, 5], u: '%', d: 0 }] },
@@ -2783,6 +2785,12 @@ class Component extends DCLogic {
     const NEW = { shutter: 'camera', click: 'camera', whoosh: 'none', swoosh: 'none', thud: 'none' }, a = this.state.sfx || {}, o = {};
     Object.keys(a).forEach(k => { o[k] = NEW[a[k]] || a[k]; }); if (!o.white) o.white = 'flash'; return o;   // White Flash comes with its own click until another sound (or None) is picked
   }
+  // Picking a transition also picks its sound, but only where nobody chose yet: a sound, or None, that was picked by hand stays. Saved films and Auto mix stay as they are.
+  withSfx(keys) {
+    const L = window.CutlineSFX || [], sfx = Object.assign({}, this.state.sfx || {}); let name = '';
+    [].concat(keys).forEach(k => { const ty = NT(k), b = BEST_SFX[ty], it = b && L.find(x => x.key === b); if (!it) return; this.sfxGet(sfx[ty] || b).catch(() => {}); if (!sfx[ty]) { sfx[ty] = b; name = it.name; } });   // read now, so that the first preview has it in time
+    return { sfx, note: name ? ' · ' + name + ' sound' : '' };
+  }
   // Does a cut in this film make a sound? Then the page's sound stays awake for the whole playback, from the start: on an iPhone each time it falls asleep or wakes up
   // the film's own picture and music stop for a moment, so it must never happen at a cut.
   filmSounds() { const sf = this.sfxMap(); return this.transList(this.build().length).some((x, k) => k > 0 && sf[x] && sf[x] !== 'none'); }
@@ -3708,7 +3716,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
     if (!changed && !lateTrans.length) return false;
     this.histPush(before);
     this.lastCur = -1;
-    this.setState({ fz: recut ? null : fz, swaps: sw, trims: tr, lens: recut ? {} : (this.state.lens || {}), drops, trans, look, vibe, dur, aspect, bias, zones, plan, sel: -1 });
+    this.setState({ sfx: this.withSfx(acts.filter(a => a && (a.op === 'look' || a.op === 'transition')).map(a => String(a.type || ''))).sfx, fz: recut ? null : fz, swaps: sw, trims: tr, lens: recut ? {} : (this.state.lens || {}), drops, trans, look, vibe, dur, aspect, bias, zones, plan, sel: -1 });
     setTimeout(() => {
       const nsegs = this.build(); let t = nsegs.length ? 0 : 0, sel = -1;
       if (lateTrans.length) { const arr = this.transList(nsegs.length).slice(); for (const a of lateTrans) { const k = (Number(a.shot) | 0) - 1; const ty = String(a.type || ''); if (k >= 1 && k < arr.length && /^(punch|whip|slide|mask|flash|white|ramp|glitch|leak|speed|cut)$/.test(ty)) { arr[k] = NT(ty); if (focus < 0) { t = nsegs[k].start; sel = k; } } } this.setState({ trans: arr }); }
@@ -4006,14 +4014,15 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         on: (s.scope === 'one' ? cut && trans[target] === k.key : this.lookOf() === k.key) ? 'on' : '',
         isCut: k.key === 'cut', isAuto: k.key === 'auto', isRamp: k.key === 'ramp', isSpeed: k.key === 'speed', useImg: ['slide', 'pop', 'dirf', 'flick', 'white'].indexOf(k.key) >= 0, img: ['slide', 'pop', 'dirf', 'flick', 'white'].indexOf(k.key) >= 0 ? tiUri(k.key, (s.scope === 'one' ? cut && trans[target] === k.key : this.lookOf() === k.key) ? '#111111' : '#F5F5F7') : '', isFlash: k.key === 'flash', isWhip: k.key === 'whip', isPunch: k.key === 'punch', isLeak: k.key === 'leak', isGlitch: k.key === 'glitch',
         pick: () => {
+          const snd = this.withSfx(k.key);
           if (s.scope === 'one') {
             if (!cut) { this.say('Wait for the cut, then change a transition'); return; }
             this.histPush(); const a = trans.slice(); a[target] = k.key === 'auto' ? 'cut' : k.key;
-            this.setState({ trans: a, sel: target, t: Math.max(0, segs[target].start - 0.6), playing: true });
-            this.say(k.name + ' before shot ' + (target + 1) + ' only');
+            this.setState({ trans: a, sfx: snd.sfx, sel: target, t: Math.max(0, segs[target].start - 0.6), playing: true });
+            this.say(k.name + ' before shot ' + (target + 1) + ' only' + snd.note);
           } else {
-            if (cut) this.histPush(); this.setState({ look: k.key, trans: null, t: cut && segs[1] ? Math.max(0, segs[1].start - 0.6) : s.t, playing: true });
-            this.say(k.key === 'auto' ? 'Auto mix: varied transitions' : k.name + ' on every cut');
+            if (cut) this.histPush(); this.setState({ look: k.key, sfx: snd.sfx, trans: null, t: cut && segs[1] ? Math.max(0, segs[1].start - 0.6) : s.t, playing: true });
+            this.say(k.key === 'auto' ? 'Auto mix: varied transitions' : k.name + ' on every cut' + snd.note);
           }
         }
       })),
@@ -4049,7 +4058,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
         const kk = KIT.find(x => x.key === tr);
         const open = s.tpop === i1, flash = s.tflash === i1;
         const near = (g.start / total) < 0.12 ? 'left: -8px; transform: none;' : (g.start / total) > 0.88 ? 'right: -8px; left: auto; transform: none;' : 'left: 50%; transform: translateX(-50%);';
-        const choose = key => e => { if (e && e.stopPropagation) e.stopPropagation(); if (trans[i1] === key && TCTL[key] && s.tpop >= 0) { this.rcK = i1; this.rcT = key; this.setState({ rcOpen: true, tpop: -1 }); this.rcPlay(); return; } if (trans[i1] !== key) this.histPush(); const a = trans.slice(); a[i1] = key; clearTimeout(this.tflT); this.setState({ trans: a, tpop: -1, tflash: i1, sel: i1, t: Math.max(0, segs[i1].start - 0.6), playing: true }); this.tflT = setTimeout(() => this.setState({ tflash: -1 }), 700); this.say((KIT.find(x => x.key === key) || {}).name + ' before shot ' + (i1 + 1)); };
+        const choose = key => e => { if (e && e.stopPropagation) e.stopPropagation(); if (trans[i1] === key && TCTL[key] && s.tpop >= 0) { this.rcK = i1; this.rcT = key; this.setState({ rcOpen: true, tpop: -1 }); this.rcPlay(); return; } if (trans[i1] !== key) this.histPush(); const a = trans.slice(), snd = this.withSfx(key); a[i1] = key; clearTimeout(this.tflT); this.setState({ trans: a, sfx: snd.sfx, tpop: -1, tflash: i1, sel: i1, t: Math.max(0, segs[i1].start - 0.6), playing: true }); this.tflT = setTimeout(() => this.setState({ tflash: -1 }), 700); this.say((KIT.find(x => x.key === key) || {}).name + ' before shot ' + (i1 + 1) + snd.note); };
         return {
           num: i1 + 1, name: kk ? kk.name : 'Straight cut',
           wrap: 'position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: flex; align-items: center; justify-content: center; z-index: ' + (open ? 8 : 4) + '; ' + (s.tpop >= 0 && !open ? 'opacity: 0.28;' : '') + ' left: ' + (g.start / total) * 100 + '%; cursor: pointer;',
