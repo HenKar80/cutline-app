@@ -511,7 +511,6 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <span style="position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0) 55%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12)"></span>
 <sc-if value="{{g.tx}}" hint-placeholder-val="{{false}}"><span class="txm" role="img" aria-label="Has text"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4h12.800c.9 0 1.600.7 1.600 1.600v2.300a1.200 1.200 0 0 1-2.400 0V6.500h-4.200v11.100h1.700a1.200 1.200 0 0 1 0 2.400H8.900a1.200 1.200 0 0 1 0-2.400h1.700V6.500H6.400v1.400a1.200 1.200 0 0 1-2.400 0V5.600C4 4.700 4.700 4 5.600 4z" fill="currentColor"/></svg></span></sc-if>
 <sc-if value="{{g.doze}}" hint-placeholder-val="{{false}}"><span class="mkdz" role="img" aria-label="Making slow motion"><canvas data-mk="doze" class="mkfill"></canvas></span></sc-if>
-<span class="stype" style="position: absolute; left: 10px; top: 8px; right: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; text-transform: uppercase">{{g.type}}</span>
 </button>
 </sc-for>
 <sc-for list="{{marks}}" as="x" hint-placeholder-count="7"><div class="tmk" onPointerDown="{{x.down}}" onPointerEnter="{{x.enter}}" onPointerLeave="{{x.leave}}" onClick="{{x.tap}}" aria-label="Transition before shot {{x.num}}: {{x.name}}" style="{{x.wrap}}">
@@ -857,7 +856,7 @@ class Component extends DCLogic {
   }
   projPayload() {
     const s = this.state, snap = this.snap(), ns = this.needSong; snap.fz = this.freeze();
-    return { v: 2, id: s.pid, name: s.name, snap, snd: { vm: s.vm, vc: s.vc, vf: s.vf }, hadMusic: !!s.mus || !!ns, song: this.music && this.music.file ? this.music.file.name : ns ? ns.name : '', user: (s.user || []).map(c => ({ name: c.name, meta: c.meta, asp: c.asp, fy: c.fy, size: c.size, dur: c.dur, score: c.score, q: c.q, mo: c.mo, ps: c.ps, cand: c.cand, rr: c.rr, reason: c.reason, pfps: c.pfps, prot: c.prot, pw: c.pw, ph: c.ph, pcodec: c.pcodec, fn: c.fn, t: c.t, fsize: c.file ? c.file.size : (c.fsize || 0), asset: c.asset || null, broken: !!c.broken })) };
+    return { v: 2, id: s.pid, name: s.name, snap, snd: { vm: s.vm, vc: s.vc, vf: s.vf }, hadMusic: !!s.mus || !!ns, song: this.music && this.music.file ? this.music.file.name : ns ? ns.name : '', user: (s.user || []).map(c => ({ name: c.name, meta: c.meta, asp: c.asp, fy: c.fy, size: c.size, dur: c.dur, score: c.score, q: c.q, mo: c.mo, ps: c.ps, cand: c.cand, rr: c.rr, reason: c.reason, pfps: c.pfps, prot: c.prot, pw: c.pw, ph: c.ph, pcodec: c.pcodec, fn: c.fn, t: c.t, fsize: c.file ? c.file.size : (c.fsize || 0), asset: c.asset || null, cid: (c.orig || '').split('/clip/')[1] || '', broken: !!c.broken })) };
   }
   projThumb(pid) {
     this.thumbs = this.thumbs || {}; if (this.thumbs[pid] !== undefined) return this.thumbs[pid];
@@ -904,6 +903,7 @@ class Component extends DCLogic {
       return Object.assign({}, c, { file: null, src: '', broken: true, missing: true });
     });
     const miss = user.filter(u => u.missing).map(u => u.name);
+    this.txMoved(p, user);
     (this.state.user || []).forEach(u => { try { URL.revokeObjectURL(u.src); } catch (e) {} });
     if (user.every(u => u.missing)) { this.say('None of those clips matched this project. Pick the same clips you used before.'); return; }
     this.gen = (this.gen || 0) + 1; this.stats = {}; this.pending = 0; this.active = 0; this.queue = []; this.fmap = {}; this.fq = []; this.qmap = {}; this.hist = []; this.redoS = []; this.lastCur = -1; this.stillOk = {}; this.lastSig = null; this._sK = null;
@@ -2606,9 +2606,18 @@ class Component extends DCLogic {
     return { texts, follow };
   }
   // which stretch of which clip a person has to be followed in
+  // a slow shot is a file of its own, which is made anew: this name stays the same
+  txKey(g) { return g.slow && g.slowM ? this.slowKey(g) : ''; }
+  // the tapped subject of a text and its corrections belong to one clip, and only while the shot still shows that clip
+  txMine(o, g, id) { const w = o.who; return w && (w.clip === id || (w.key && w.key === this.txKey(g))) ? w : null; }
+  // every clip gets a new id when a film is opened again: the taps move along
+  txMoved(p, user) {
+    const to = {}; p.user.forEach((c, i) => { const n = (user[i].orig || '').split('/clip/')[1]; if (c.cid && n) to[c.cid] = n; });
+    if (p.snap && p.snap.tx) p.snap.tx = p.snap.tx.map(o => { const w = o.who; if (!w) return o; const k = (w.key || '').split('|'), n = Object.assign({}, w, to[w.clip] ? { clip: to[w.clip] } : {}); if (to[k[0]]) n.key = [to[k[0]]].concat(k.slice(1)).join('|'); return Object.assign({}, o, { who: n }); });
+  }
   txWho(p) {
     const segs = this.build(), g = segs[p.i], tr = this.transList(segs.length), m = g.slow && g.slowM, at = t => m ? m.head + (t - g.start) : this.srcAt(segs, tr, p.i, t), id = m ? m.id : (this.lib()[g.clip].orig || '').split('/clip/')[1]; if (!id) return null;
-    const a = at(p.span[0]), b = at(p.span[1]), W = p.o.who && p.o.who.clip === id ? p.o.who : null, sp = W && W.at, fx = window.CutlineNative && window.CutlineNative.textFix && W || {}, ad = fx.add || [], cu = fx.cut || [];
+    const a = at(p.span[0]), b = at(p.span[1]), W = this.txMine(p.o, g, id), sp = W && W.at, fx = window.CutlineNative && window.CutlineNative.textFix && W || {}, ad = fx.add || [], cu = fx.cut || [];
     return Object.assign({ name: [id, p.o.slot, sp ? sp.join(',') : ''].concat(ad.length ? ['+' + ad.join(';')] : [], cu.length ? ['-' + cu.join(';')] : []).join('|'), id, from: +Math.min(a, b).toFixed(3), to: +Math.max(a, b).toFixed(3) }, sp ? { spot: sp } : {}, ad.length ? { add: ad } : {}, cu.length ? { cut: cu } : {});
   }
   // how the last search went. The parts run side by side, so they are more than the total
@@ -2729,10 +2738,10 @@ class Component extends DCLogic {
     const r = f.getBoundingClientRect(), segs = this.build(), g = segs[p.i], c = this.lib()[g.clip], F = this.state.aspect === 'v' ? 9 / 16 : 16 / 9, A = c.asp || F, w = this.txWho(p); let x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (!w) return true; if (this.txNow(p) === null) { this.lastCur = -1; this.setState({ playing: false, t: Math.min(p.calm[1], p.calm[0] + 0.05) }); return true; }   // the picture is still moving here: first to where the shot stands still
     if (A < F) { const h = A / F; y = 0.5 + (y - 0.5) * h + this.cropY(c) * (1 - h) / 2; } else x = 0.5 + (x - 0.5) * F / A;
     const m = g.slow && g.slowM, at = m ? m.head + (this.state.t - g.start) : this.srcAt(segs, this.transList(segs.length), p.i, this.state.t); this.mvFeel('cut');
-    const q = [+x.toFixed(3), +y.toFixed(3), +at.toFixed(3)], k = this.state.txFix, was = o.who && o.who.clip === w.id ? o.who : { clip: w.id };
+    const q = [+x.toFixed(3), +y.toFixed(3), +at.toFixed(3)], k = this.state.txFix, ky = this.txKey(g), me = Object.assign({ clip: w.id }, ky ? { key: ky } : {}), was = this.txMine(o, g, w.id) || me;
     // a correction keeps the subject. A tap takes back an opposite one on the same place, and five of each kind are enough
-    if (k) { const far = z => Math.hypot(z[0] - q[0], z[1] - q[1]) > 0.03 || Math.abs(z[2] - q[2]) > 0.05, n = { add: (was.add || []).filter(far), cut: (was.cut || []).filter(far) }; n[k] = n[k].concat([q]).slice(-5); this._glK = ''; this.txSet({ who: Object.assign({}, was, n) }); return true; }
-    this.txSet({ who: { clip: w.id, at: q } }); return true;
+    if (k) { const far = z => Math.hypot(z[0] - q[0], z[1] - q[1]) > 0.03 || Math.abs(z[2] - q[2]) > 0.05, n = { add: (was.add || []).filter(far), cut: (was.cut || []).filter(far) }; n[k] = n[k].concat([q]).slice(-5); this._glK = ''; this.txSet({ who: Object.assign({}, was, me, n) }); return true; }
+    this.txSet({ who: Object.assign(me, { at: q }) }); return true;
   }
   // moving a text: it clicks to the middle, the thirds and the edges, with a thin line and a small tap in the hand
   txDown(id, e) {
