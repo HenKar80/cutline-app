@@ -31,7 +31,7 @@
       self.dec.set(key, cv);
       while (self.dec.size > self.keep) { var k0 = self.dec.keys().next().value; self.pool.push(self.dec.get(k0)); self.dec.delete(k0); }
       done();
-    }, done);
+    }, function () { c.j[i] = undefined; self.bytes -= rec.b.size; done(); });   // the picture is gone from memory: it is made again
   };
   // first run of missing frames in a stretch of a clip
   Store.prototype.missing = function (src, a, b) {

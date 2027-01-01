@@ -2041,7 +2041,14 @@ class Component extends DCLogic {
     });
   }
   // sends the song file to the native side in chunks (it is trimmed and mixed there)
+  async fileBack(file) {
+    try { await file.slice(0, 1).arrayBuffer(); return file; } catch (e) {}
+    if (this._padF && this._padF.file === file) { this._padF = null; return this.songFor().file(); }
+    const m = this.music, pid = this.state.pid, f = m && m.file === file && pid ? await this.audioLoad(pid, 'song') : null; if (!f) return file;
+    m.file = f; (this._akS = this._akS || {})[pid + ':song'] = f; return f;
+  }
   async nativeSendMusic(file) {
+    file = await this.fileBack(file);
     const CH = 3 * 512 * 1024, n = Math.max(1, Math.ceil(file.size / CH)), ext = ((file.name || '').match(/\.([A-Za-z0-9]+)$/) || [0, 'm4a'])[1];
     for (let i = 0; i < n; i++) {
       const part = file.slice(i * CH, Math.min(file.size, (i + 1) * CH));
