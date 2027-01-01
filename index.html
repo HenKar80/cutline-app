@@ -1233,7 +1233,7 @@ class Component extends DCLogic {
   // keeps the picture of the iPhone's player exactly behind the player window of the page
   npRect() {
     const N = this._np; if (!N) return; const f = this.rootEl && this.rootEl.querySelector('[data-frame]'), show = N.disp === 'block' && !!f;
-    if (show) { const b = f.getBoundingClientRect(), k = [b.left, b.top, b.width, b.height].map(x => Math.round(x * 10) / 10), q = k.join(); if (q !== N.key) { N.key = q; N.post('npRect', { x: k[0], y: k[1], w: k[2], h: k[3], r: parseFloat(getComputedStyle(f).borderTopLeftRadius) || 0, show: true }); } N.offAt = 0; N.vis = true; }
+    if (show) { const b = f.getBoundingClientRect(), k = [b.left, b.top, b.width, b.height].map(x => Math.round(x * 10) / 10), q = k.join(); if (q !== N.key) { N.key = q; N.post('npRect', { x: k[0], y: k[1], w: k[2], h: k[3], r: Math.round((parseFloat(getComputedStyle(f).borderTopLeftRadius) || 0) * b.width / (f.offsetWidth || b.width || 1) * 10) / 10, show: true }); } N.offAt = 0; N.vis = true; }
     else if (N.vis) { if (!N.offAt) N.offAt = performance.now(); else if (performance.now() - N.offAt > 60) { N.vis = false; N.offAt = 0; N.post('npRect', { x: 0, y: 0, w: 1, h: 1, r: 0, show: false }); } }
   }
   // "Playback check": tap the time. Says how the timeline is being played and how smooth it really was on this phone.
@@ -3161,10 +3161,10 @@ class Component extends DCLogic {
     if (u && u.src) { const v = sc.v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.style.cssText = this.cropCss(this.lib()[i]); v.addEventListener('loadeddata', () => { if (this.sc === sc) pk.classList.add('vid', 'on'); }); v.src = u.src; pk.appendChild(v); }
     const go = now => {
       if (this.sc !== sc) return; const v = sc.v, ok = v && v.readyState >= 2 && v.duration > 0;
-      if (!pk.classList.contains('on') && now - sc.t00 > 600 && sc.box.style.display !== 'none') pk.classList.add('on');
+      if (!pk.classList.contains('on') && now - sc.t00 > 600) pk.classList.add('on');   // at least the clip's own still picture, should the video not open
       if (sc.auto) {
         if (ok) { if (v.paused && !v.ended && !sc.started) { sc.started = true; v.play().catch(() => {}); } sc.cur = sc.target = Math.min(1, v.currentTime / v.duration); if (v.ended || v.currentTime >= 6) { this.scrubEnd(); return; } }
-        if (!sc.started && now - sc.t00 > 6000 || now - sc.t00 > 14000) { this.scrubEnd(); return; }
+        if (!sc.started && now - sc.t00 > 4000 || now - sc.t00 > 14000) { this.scrubEnd(); return; }
       } else if (ok && !v.seeking) { const t = Math.min(v.duration - 0.05, sc.cur * v.duration); if (Math.abs(v.currentTime - t) > 0.03) v.currentTime = t; }
       sc.fill.style.width = (sc.cur * 100).toFixed(1) + '%'; requestAnimationFrame(go);
     }; requestAnimationFrame(go); return sc;
