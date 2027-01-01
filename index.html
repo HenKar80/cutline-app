@@ -3242,6 +3242,7 @@ class Component extends DCLogic {
     if (u && u.src) { const v = sc.v = this.keepV('_bpV'); v.style.cssText = this.cropCss(this.lib()[i]); v.onloadeddata = () => { if (this.sc === sc) pk.classList.add('vid', 'on'); }; v.src = u.src; pk.appendChild(v); }
     const go = now => {
       if (this.sc !== sc) return; const v = sc.v, ok = v && v.readyState >= 2 && v.duration > 0;
+      if (v && v.readyState < 2 && !sc.ld && now - sc.t00 > 350) { sc.ld = true; v.load(); }   // the iPhone sometimes never opens it the first time
       if (!pk.classList.contains('on') && now - sc.t00 > 600) pk.classList.add('on');   // at least the clip's own still picture, should the video not open
       if (sc.auto) {
         if (ok) { if (v.paused && !v.ended && !sc.started) { sc.started = true; v.play().catch(() => {}); } sc.cur = sc.target = Math.min(1, v.currentTime / v.duration); if (v.ended || v.currentTime >= 6) { this.scrubEnd(); return; } }
