@@ -772,7 +772,7 @@ const HINTS = ['Tell Cutline: “open on an outside shot”', 'Tell Cutline: “
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { vm: 100, vc: 100, vf: 80, mfade: 4, mst: 0, msel: false, tx: [], txo: null, txT: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, all: false, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
+    this.state = { vm: 50, vc: 0, vf: 80, mfade: 4, mst: 0, msel: false, tx: [], txo: null, txT: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, all: false, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
     this.init0 = JSON.parse(JSON.stringify(this.state));
   }
   // the clip library is only rebuilt when the clips themselves change (it is read thousands of times a second during playback)
@@ -932,7 +932,7 @@ class Component extends DCLogic {
     // the pictures are unpacked before the screen changes, so that no empty box flashes by (0.2 s at most)
     const g = (p.snap.fz || [])[0], c = g && user[g.clip], u = c && (this.stillOf(p, pics) || (this.pics || [])[g.clip]), h = document.documentElement, first = (p.snap.fz || []).slice(0, 8).map(x => (this.pics || [])[x.clip]).concat([u]).filter(Boolean);
     await Promise.race([Promise.all(first.map(x => { const im = new Image(); im.src = x; return im.decode ? im.decode().catch(() => {}) : null; })), new Promise(z => setTimeout(z, 200))]); if (this._opn !== o) return;
-    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || {}, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: p.hadMusic ? { name: '', bpm: 0 } : null, musBusy: !!p.hadMusic }));
+    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || { vm: 100, vc: 100, vf: 80 }, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: p.hadMusic ? { name: '', bpm: 0 } : null, musBusy: !!p.hadMusic }));
         if (u) { h.style.setProperty('--stl', 'url(' + u + ')'); h.style.setProperty('--stly', (50 + 50 * this.cropY(this.lib()[g.clip])).toFixed(1) + '%'); h.classList.add('stl'); }
     o.ms.show = performance.now() - o.t0;
     // the logo still leads out; every other touch waits for the clips
@@ -1006,7 +1006,7 @@ class Component extends DCLogic {
     if (Object.values((p.snap && p.snap.sfx) || {}).indexOf('mine') >= 0) { const f = await this.audioLoad(p.id, 'mine'); if (f) { try { mine = await this.decodeSfx(f); } catch (e) {} } }
     let logo = null; if (p.snap && p.snap.lg) { const f = await this.audioLoad(p.id, 'logo'); if (f) { try { logo = await this.logoRead(f); } catch (e) {} } if (!logo) p.snap.lg = null; }
     this._still = await still; if (this.openP !== p) return false; this._stD = this._still ? { k: sk, u: this._still } : null; if (this._opn) this.openEnd(); this.picsBack(user, pics); this.audioStop(); this.music = music; this.logo = logo; if (mine) this.mySfx = mine; this._akS = {}; if (music) this._akS[p.id + ':song'] = music.file; if (mine) this._akS[p.id + ':mine'] = mine.file; if (logo) this._akS[p.id + ':logo'] = logo.file;
-    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || {}, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: music ? { name: music.name, bpm: Math.round(music.a.bpm) } : null, musBusy: false }));
+    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || { vm: 100, vc: 100, vf: 80 }, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: music ? { name: music.name, bpm: Math.round(music.a.bpm) } : null, musBusy: false }));
     this.probeLater = null; this.openPlay();
     const msg = (miss.length ? miss.length + ' clip' + (miss.length > 1 ? 's' : '') + ' not found and skipped: ' + miss.slice(0, 3).join(', ') + (miss.length > 3 ? '…' : '') + '. ' : '') + (this.needSong ? 'The song was not saved with this film. Add ' + (p.song ? '“' + p.song + '”' : 'the same song') + ' again and your cut stays as it was.' : '');
     this.say(msg || 'Your film is back', msg ? 8000 : 1600); return true;
