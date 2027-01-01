@@ -256,6 +256,25 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 @media (max-width:900px) and (min-height:701px){.tlsec:not(.cmode):not(.hasmus) .phd:has(.mnote)>span:first-child{bottom:calc(-12px - env(safe-area-inset-bottom)*.7)!important}}
 @media (max-width:900px) and (max-height:700px){.phd .mnote{display:none}}
 @media (min-width:901px){.tlsec:not(.hasmus):has(.mnote){height:216px!important}.cph{height:0!important;overflow:hidden}.phd:has(.mnote)>span:first-child{bottom:-20px!important}}
+@media (max-width:900px){
+.root.binr .lbin{display:flex!important;position:fixed;left:0;top:var(--bt,90px);height:var(--bh,300px);width:var(--bw,130px)!important;box-sizing:border-box;padding:0 8px 0 14px;gap:12px!important;overflow:hidden!important;z-index:6;transform:translate3d(-105%,0,0);opacity:0;will-change:transform,opacity;transition:transform var(--bm),opacity .4s linear .06s}
+:root{--bm:.64s cubic-bezier(.6,0,.12,1)}.root.bino .lbin{transform:none;opacity:1}.root.binr .pl:not(.fs) [data-frame]{will-change:transform}
+.root.binr .lgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start;gap:8px!important;flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 14px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent)}
+.root.binr .bincard{touch-action:pan-y;transition:opacity .2s}.bincard:hover{transform:none}.bincard .th>span{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.bincard .th>*{pointer-events:none}
+.root.binr .bincard .th{aspect-ratio:16/9!important;border-radius:10px!important}.root.binr .bincard .th>svg{right:5px!important;bottom:5px!important;width:12px;height:12px}.bincard.pk .th::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #F5F5F7}.bincard.lift{opacity:.35}
+.binf button{font-size:12px!important;white-space:nowrap;padding:0!important}.binf button:last-child{flex:2!important}
+.root.binr .binadd{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border:0;border-radius:10px;padding:0;background:rgba(255,255,255,.045);color:#8E8E93}.binadd:active{background:rgba(255,255,255,.1)}
+.pl:not(.fs) [data-frame]{transition:transform var(--bm)}.pl.fs [data-frame],.pl.fsj [data-frame]{transition:none}
+.root.bino .pl:not(.fs) [data-frame]{transform:translate3d(var(--bx,0px),0,0) scale(var(--bk,1))}
+.bintab{display:block;position:fixed;left:0;top:calc(var(--bt,90px) + var(--by,150px) - 32px);width:48px;height:64px;padding:0;border:0;background:none;z-index:7;transition:transform var(--bm);touch-action:none}
+.bintab i{position:absolute;left:0;top:calc(32px - var(--bz,40px)/2);width:37px;height:var(--bz,40px);box-sizing:border-box;padding-right:2px;border-radius:0 20px 20px 0;background:#18181A;color:#6E6E73;display:flex;align-items:center;justify-content:center;transition:color .2s}.bintab:active i{color:#A1A1A6}
+.root.bino .bintab{transform:translate3d(-110%,0,0);pointer-events:none}
+.root.binr .binf{margin-right:42px}.root.binr .toastc{top:calc(var(--bt,90px) + var(--bh,300px) - 52px)!important;pointer-events:none}.root.binr .binx{display:flex;position:absolute;right:8px;top:0;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#1C1C1E;color:#8E8E93;align-items:center;justify-content:center}.binx::after{content:"";position:absolute;inset:-6px}.binx:active{color:#F5F5F7}
+.binx svg{transform:rotate(-90deg);transition:transform .5s var(--ease-fs) .16s}.binx path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .34s var(--ease-fs) .2s}.binx path+path{transition-delay:.32s}.root.bino .binx svg{transform:none}.root.bino .binx path{stroke-dashoffset:0}
+.binpk{position:fixed;z-index:8;overflow:hidden;pointer-events:none;background-color:#000;opacity:0;transition:opacity .2s ease-out}.binpk.on{opacity:1}.binpk.out{opacity:0}.binpk video{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover;opacity:0}.binpk.vid video{opacity:1}
+}
+.binx{display:none}
+@media (min-width:901px){.bintab{display:none}}
 .tlsec.tmany .tmk{display:none!important}.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tlsec:not(.cmode) [data-track],.tlsec:not(.cmode) [data-track] *{touch-action:none}.tlsec:not(.cmode) .phd{pointer-events:none!important}.tlsec:not(.cmode) .phd>span:first-child{top:-4px!important;bottom:-12px!important;background:#fff!important}.tlsec{--mfb:none}.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
 .mkfill.mkline{left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.mkpl{position:relative;display:block;width:120px;height:84px;cursor:pointer}.mksay{position:absolute;left:24px;right:24px;bottom:28px;text-align:center;font-size:14px;color:#8E8E93;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .4s}.mkdz{position:absolute;inset:0;border-radius:12px;background:rgba(18,18,20,.6)}.ctl{transition:opacity .2s}.mk-asm .ctl,.mk-mus .ctl{opacity:0;pointer-events:none}.mret [data-track] button.snap:nth-of-type(2),.mret .tmk:nth-of-type(2){transition-delay:0.07s}.mret [data-track] button.snap:nth-of-type(3),.mret .tmk:nth-of-type(3){transition-delay:0.14s}.mret [data-track] button.snap:nth-of-type(4),.mret .tmk:nth-of-type(4){transition-delay:0.21s}.mret [data-track] button.snap:nth-of-type(5),.mret .tmk:nth-of-type(5){transition-delay:0.28s}.mret [data-track] button.snap:nth-of-type(n+6),.mret .tmk:nth-of-type(n+6){transition-delay:.3s}
 @media (max-width:900px){.mkcut{bottom:calc(62px + env(safe-area-inset-bottom))}.asmbar{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))!important}.mk-asm .toastc{top:calc(126px + env(safe-area-inset-top))!important;pointer-events:none}.mkask{display:block;position:fixed;left:50%;top:0;width:150px;height:120px;z-index:41;pointer-events:none;transform:translate(-50%,-200px)}}
@@ -379,9 +398,11 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 </sc-for>
 <sc-if value="{{binAdd}}" hint-placeholder-val="{{false}}"><button class="binadd" onClick="{{addTap}}" disabled="{{addBusy}}" title="Add clips" aria-label="{{addAria}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></sc-if>
 </div>
+<button class="binx" onClick="{{binTab}}" aria-label="Close clips"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path pathLength="1" d="M2 2l10 10"/><path pathLength="1" d="M12 2L2 12"/></svg></button>
 <sc-if value="{{binEmpty}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; line-height: 1.4; color: #6E6E73; padding: 8px 4px">Every clip is in your film.</div></sc-if>
 </aside>
 
+<sc-if value="{{binTabOn}}" hint-placeholder-val="{{false}}"><button class="bintab" onPointerDown="{{binTabDown}}" onClick="{{binTab}}" aria-label="{{binTabAria}}" aria-expanded="{{binOpen}}"><i><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.7" y="5.7" width="16.6" height="12.6" rx="3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.700 10v4l3.300-2z" fill="currentColor" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round"/></svg></i></button></sc-if>
 <main class="mainc" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
 <div class="pl {{aspCls}} {{fsCls}}" style="flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center">
 <div data-frame="1" onClick="{{frameTap}}" style="{{frameStyle}}">
@@ -751,7 +772,7 @@ const HINTS = ['Tell Cutline: “open on an outside shot”', 'Tell Cutline: “
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { vm: 100, vc: 100, vf: 80, mfade: 4, mst: 0, msel: false, tx: [], txo: null, txT: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, all: false, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
+    this.state = { vm: 50, vc: 0, vf: 80, mfade: 4, mst: 0, msel: false, tx: [], txo: null, txT: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, all: false, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
     this.init0 = JSON.parse(JSON.stringify(this.state));
   }
   // the clip library is only rebuilt when the clips themselves change (it is read thousands of times a second during playback)
@@ -911,7 +932,7 @@ class Component extends DCLogic {
     // the pictures are unpacked before the screen changes, so that no empty box flashes by (0.2 s at most)
     const g = (p.snap.fz || [])[0], c = g && user[g.clip], u = c && (this.stillOf(p, pics) || (this.pics || [])[g.clip]), h = document.documentElement, first = (p.snap.fz || []).slice(0, 8).map(x => (this.pics || [])[x.clip]).concat([u]).filter(Boolean);
     await Promise.race([Promise.all(first.map(x => { const im = new Image(); im.src = x; return im.decode ? im.decode().catch(() => {}) : null; })), new Promise(z => setTimeout(z, 200))]); if (this._opn !== o) return;
-    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || {}, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: p.hadMusic ? { name: '', bpm: 0 } : null, musBusy: !!p.hadMusic }));
+    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || { vm: 100, vc: 100, vf: 80 }, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: p.hadMusic ? { name: '', bpm: 0 } : null, musBusy: !!p.hadMusic }));
         if (u) { h.style.setProperty('--stl', 'url(' + u + ')'); h.style.setProperty('--stly', (50 + 50 * this.cropY(this.lib()[g.clip])).toFixed(1) + '%'); h.classList.add('stl'); }
     o.ms.show = performance.now() - o.t0;
     // the logo still leads out; every other touch waits for the clips
@@ -985,7 +1006,7 @@ class Component extends DCLogic {
     if (Object.values((p.snap && p.snap.sfx) || {}).indexOf('mine') >= 0) { const f = await this.audioLoad(p.id, 'mine'); if (f) { try { mine = await this.decodeSfx(f); } catch (e) {} } }
     let logo = null; if (p.snap && p.snap.lg) { const f = await this.audioLoad(p.id, 'logo'); if (f) { try { logo = await this.logoRead(f); } catch (e) {} } if (!logo) p.snap.lg = null; }
     this._still = await still; if (this.openP !== p) return false; this._stD = this._still ? { k: sk, u: this._still } : null; if (this._opn) this.openEnd(); this.picsBack(user, pics); this.audioStop(); this.music = music; this.logo = logo; if (mine) this.mySfx = mine; this._akS = {}; if (music) this._akS[p.id + ':song'] = music.file; if (mine) this._akS[p.id + ':mine'] = mine.file; if (logo) this._akS[p.id + ':logo'] = logo.file;
-    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || {}, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: music ? { name: music.name, bpm: Math.round(music.a.bpm) } : null, musBusy: false }));
+    this.setState(Object.assign(this.cleanSlate(), p.snap, p.snd || { vm: 100, vc: 100, vf: 80 }, { n: this.state.n, user, added: user.length, name: p.name || '', pid: p.id, step: 'edit', phase: 'cut', t: 0, playing: false, sel: -1, trim: null, reopen: null, ready: null, panel: false, tpop: -1, mus: music ? { name: music.name, bpm: Math.round(music.a.bpm) } : null, musBusy: false }));
     this.probeLater = null; this.openPlay();
     const msg = (miss.length ? miss.length + ' clip' + (miss.length > 1 ? 's' : '') + ' not found and skipped: ' + miss.slice(0, 3).join(', ') + (miss.length > 3 ? '…' : '') + '. ' : '') + (this.needSong ? 'The song was not saved with this film. Add ' + (p.song ? '“' + p.song + '”' : 'the same song') + ' again and your cut stays as it was.' : '');
     this.say(msg || 'Your film is back', msg ? 8000 : 1600); return true;
@@ -1212,14 +1233,14 @@ class Component extends DCLogic {
   // keeps the picture of the iPhone's player exactly behind the player window of the page
   npRect() {
     const N = this._np; if (!N) return; const f = this.rootEl && this.rootEl.querySelector('[data-frame]'), show = N.disp === 'block' && !!f;
-    if (show) { const b = f.getBoundingClientRect(), k = [b.left, b.top, b.width, b.height].map(x => Math.round(x * 10) / 10), q = k.join(); if (q !== N.key) { N.key = q; N.post('npRect', { x: k[0], y: k[1], w: k[2], h: k[3], r: parseFloat(getComputedStyle(f).borderTopLeftRadius) || 0, show: true }); } N.offAt = 0; N.vis = true; }
+    if (show) { const b = f.getBoundingClientRect(), k = [b.left, b.top, b.width, b.height].map(x => Math.round(x * 10) / 10), q = k.join(); if (q !== N.key) { N.key = q; N.post('npRect', { x: k[0], y: k[1], w: k[2], h: k[3], r: Math.round((parseFloat(getComputedStyle(f).borderTopLeftRadius) || 0) * b.width / (f.offsetWidth || b.width || 1) * 10) / 10, show: true }); } N.offAt = 0; N.vis = true; }
     else if (N.vis) { if (!N.offAt) N.offAt = performance.now(); else if (performance.now() - N.offAt > 60) { N.vis = false; N.offAt = 0; N.post('npRect', { x: 0, y: 0, w: 1, h: 1, r: 0, show: false }); } }
   }
   // "Playback check": tap the time. Says how the timeline is being played and how smooth it really was on this phone.
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z29 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._opMs ? ' · project opened in ' + (this._opMs.all / 1000).toFixed(1) + ' s (on screen ' + ((this._opMs.show || 0) / 1000).toFixed(1) + ', Photos ' + ((this._opMs.photos || 0) / 1000).toFixed(1) + ', clips ' + ((this._opMs.clips || 0) / 1000).toFixed(1) + ', song ' + ((this._opMs.song || 0) / 1000).toFixed(1) + ')' : '') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z30 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._opMs ? ' · project opened in ' + (this._opMs.all / 1000).toFixed(1) + ' s (on screen ' + ((this._opMs.show || 0) / 1000).toFixed(1) + ', Photos ' + ((this._opMs.photos || 0) / 1000).toFixed(1) + ', clips ' + ((this._opMs.clips || 0) / 1000).toFixed(1) + ', song ' + ((this._opMs.song || 0) / 1000).toFixed(1) + ')' : '') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1992,7 +2013,7 @@ class Component extends DCLogic {
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
       await full; if (this.expCancel) { this.expCancelled(); return; }
-      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z29 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.length ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z30 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -2358,7 +2379,7 @@ class Component extends DCLogic {
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
     ['pointerdown', 'touchend', 'click'].forEach(t => window.addEventListener(t, this.unlock, true));
-    try { if (localStorage.getItem('cutline-build') !== 'Z29') { localStorage.setItem('cutline-build', 'Z29'); setTimeout(() => this.say('Cutline updated: build Z29. Tap the time to check playback', 6000), 900); } } catch (e) {}
+    try { if (localStorage.getItem('cutline-build') !== 'Z30') { localStorage.setItem('cutline-build', 'Z30'); setTimeout(() => this.say('Cutline updated: build Z30. Tap the time to check playback', 6000), 900); } } catch (e) {}
     this.lastTickAt = performance.now();
     this.iv = setInterval(() => this.tick(), 24);
     this.onDrag = e => {
@@ -2393,7 +2414,7 @@ class Component extends DCLogic {
     });
   }
   tick() {
-    this.noteTick(); const s = this.state; if (window.CutlineMark) window.CutlineMark.sync(this);
+    this.noteTick(); this.binTick(); const s = this.state; if (window.CutlineMark) window.CutlineMark.sync(this);
     if (s.tpop >= 0) this.placePicker();
     { const hl = (this.hist || []).length; if (this.hl !== undefined && hl > this.hl) this.redoS = []; this.hl = hl; }
     const n = s.n + 1;
@@ -3056,6 +3077,7 @@ class Component extends DCLogic {
   initScrub() {
     const root = this.rootEl; if (!root || this.scrubInit) return; this.scrubInit = true;
     root.addEventListener('pointermove', e => {
+      if (this.sc && this.sc.peek) return;   // the phone's preview follows its own finger
       if (e.pointerType === 'touch' || e.buttons || this.draggingBin || (this.state.step !== 'edit' && this.state.step !== 'clips')) { this.scrubEnd(); return; }
       const card = e.target && e.target.closest ? e.target.closest('.bincard,.scrubcard') : null;
       if (!card) { this.scrubEnd(); return; }
@@ -3097,8 +3119,105 @@ class Component extends DCLogic {
     sc.raf = requestAnimationFrame(loop);
   }
   scrubEnd() {
-    const sc = this.sc; if (!sc) return; this.sc = null;
+    const sc = this.sc; if (!sc) return; this.sc = null; if (sc.peek) { const q = sc.peek, gone = () => { const v = q.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } q.remove(); }; sc.card.classList.remove('pk'); if (this.state.binO) { q.classList.add('out'); setTimeout(gone, 220); } else gone(); }
     cancelAnimationFrame(sc.raf); try { sc.box.remove(); } catch (e) {}
+  }
+  // The clip list on the phone. A tab on the left edge slides it in, and the film moves over to make room (only a transform, so the iPhone's
+  // player follows it the way it follows fullscreen). While the list is closed it is not drawn at all, so it costs nothing during playback.
+  binCan() { const s = this.state; return this.isMobile() && s.step === 'edit' && s.phase === 'cut' && !s.trim && !s.fs && !(s.exp >= 0) && !s.txo && !this._opn; }
+  binFit() {
+    const R = this.rootEl, pl = R && R.querySelector('.pl'), f = pl && pl.querySelector('[data-frame]'); if (!f || this.state.fs) return; const r = pl.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = Math.round(Math.max(168, Math.min(300, vw * 0.47))), y = R.style;
+    const k = [Math.round(r.top), Math.round(r.height), w, vw, f.offsetWidth, f.offsetHeight].join(); if (k === this._binK) return; this._binK = k;
+    const gap = (r.height - f.offsetHeight) / 2, wide = (vw - f.offsetWidth) / 2 < 45;   // a wide film reaches the edge: the tab sits in the empty space under it, never on the picture
+    y.setProperty('--by', (wide ? r.height - gap / 2 : r.height / 2).toFixed(1) + 'px'); y.setProperty('--bz', (wide ? Math.round(Math.max(28, Math.min(40, gap - 8))) : 40) + 'px');
+    y.setProperty('--bt', Math.round(r.top) + 'px'); y.setProperty('--bh', Math.round(r.height) + 'px'); y.setProperty('--bw', w + 'px'); y.setProperty('--bx', (w + 8 + (vw - w - 20) / 2 - vw / 2).toFixed(1) + 'px'); y.setProperty('--bk', Math.min(1, (vw - w - 20) / Math.max(1, f.offsetWidth)).toFixed(4));
+  }
+  binSet(on) {
+    const R = this.rootEl; if (!R || !!this.state.binO === !!on || (on && !this.binCan())) return; clearTimeout(this._binT); this.scrubEnd(); this._binK = ''; this.binFit(); this.mvFeel('cut');
+    if (!on) { R.classList.remove('bino'); this._binT = setTimeout(() => R.classList.remove('binr'), 700); this.setState({ binO: false }); return; }
+    R.classList.add('binr'); requestAnimationFrame(() => requestAnimationFrame(() => { if (this.state.binO) R.classList.add('bino'); })); this.setState({ binO: true });
+    const g = R.querySelector('.lgrid'); if (g && !g._bin) { g._bin = true; g.addEventListener('touchmove', e => { if ((this.bd || (this.sc && this.sc.peek)) && e.cancelable) e.preventDefault(); }, { passive: false }); g.addEventListener('contextmenu', e => { if (this.isMobile()) e.preventDefault(); }); }
+    try { if (!localStorage.getItem('cutline-bin')) { localStorage.setItem('cutline-bin', '1'); setTimeout(() => this.say('Slide to preview. Hold to drag into your film.', 5000), 750); } } catch (e) {}
+  }
+  // the handle can also be pulled: to the right opens the list, to the left closes it
+  binSwipe(e) {
+    const id = e.pointerId, x0 = e.clientX; const off = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    const move = ev => { if (ev.pointerId !== id || Math.abs(ev.clientX - x0) < 12) return; off(); this._binSw = Date.now(); this.binSet(ev.clientX > x0); }, up = ev => { if (ev.pointerId === id) off(); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+  binTick() {
+    const cl = this.rootEl && this.rootEl.classList; if (cl && !this.state.binO && cl.contains('bino')) { clearTimeout(this._binT); this.scrubEnd(); cl.remove('bino', 'binr'); this._binK = ''; }   // another project was opened while the list was out
+    if (this.state.binO && !this.binCan()) this.binSet(false); else if ((!this.state.playing || !this._binK) && performance.now() - (this._binA || 0) > 250 && this.binCan()) { this._binA = performance.now(); this.binFit(); }   // measuring costs a layout: not while the film runs
+  }
+  // the preview fills the film's own window, cut to the film's shape: so it looks the way it will look in the film
+  binPeek(i) {
+    const card = this.rootEl.querySelector('.bincard[data-clip="' + i + '"]'), fr = this.rootEl.querySelector('[data-frame]'); if (!card || !fr) return null; this.scrubEnd();
+    this.setState({ playing: false, toast: '' });
+    const a = card.getBoundingClientRect(), b = fr.getBoundingClientRect(), pk = document.createElement('div');
+    pk.className = 'binpk th ' + this.th(i); pk.style.cssText = 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;border-radius:' + (parseFloat(getComputedStyle(fr).borderTopLeftRadius) || 0) * b.width / (fr.offsetWidth || b.width) + 'px'; this.rootEl.appendChild(pk);
+    this.scrubStart(card, pk, i, { clientX: a.left }); const sc = this.sc; sc.peek = pk; sc.cur = sc.target = 0; card.classList.add('pk');
+    // the clip itself, sharp; the small ready pictures only stand in when it takes long to open
+    const u = (this.state.user || [])[i], bar = sc.fill.parentNode; bar.style.zIndex = 4; pk.appendChild(bar);
+    if (u && u.src) { const v = sc.v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.style.cssText = this.cropCss(this.lib()[i]); v.addEventListener('loadeddata', () => { if (this.sc === sc) pk.classList.add('vid', 'on'); }); v.src = u.src; pk.appendChild(v); }
+    const go = now => {
+      if (this.sc !== sc) return; const v = sc.v, ok = v && v.readyState >= 2 && v.duration > 0;
+      if (!pk.classList.contains('on') && now - sc.t00 > 600) pk.classList.add('on');   // at least the clip's own still picture, should the video not open
+      if (sc.auto) {
+        if (ok) { if (v.paused && !v.ended && !sc.started) { sc.started = true; v.play().catch(() => {}); } sc.cur = sc.target = Math.min(1, v.currentTime / v.duration); if (v.ended || v.currentTime >= 6) { this.scrubEnd(); return; } }
+        if (!sc.started && now - sc.t00 > 4000 || now - sc.t00 > 14000) { this.scrubEnd(); return; }
+      } else if (ok && !v.seeking) { const t = Math.min(v.duration - 0.05, sc.cur * v.duration); if (Math.abs(v.currentTime - t) > 0.03) v.currentTime = t; }
+      sc.fill.style.width = (sc.cur * 100).toFixed(1) + '%'; requestAnimationFrame(go);
+    }; requestAnimationFrame(go); return sc;
+  }
+  binShow(i) { const sc = this.binPeek(i); if (sc) sc.auto = true; }   // a tap plays the clip by itself, 6 seconds at most
+  // one finger on a clip: up or down scrolls the list, sideways previews the clip, holding it picks it up
+  binDown(e, i) {
+    if (this.bd || !e.isPrimary || e.button > 0) return; const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, card = e.currentTarget && e.currentTarget.closest ? e.currentTarget : e.target.closest('.bincard'), mouse = e.pointerType === 'mouse'; if (!card) return;
+    let x = x0, y = y0, mode = '', tm = 0, fr = 0, D = null; const r = card.getBoundingClientRect();
+    const off = () => { clearTimeout(tm); cancelAnimationFrame(fr); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', no); window.removeEventListener('pointerdown', two, true); };
+    const lift = () => { clearTimeout(tm); if (mode) return; D = this.binLift(i, card); if (!D) { off(); return; } mode = 'drag'; D.x = x; D.y = y; };
+    const move = ev => {
+      if (ev.pointerId !== id) return; x = ev.clientX; y = ev.clientY; if (D) { D.x = x; D.y = y; return; }
+      if (!mode && Math.hypot(x - x0, y - y0) > 8) { if (ev.timeStamp - e.timeStamp > 300) { lift(); return; } clearTimeout(tm); cancelAnimationFrame(fr); if (Math.abs(x - x0) < Math.abs(y - y0) && !mouse) { off(); return; } mode = this.binPeek(i) ? 'peek' : 'no'; }
+      if (mode === 'peek' && this.sc) this.sc.target = Math.max(0, Math.min(1, (x - r.left - 8) / 130));
+    };
+    const end = drop => { off(); if (mode) this.dragSwap = Date.now(); if (mode === 'peek') this.scrubEnd(); if (D) { D.down = false; D.drop = drop; } };
+    const up = ev => { if (ev.pointerId === id) end(true); }, no = ev => { if (ev.pointerId === id) end(false); }, two = ev => { if (ev.pointerId !== id) end(false); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', no); window.addEventListener('pointerdown', two, true);
+    this.mvFeel('ready'); tm = setTimeout(() => { fr = requestAnimationFrame(() => { fr = requestAnimationFrame(lift); }); }, 300);
+  }
+  binLift(i, card) {
+    const track = this.rootEl.querySelector('[data-track]'), segs = this.build(), els = track ? Array.from(track.querySelectorAll('button.snap')) : []; if (this.mv || this.bd || !track || !segs.length || els.length !== segs.length || !this.binCan() || this.state.adding || !this.lib()[i] || this.lib()[i].broken) return null;
+    this.scrubEnd(); clearTimeout(this.tpT); clearTimeout(this._mvT); this.rootEl.classList.remove('mvset'); this.cEnd(); this.tdrag = true; if (this.state.playing || this.state.tpop >= 0 || this.state.sel >= 0) this.setState({ playing: false, tpop: -1, sel: -1 });
+    const gh = document.createElement('div'), bg = getComputedStyle(card.querySelector('.th')).backgroundImage; gh.style.cssText = 'position:fixed;left:0;top:0;width:120px;height:75px;border-radius:14px;pointer-events:none;z-index:60;background:#2C2C2E center/cover;will-change:transform;box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 2px #F5F5F7'; if (bg && bg !== 'none') gh.style.backgroundImage = bg; document.body.appendChild(gh); card.classList.add('lift'); this.mvFeel('cut');
+    const q = card.getBoundingClientRect(), D = this.bd = { i, card, gh, track, segs, els, fz: this.state.fz, sec: track.closest('.tlsec'), down: true, drop: false, k: -1, x: 0, y: 0, gx: q.left + q.width / 2, gy: q.top + q.height / 2, at: performance.now(), scrolled: false };
+    const loop = () => { if (this.bd !== D) return; this.binFrame(D); if (this.bd === D) requestAnimationFrame(loop); }; requestAnimationFrame(loop); return D;
+  }
+  binFrame(D) {
+    const now = performance.now(), dt = Math.min(50, now - D.at), s = this.state; D.at = now; const total = this.curTotal || 0;
+    if (s.phase !== 'cut' || s.trim || s.fz !== D.fz || !D.track.isConnected || !total) { this.binEnd(D); return; }   // the film changed under it
+    const r = D.track.getBoundingClientRect(), q = D.sec.getBoundingClientRect(), over = D.y > q.top - 20, px = t => r.left + t / total * r.width;
+    if (!D.down) { this.binDrop(D); return; }
+    if (over) { const Z = 52, d = D.x > q.right - Z ? D.x - q.right + Z : D.x < q.left + Z ? D.x - q.left - Z : 0; if (d && D.sec.scrollWidth > D.sec.clientWidth + 1) { const was = D.sec.scrollLeft; D.sec.scrollLeft = was + Math.max(-1, Math.min(1, d / Z)) * 0.65 * dt; if (D.sec.scrollLeft !== was) D.scrolled = true; } }
+    let k = -1; if (over) { k = 0; D.segs.forEach((g, j) => { if (D.x > px(g.start + g.len / 2)) k = j + 1; }); }
+    if (k !== D.k) { D.k = k; this.rootEl.classList.toggle('mvon', k >= 0); if (k >= 0) this.mvFeel('cut'); D.els.forEach((el, j) => { const v = k < 0 ? '' : 'translate3d(' + (j < k ? -22 : 22) + 'px,0,0)'; el._mvV = v; el.style.transform = v; }); }
+    const e = 1 - Math.pow(0.55, dt / 16.7); D.gx += (D.x - D.gx) * e; D.gy += (D.y - 46 - D.gy) * e; D.gh.style.transform = 'translate3d(' + (D.gx - 60).toFixed(1) + 'px,' + (D.gy - 37).toFixed(1) + 'px,0) scale(' + (k >= 0 ? 0.86 : 1) + ')';
+  }
+  binDrop(D) {
+    const gh = D.gh, ok = D.drop && D.k >= 0; gh.style.transition = 'transform .26s cubic-bezier(.2,.9,.25,1),opacity .2s ease .08s'; gh.style.opacity = '0';
+    if (ok) { const el = D.els[D.k] || D.els[D.k - 1], r = el.getBoundingClientRect(), x = D.els[D.k] ? r.left - 22 : r.right + 22; gh.style.transform = 'translate3d(' + (x - 60) + 'px,' + (r.top + r.height / 2 - 37) + 'px,0) scale(.5)'; }
+    else if (D.card.isConnected) { const r = D.card.getBoundingClientRect(); gh.style.transform = 'translate3d(' + (r.left + r.width / 2 - 60) + 'px,' + (r.top + r.height / 2 - 37) + 'px,0) scale(.86)'; }
+    const k = D.k; this.binEnd(D, true); if (ok) this.putShot(D.i, k);
+  }
+  binEnd(D, fly) {
+    this.bd = null; this.tdrag = false; D.card.classList.remove('lift'); if (fly) setTimeout(() => D.gh.remove(), 320); else D.gh.remove(); this.mvClear();
+    if (D.scrolled && !(fly && D.drop && D.k >= 0) && D.sec.classList.contains('cmode')) { const T = this.curTotal || 0; this.setState({ t: Math.max(0, Math.min(T - 0.05, D.sec.scrollLeft / (D.track.clientWidth || 1) * T)) }); }
+  }
+  // Puts a clip into the film as a new shot at place k. Every other shot keeps its clip, its moment and its length.
+  putShot(clip, k) {
+    const s = this.state, before = this.snapH(), fz = this.freeze(), n = fz.length, old = this.transList(n).slice(), j = Math.max(1, k), slot = fz.reduce((a, g) => Math.max(a, g.slot), -1) + 1; const tr = s.trans; this.state.trans = null; const all = this.transList(n + 1); this.state.trans = tr;
+    fz.splice(k, 0, { slot, clip, off: 0, len: this.clipLen(this.beat()) }); this.putClip(fz, k, clip); old.splice(j, 0, all[j]); old[0] = 'none';
+    const at = fz.slice(0, k).reduce((a, g) => a + g.len, 0); this.histPush(before); this.lastCur = -1; this.mvFeel('cut'); this.setState({ fz, trans: old, sel: -1, tpop: -1, playing: false, t: at + Math.min(0.5, fz[k].len / 2) }); this.say('Clip added');
   }
   cutDragStart(e, i1, segs) {
     if (!e || e.button > 0 || this.state.phase !== 'cut') return;
@@ -3997,7 +4116,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z29 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z30 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
@@ -4090,15 +4209,17 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       readyBox: s.aspect === 'v' ? 'v' : 'h',
       readyName: s.ready ? (s.ready.name || nm) : '', readyNote: (s.ready && s.ready.note) || '', rdRows: (s.ready && s.ready.rows) || [], rdTips: ((s.ready && s.ready.tips) || []).map(t => ({ t })), rdHas: !!(s.ready && s.ready.rows), rdNo: !(s.ready && s.ready.rows), rdOn: s.ready && s.ready.info ? 'on' : '', rdDot: s.ready && s.ready.tips && s.ready.tips.length ? 'dot' : '', rdInfo: e => { if (e && e.stopPropagation) e.stopPropagation(); this.rdy({ info: !this.state.ready.info, copied: false }); }, rdOff: () => { if (this.state.ready && this.state.ready.info) this.rdy({ info: false }); }, rdStop: e => { if (e && e.stopPropagation) e.stopPropagation(); }, rdCopy: () => this.copyRep(), rdCopyL: s.ready && s.ready.copied ? 'Copied' : 'Copy full report',
       clipCount: lib.length + ' · ' + (cut ? Object.keys(used).length + ' used' : lib.length * 5 + ' moments'),
+      binTabOn: this.binCan(), binOpen: s.binO ? 'true' : 'false', binTabAria: s.binO ? 'Hide clips' : 'Show clips', binTab: () => { if (Date.now() - (this._binSw || 0) > 500) this.binSet(!this.state.binO); }, binTabDown: e => this.binSwipe(e),
       showBinFilter: cut, binEmpty: cut && s.binF === 'unused' && Object.keys(used).length >= lib.length,
       binFilterBtns: [['all', 'All'], ['unused', 'Unused ' + Math.max(0, lib.length - Object.keys(used).length)]].map(b => ({ label: b[1], style: 'flex: 1; height: 30px; border-radius: 15px; border: 0; font-size: 13px; font-weight: 600; ' + ((s.binF || 'all') === b[0] ? 'background: #3A3A3C; color: #F5F5F7;' : 'background: transparent; color: #8E8E93;'), pick: () => this.setState({ binF: b[0] }) })),
       clips: lib.map((c, i) => ({
         idx: i, name: c.name, tag: c.type, th: c.th, used: cut && !!used[i],
         dim: 'position: absolute; inset: 0; pointer-events: none; transition: background .25s ease, backdrop-filter .25s ease; ' + (cut && used[i] ? 'background: rgba(10,10,12,0.5); -webkit-backdrop-filter: grayscale(0.85) brightness(0.8); backdrop-filter: grayscale(0.85) brightness(0.8);' : 'background: rgba(10,10,12,0);') ,
         cardStyle: 'display: block; padding: 0; border-radius: 12px; color: inherit; min-width: 0; background: transparent; border: 0; ' + (asm && s.k < n && allSegs[s.k].clip === i ? 'opacity: 0.4;' : (!cut && !asm && s.prev === i) ? 'outline: 2px solid #F5F5F7; outline-offset: 3px;' : ''),
-        down: e => { if (cut && !used[i] && !s.trim) this.startBinDrag(e, i, c.name, c.th); },
+        down: e => { if (s.binO) { this.binDown(e, i); return; } if (cut && !used[i] && !s.trim) this.startBinDrag(e, i, c.name, c.th); },
         pick: () => {
           if (this.dragSwap && Date.now() - this.dragSwap < 400) return;
+          if (s.binO && !used[i]) { this.binShow(i); return; }
           if (cut) {
             const k = segs.findIndex(g => g.clip === i);
             if (k >= 0) { this.setState({ sel: k, t: segs[k].start, tab: 'shot' }); return; }
@@ -4179,7 +4300,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       newOn: s.newAsk ? 'on' : '', newOpen: !!s.newAsk, newCancel: () => this.setState({ newAsk: false }), newGo: () => this.newProject(), stopEv: e => { if (e && e.stopPropagation) e.stopPropagation(); },
       panelOpen: !!s.panel, tpopOpen: s.tpop >= 0, closePanel: () => this.setState({ panel: false }), closeTpop: () => this.setState({ tpop: -1 }),
       fsOn: !!s.fs, fsCls: s.fs ? 'fs' + (s.fsOut ? ' out' : '') : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); },
-      frameTap: e => { if (this.txFrame(e)) return; if (!this.isMobile() || s.trim || s.exp >= 0) return; if (!s.fs) this.fsFlip(); if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); } else this.setState({ fs: true }); },
+      frameTap: e => { if (this.txFrame(e)) return; if (s.binO) { this.binSet(false); return; } if (!this.isMobile() || s.trim || s.exp >= 0) return; if (!s.fs) this.fsFlip(); if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); } else this.setState({ fs: true }); },
       tmTap: () => this.pvReport(), prepDot: s.prep ? 'block' : 'none',
       timeLabel: this.timeTxt(s.t, total),
       mascotCls: this.mood(),
