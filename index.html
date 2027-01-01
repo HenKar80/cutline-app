@@ -3814,11 +3814,11 @@ class Component extends DCLogic {
   async pumpStrip() {
     if (this.sbusy) return; this.sbusy = true;
     while (this.sq && this.sq.length) {
-      const job = this.sq.shift(), rec = job.rec;
+      const job = this.sq.shift(), rec = job.rec; let v = null;
       try {
-        const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = job.src;
+        v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = job.src;
         const once = (ev, ms) => new Promise(r => { let done = false; const f = e => { if (!done) { done = true; v.removeEventListener(ev, f); r(!!e); } }; v.addEventListener(ev, f); v.addEventListener('error', () => f(), { once: true }); setTimeout(f, ms); }); let slow = 0;
-        await once('loadeddata', 6000);
+        await once('loadeddata', 3000);
         const d = isFinite(v.duration) && v.duration > 0 ? v.duration : rec.d; rec.d = d;
         if (!v.videoWidth) throw new Error('no video');
         const asp = Math.max(0.4, Math.min(2.2, v.videoWidth / v.videoHeight)); rec.aspect = asp;
@@ -3831,12 +3831,17 @@ class Component extends DCLogic {
           x.drawImage(v, 0, 0, W, H); rec.arr[j] = c.toDataURL('image/jpeg', 0.84);
           if (++k % 6 === 0 || k === order.length) this.setState({ fv: (this.state.fv || 0) + 1 });
         }
-        v.removeAttribute('src'); v.load();
-      } catch (e) {}
+      } catch (e) {} if (v) { v.removeAttribute('src'); v.load(); }
+      if (rec.arr.filter(Boolean).length < 12) { try { await this.stripRead(job, rec); } catch (e) {} }
       rec.done = true; if (!rec.arr.length && (this._sTry = this._sTry || {}, this._sTry[job.key] = (this._sTry[job.key] || 0) + 1) < 5) setTimeout(() => { if (this.smap && this.smap[job.key] === rec) delete this.smap[job.key]; }, 1500);
       this.setState({ fv: (this.state.fv || 0) + 1 });
     }
     this.sbusy = false;
+  }
+  async stripRead(job, rec) {
+    const c = this.lib()[parseInt(job.key, 10)]; if (!c || c.src !== job.src || !window.CutlineExport) return; const d = Math.max(0.2, (c.dur || rec.d) - 0.05), a = Math.max(0.4, Math.min(2.2, c.asp || 1.78)), W = Math.round(76 * a) * 2; rec.aspect = a; rec.d = c.dur || rec.d;
+    await window.CutlineExport.render({ segs: [{ clip: 0, start: 0, off: 0, len: d }], trans: ['none'], srcs: [c.src], blobs: [c.file || null], fps: rec.N / d, W, H: 152, isCancelled: () => !this.smap || this.smap[job.key] !== rec,
+      sink: (k, cv) => { if (k < rec.N) rec.arr[k] = cv.toDataURL('image/jpeg', 0.84); if (k % 8 === 7) this.setState({ fv: (this.state.fv || 0) + 1 }); } });
   }
   stripTiles(i, TW) {
     this.wantStrip(i); const R = this.stripOf(i); const H = 76;
