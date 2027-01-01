@@ -16,7 +16,7 @@ uniform vec2 B; uniform float Z; uniform float N; uniform float D; uniform float
 uniform int MON; uniform int MH; uniform float ML; uniform float MT; uniform float MS; uniform int MK; uniform float MP; uniform float MB;
 uniform vec4 GR;   // neg, bw, contrast, flash
 uniform float GE;  // exposure in stops
-uniform int LC[2]; uniform sampler2D CUT;   // Cutout Flash and Flicker: only the subject of this layer; 1 = as filmed, 2 = white, 3 = negative (same numbers as Compositor.swift)
+uniform int LB[2]; uniform int LC[2]; uniform sampler2D CUT;   // Cutout Flash and Flicker: only the subject of this layer; 1 = as filmed, 2 = white, 3 = negative (same numbers as Compositor.swift)
 uniform int LON; uniform vec4 LV; uniform vec4 LW; uniform int LCI;   // light leak: (env, intensity, spread, softness), (burn, seed, time, mode), colour set
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -72,6 +72,13 @@ void main(){
         s.a = smoothstep(0.35, 0.65, texture(CUT, d / (TC[ti] * up) + 0.5).a);
         if (LC[li] == 3) { vec3 inv = vec3(1.0) - s.rgb; s.rgb = mix(vec3(dot(inv, vec3(0.299, 0.587, 0.114))), inv, 0.45) * 0.75 + 0.25; }
         else if (LC[li] == 2) s.rgb = vec3(1.0, 0.985, 0.95);
+      }
+      if (LB[li] > 199) { s.a = abs(c.x) < 0.3 && abs(c.y) < 0.25 ? 1.0 : 0.0; if (LB[li] == 201) s.rgb = vec3(0.949, 0.925, 0.890); }   // Box: one box in the middle
+      else if (LB[li] > 0) {
+        // Boxes: 3 x 3, filled one after the other (fx.js, L.box)
+        int q = LB[li] - 100, n9 = q % 20; ivec2 g3 = ivec2(clamp(floor((c + 0.5) * 3.0), 0.0, 2.0)); int at9 = g3.y * 3 + ((q / 20) % 2 == 0 && g3.y == 1 ? 2 - g3.x : g3.x);
+        s.a = at9 < n9 ? 1.0 : 0.0;
+        if (q >= 40) { vec2 l3 = min(abs(c - 1.0 / 6.0), abs(c + 1.0 / 6.0)) * R; if (min(l3.x, l3.y) < max(0.5, min(R.x, R.y) / 720.0)) s = vec4(0.0, 0.0, 0.0, 1.0); }
       }
       col = mix(col, s.rgb, LA[li] * s.a);
     }
@@ -145,7 +152,7 @@ void main(){
     gl.useProgram(pr);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'OY', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE', 'LON', 'LV', 'LW', 'LCI', 'LC', 'CUT'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    const U = {}; ['T0', 'T1', 'R', 'TS', 'TM', 'TC', 'OY', 'NL', 'LT', 'LF', 'LK', 'LO', 'LA', 'B', 'Z', 'N', 'D', 'G', 'X', 'A', 'MON', 'MH', 'ML', 'MT', 'MS', 'MK', 'MP', 'MB', 'GR', 'GE', 'LON', 'LV', 'LW', 'LCI', 'LC', 'LB', 'CUT'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
     const mk = unit => { gl.activeTexture(gl.TEXTURE0 + unit); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     const tex = [mk(0), mk(1)], tcut = mk(2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); let cutOn = null;
     const IDX = { out: 0, in: 1 }, info = [null, null];
@@ -175,10 +182,10 @@ void main(){
           TS[i * 2] = I.w; TS[i * 2 + 1] = I.h; TC[i] = Math.max(W / rw, H / rh); OY[i] = I.oy * (rh * TC[i] - H) / 2; TM.set([c, -s, s, c], i * 4);
         }
         gl.uniform2fv(U.TS, TS); gl.uniformMatrix2fv(U.TM, false, TM); gl.uniform1fv(U.TC, TC); gl.uniform1fv(U.OY, OY);
-        const LT = [0, 0], LF = [1, 1], LK = [1, 1], LO = [0, 0, 0, 0], LA = [1, 1], LC = [0, 0];
-        ls.forEach((L, i) => { let ti = IDX[L.w] === undefined ? 0 : IDX[L.w]; if (!info[ti]) ti = 1 - ti; LT[i] = ti; LF[i] = L.full === false ? 0 : 1; LK[i] = L.k; LO[i * 2] = L.tx || 0; LO[i * 2 + 1] = L.ty || 0; LA[i] = L.a === undefined ? 1 : L.a; LC[i] = L.cut || 0; });
+        const LT = [0, 0], LF = [1, 1], LK = [1, 1], LO = [0, 0, 0, 0], LA = [1, 1], LC = [0, 0], LB = [0, 0];
+        ls.forEach((L, i) => { let ti = IDX[L.w] === undefined ? 0 : IDX[L.w]; if (!info[ti]) ti = 1 - ti; LT[i] = ti; LF[i] = L.full === false ? 0 : 1; LK[i] = L.k; LO[i * 2] = L.tx || 0; LO[i * 2 + 1] = L.ty || 0; LA[i] = L.a === undefined ? 1 : L.a; LC[i] = L.cut || 0; LB[i] = L.box || 0; });
         // texture 1 must exist for the shader even when only one frame was uploaded (it then mirrors the other one)
-        gl.uniform1i(U.NL, ls.length); gl.uniform1iv(U.LT, LT); gl.uniform1iv(U.LF, LF); gl.uniform1fv(U.LK, LK); gl.uniform2fv(U.LO, LO); gl.uniform1fv(U.LA, LA); gl.uniform1iv(U.LC, LC);
+        gl.uniform1i(U.NL, ls.length); gl.uniform1iv(U.LT, LT); gl.uniform1iv(U.LF, LF); gl.uniform1fv(U.LK, LK); gl.uniform2fv(U.LO, LO); gl.uniform1fv(U.LA, LA); gl.uniform1iv(U.LC, LC); gl.uniform1iv(U.LB, LB);
         gl.uniform2f(U.B, p.bx || 0, p.by || 0);
         const m = p.mask, blurred = (p.zb || 0) > 0.004 || Math.abs(p.bx || 0) > 0.002 || Math.abs(p.by || 0) > 0.002 || (m && Math.abs(p.mb || 0) > 0.002);
         gl.uniform1f(U.Z, p.zb || 0); gl.uniform1f(U.N, blurred ? taps : 1);
@@ -200,5 +207,5 @@ void main(){
   }
   let ok = null;
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
-  return { create, supported, still, TYPES: { pop: 1, flick: 1, dirf: 1, white: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
+  return { create, supported, still, TYPES: { box: 1, one: 1, rev: 1, pop: 1, flick: 1, dirf: 1, white: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
 })();

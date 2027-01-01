@@ -28,6 +28,9 @@ window.CutlineFX = (function () {
     flick: { dur: 0.17, blinks: 2, way: 'Next clip in', flash: 'White' },
     dirf: { dur: 0.13, dir: 'Horizontal', blur: 70, neg: 100 },
     white: { dur: 0.04, flash: 60 },
+    rev: { dur: 1.17, flash: 'On' },
+    box: { dur: 0.75, lines: 'Off', order: 'Snake' },
+    one: { dur: 0.23, white: 'On' },
     flash: { dur: 0.4, style: 'Single', treat: 'B&W Negative', timing: 'Smooth', flashInt: 0, negStr: 100, contrast: 20, expo: 0 }
   };
   const RAMP_DEF = DEF.ramp;
@@ -35,7 +38,7 @@ window.CutlineFX = (function () {
   const cfg = cfgs.ramp; // kept for older callers
   const ZOOM = { Off: 0, Subtle: 0.18, Medium: 0.38, Strong: 0.65 };
   const DIST = { Subtle: 0.14, Medium: 0.3, Strong: 0.55 };
-  const LIM = { pop: [0.1, 0.5], flick: [0.1, 0.6], dirf: [0.08, 0.5], white: [0.04, 0.5], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
+  const LIM = { pop: [0.1, 0.5], flick: [0.1, 0.6], dirf: [0.08, 0.5], white: [0.04, 0.5], rev: [0.7, 2], box: [0.75, 0.75], one: [0.23, 0.23], ramp: [0.3, 1.2], whip: [0.2, 1.0], flash: [0.15, 0.8], slide: [0.3, 1.2], mask: [0.3, 1.2], leak: [0.3, 1.5], speed: [0.3, 1.5] };
   const SLIDE_D = { Subtle: 0.5, Medium: 0.75, Strong: 1 };
   function setCfg(c, type) {
     type = type || 'ramp'; if (!c || !cfgs[type]) return; const t = cfgs[type], d = DEF[type];
@@ -45,6 +48,9 @@ window.CutlineFX = (function () {
     if (type === 'ramp') { if (!(t.zoom in ZOOM)) t.zoom = 'Medium'; if (t.dir !== 'Reverse') t.dir = 'Forward'; t.land = clamp(Number(t.land) || d.land, 100, 150); }
     if (type === 'dirf') { if (t.dir !== 'Vertical') t.dir = 'Horizontal'; t.neg = clamp(Number(t.neg), 0, 100); if (isNaN(t.neg)) t.neg = d.neg; }
     if (type === 'white') { t.flash = clamp(Number(t.flash), 0, 100); if (isNaN(t.flash)) t.flash = d.flash; }
+    if (type === 'rev' && t.flash !== 'Off') t.flash = 'On';
+    if (type === 'box') { if (t.lines !== 'On') t.lines = 'Off'; if (t.order !== 'Row by row') t.order = 'Snake'; }
+    if (type === 'one' && t.white !== 'Off') t.white = 'On';
     if (type === 'flick') { t.blinks = clamp(Math.round(Number(t.blinks)) || d.blinks, 1, 6); if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash !== 'Negative' && t.flash !== 'Off') t.flash = 'White'; }
     if (type === 'pop') { if (t.way !== 'Old clip stays') t.way = 'Next clip in'; if (t.flash === 'Negative') t.flash = 'Color'; if (t.flash !== 'Color') t.flash = 'White'; }   // Negative was replaced by Color (2026-12-27); older films follow
     if (type === 'mask') { if (['Left', 'Right', 'Up', 'Down'].indexOf(t.dir) < 0) t.dir = 'Left'; if (['Organic', 'Geometric', 'Full Frame'].indexOf(t.shape) < 0) t.shape = 'Organic'; t.soft = clamp(Number(t.soft), 0, 100); if (isNaN(t.soft)) t.soft = d.soft; }
@@ -61,6 +67,8 @@ window.CutlineFX = (function () {
     if (type === 'pop') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only
     if (type === 'flick') return t.way === 'Old clip stays' ? { pre: 0, post: D } : { pre: D, post: 0 };   // on one side of the cut only, like the cutout
     if (type === 'white') return { pre: 0, post: Math.max(D, 1 / 24) };   // a clean cut, then the flash on the next clip
+    if (type === 'box' || type === 'one') return { pre: 0, post: D };   // the first box lands on the cut; the old clip plays on underneath
+    if (type === 'rev') return { pre: D * revKeys().end / 35, post: 1 / 24 };   // the move ends on the cut; after it comes one film frame of flash
     if (type === 'whip') return { pre: D * 0.62, post: D * 0.38 };   // slow build, quick settle
     return { pre: D * 0.5, post: D * 0.5 };
   }
@@ -82,6 +90,24 @@ window.CutlineFX = (function () {
   // pro ramp shape: the speed-up accelerates late so it peaks exactly on the cut, then drops fast and lingers (like an impact)
   const RAMP_P = { Smooth: 2.2, Dynamic: 3, Aggressive: 4.2 };
   function speedAt(side, x) { const c = cfgs.speed, sh = speedShape(), pw = RAMP_P[c.speed] || 3; x = clamp(x, 0, 1); return side === 'out' ? 1 + (sh.vo - 1) * Math.pow(x, pw) : 1 + (sh.vi - 1) * Math.pow(1 - x, pw * 0.7); }
+  // ---- Reverse: the last second of the old clip moves like a record under a DJ's hand: fast forward, back, a little forward, back ----
+  // [film pictures (1/30 s) since the start of the move, place in the clip (1/30 s)]. The first stroke is at full speed at once; without the flash the last one is at full speed when it cuts.
+  function revKeys() { const on = cfgs.rev.flash !== 'Off', k = [[0, 0], [12, 68], [20, 22], [25, 44], [on ? 35 : 33, 2]]; return { k, on, end: k[4][0] }; }
+  function revPos(x) {   // x: film pictures since the start
+    const R = revKeys(), K = R.k; x = clamp(x, 0, R.end); let i = 0; while (i < 3 && x > K[i + 1][0]) i++;
+    const u = (x - K[i][0]) / (K[i + 1][0] - K[i][0]), e = i === 0 ? Math.sin(Math.PI * u / 2) : i === 3 && !R.on ? 1 - Math.cos(Math.PI * u / 2) : (1 - Math.cos(Math.PI * u)) / 2;
+    return K[i][1] + (K[i + 1][1] - K[i][1]) * e;
+  }
+  // how much of the old shot the move may use, and the second in the clip for a moment of the film (null outside the move)
+  function revWin(segs, trans, ci) { if (trans[ci] !== 'rev') return null; const w = win(segs, trans, ci); return w && { t0: w.t0, cut: segs[ci].start, len: segs[ci].start - w.t0 }; }
+  function revAt(segs, trans, si, t) {
+    const w = segs[si + 1] && revWin(segs, trans, si + 1); if (!w || t < w.t0 - 1e-6) return null;
+    const g = segs[si], m = g.slow && g.slowM, off = m ? m.head : g.off, sp = g.slow > 1 ? g.slow : 1, cd = (m ? m.dur : window.CutlineFX.clipDur ? window.CutlineFX.clipDur(g) : 1e9) - 0.1;
+    const x0 = off + (w.t0 - g.start) * sp, R = revKeys(), sc = w.len * 30 / R.end / 30, A = Math.max(0, Math.min(1, (cd - x0) / (68 * sc)));   // a clip with little footage left moves less far
+    return x0 + revPos((t - w.t0) / w.len * R.end) * sc * A;
+  }
+  // the stretch of the clip that one film picture shows: half a frame of movement, for the motion blur
+  function revSpan(segs, trans, si, t) { const a = revAt(segs, trans, si, t); if (a === null) return null; const w = revWin(segs, trans, si + 1), b = revAt(segs, trans, si, Math.min(w.cut, t + w.len / revKeys().end / 2)); return a < b ? [a, b] : [b, a]; }
   // extra source seconds consumed (+) or saved (-) by the ramp, for shot si at timeline time t
   function srcShift(segs, trans, si, t) {
     let d = 0;
@@ -89,6 +115,7 @@ window.CutlineFX = (function () {
     const integ = (side, len, upto) => { const n = 24; let a = 0; for (let i = 0; i < n; i++) { const x0 = (i + 0.5) / n * upto; a += (speedAt(side, x0 / len) - 1) * (upto / n); } return a; };
     const nx = si + 1;
     if (trans[nx] === 'speed' && segs[nx]) { const f = win(nx), sp = spec('speed', f), tc = segs[nx].start, u = t - (tc - sp.pre); if (u > 0) d += integ('out', sp.pre, Math.min(u, sp.pre)); }
+    { const r = revAt(segs, trans, si, t); if (r !== null) { const g = segs[si]; return r - ((g.slow && g.slowM ? g.slowM.head : g.off) + (t - g.start) * (g.slow > 1 ? g.slow : 1)); } }
     if (si > 0 && trans[si] === 'speed') { const f = win(si), sp = spec('speed', f), u = t - segs[si].start; if (u > 0) d += integ('in', sp.post, Math.min(u, sp.post)); }
     return d;
   }
@@ -114,6 +141,22 @@ window.CutlineFX = (function () {
       const c = cfgs.white, hold = fps ? Math.max(1, Math.floor(fps / 24)) / fps : 1 / 24, x = Math.max(0, rel), env = x < hold - 1e-4 ? 1 : c.dur > 0.045 ? Math.pow(clamp(1 - (x - hold + 1 / 30) / Math.max(1e-6, sp.post), 0, 1), 1.6) : 0;
       p.zc = 1; p.ty = 'white'; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < -1e-4 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
       p.flash = (c.flash / 100) * env; p.expo = 1.5 * Math.min(1, c.flash / 60) * env;
+    } else if (type === 'rev') {
+      // Reverse: the movement itself is in the footage (revAt); here only the flash on the first picture of the next clip, the same as White Flash
+      const hold = fps ? Math.max(1, Math.floor(fps / 24)) / fps : 1 / 24, hit = rel > -1e-4 && rel < hold - 1e-4 && cfgs.rev.flash !== 'Off';
+      p.zc = 1; p.ty = 'rev'; p.remap = true; p.vel = 0; p.bloom = 0; p.disp = 0; p.L = [{ w: rel < -1e-4 ? 'out' : 'in', tx: 0, ty: 0, k: 1 }];
+      if (hit) { p.flash = 0.6; p.expo = 1.5; }
+    } else if (type === 'box') {
+      // Boxes: the picture is split 3 x 3 and the next clip fills one box at a time, from the top left. Both clips keep moving.
+      // L.box = 100 + number of boxes filled, + 20 for Row by row, + 40 with thin black lines (the same number in gl.js and Compositor.swift)
+      const c = cfgs.box, u = clamp(rel / Math.max(1e-6, sp.post), 0, 1), n = Math.min(9, Math.floor(u * 9 + 1e-3) + 1);
+      p.zc = 1; p.dual = 1; p.ty = 'box'; p.remap = true; p.vel = 0; p.bloom = 0; p.disp = 0;
+      p.L = [{ w: 'out', tx: 0, ty: 0, k: 1, a: 1 }, { w: 'in', tx: 0, ty: 0, k: 1, a: 1, box: 100 + n + (c.order === 'Snake' ? 0 : 20) + (c.lines === 'On' ? 40 : 0) }];
+    } else if (type === 'one') {
+      // Box: one box in the middle (60 x 50 %), white for two film pictures, then the next clip in it, then the whole picture. L.box: 200 = the clip, 201 = white
+      const c = cfgs.one, hold = Math.min(1 / 15, sp.post * 0.45);
+      p.zc = 1; p.dual = 1; p.ty = 'one'; p.remap = true; p.vel = 0; p.bloom = 0; p.disp = 0;
+      p.L = [{ w: 'out', tx: 0, ty: 0, k: 1, a: 1 }, { w: 'in', tx: 0, ty: 0, k: 1, a: 1, box: c.white !== 'Off' && rel < hold - 1e-3 ? 201 : 200 }];
     } else if (type === 'flick') {
       // Cutout Flicker: the person or thing from one shot, cut out, on top of the other shot. The shape stays on and flickers between as filmed and white (or negative).
       // Cutting out (p.pop) needs the iPhone app 0.11 or later, or cutout.js in a browser. Without either, the whole shot blinks on the same beats.
@@ -212,6 +255,8 @@ window.CutlineFX = (function () {
     const k = Math.max(W / m.width, H / m.height), w = m.width * k, h = m.height * k; x.globalCompositeOperation = 'destination-in'; x.drawImage(m, (W - w) / 2, (H - h) / 2 - (L.oy || 0) * (h - H) / 2, w, h); x.globalCompositeOperation = 'source-over';
     return { exact: true, draw: q => q.drawImage(c, -W / 2, -H / 2) };
   }
+  // the boxes that are filled, as [column, row]
+  function boxList(v) { const q = v - 100, n = q % 20, rows = Math.floor(q / 20) % 2, o = []; for (let i = 0; i < n; i++) { const r = Math.floor(i / 3), c = i % 3; o.push([!rows && r === 1 ? 2 - c : c, r]); } return o; }
   // paint: srcs = { out: {draw(cx)}, in: {draw(cx)} } ; draw(cx) paints the frame centred on (0,0), cover-fitted to W x H
   function paint(cx, W, H, p, srcs, N, div) {
     // cut-out layers: the subject alone, on a canvas of its own
@@ -227,7 +272,7 @@ window.CutlineFX = (function () {
       for (let li = 0; li < p.L.length; li++) {
         const L = p.L[li], src = srcs[L.w] || srcs.out || srcs.in; if (!src) continue;
         const k = L.k * (1 + (p.zb || 0) * ps[i].z), ox = (L.tx + (p.bx || 0) * ps[i].u) * W, oy = (L.ty + (p.by || 0) * ps[i].u) * H;
-        const tile = (dx, dy, mx, my) => { cx.save(); cx.globalAlpha = pa * (L.a === undefined ? 1 : L.a); cx.translate(W / 2 + ox + dx, H / 2 + oy + dy); cx.scale(k * mx, k * my); if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); cx.restore(); };
+        const tile = (dx, dy, mx, my) => { cx.save(); cx.globalAlpha = pa * (L.a === undefined ? 1 : L.a); cx.translate(W / 2 + ox + dx, H / 2 + oy + dy); cx.scale(k * mx, k * my); if (L.box) { cx.beginPath(); if (L.box >= 200) cx.rect(-W * 0.3, -H * 0.25, W * 0.6, H * 0.5); else boxList(L.box).forEach(q => { const x0 = Math.round(W * q[0] / 3), y0 = Math.round(H * q[1] / 3); cx.rect(x0 - W / 2, y0 - H / 2, Math.round(W * (q[0] + 1) / 3) - x0, Math.round(H * (q[1] + 1) / 3) - y0); }); cx.clip(); } if (!src.exact) { cx.beginPath(); cx.rect(-W / 2, -H / 2, W, H); cx.clip(); } src.draw(cx); if (L.box === 201) { cx.fillStyle = '#F2ECE3'; cx.fillRect(-W / 2, -H / 2, W, H); } cx.restore(); };
         tile(0, 0, 1, 1);
         if (p.mir) { // mirrored neighbours fill the area uncovered by the shift (no black edges)
           const sx = ox >= 0 ? -1 : 1, sy = oy >= 0 ? -1 : 1;
@@ -239,6 +284,7 @@ window.CutlineFX = (function () {
       if (needTmp) { main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = ps[i].a; main.drawImage(tmp, 0, 0); main.restore(); }
     }
     cx = main;
+    { const B = p.L.find(l => l.box >= 140 && l.box < 200), w = Math.max(1, Math.min(W, H) / 360); if (B) { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = '#000'; [1, 2].forEach(i => { cx.fillRect(W * i / 3 - w / 2, 0, w, H); cx.fillRect(0, H * i / 3 - w / 2, W, w); }); cx.restore(); } }
     if (p.neg || p.bw || p.contrast || p.flash || p.expo) grade(cx, W, H, p);
   }
   // photographic-negative treatment, built from blend modes so it behaves the same in every browser
@@ -247,7 +293,7 @@ window.CutlineFX = (function () {
     if (p.neg > 0.003) fill('difference', '#fff', p.neg); else if (p.neg < -0.003) { fill('difference', '#fff', -p.neg); fill('saturation', '#808080', -p.neg * 0.6); }
     if (p.bw > 0.003) fill('saturation', '#808080', p.bw);
     if (p.contrast > 0.003) { const n = 1 + Math.round(p.contrast * 2); for (let i = 0; i < n; i++) { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = clamp(0.5 + p.contrast, 0, 1); cx.drawImage(cx.canvas, 0, 0); cx.restore(); } }
-    if (p.expo > 0.003) fill('screen', '#fff', p.ty === 'white' ? p.expo * 0.25 : p.expo); else if (p.expo < -0.003) fill('multiply', '#000', -p.expo * 0.8);
+    if (p.expo > 0.003) fill('screen', '#fff', p.ty === 'white' || p.ty === 'rev' ? p.expo * 0.25 : p.expo); else if (p.expo < -0.003) fill('multiply', '#000', -p.expo * 0.8);
     if (p.flash > 0.003) fill('screen', '#fff', p.flash);
   }
   // segs: [{start,len}], trans: [type per segment], t: seconds -> params at that moment
@@ -255,21 +301,23 @@ window.CutlineFX = (function () {
     let cur = 0; for (let i = 0; i < segs.length; i++) if (t >= segs[i].start - 1e-6) cur = i;
     const nx = cur + 1;
     // window scale: never let a transition eat more than ~45% of either neighbouring shot
-    const fit = (i, sp) => { if (!sp) return 1; const lo = segs[i - 1] ? segs[i - 1].len : 9, li = segs[i] ? segs[i].len : 9; return Math.min(1, 0.45 * lo / Math.max(1e-6, sp.pre), 0.45 * li / Math.max(1e-6, sp.post)); };
+    const fit = (i, sp) => { if (!sp) return 1; if (trans[i] === 'rev') return revFit(segs, trans, i, sp); const lo = segs[i - 1] ? segs[i - 1].len : 9, li = segs[i] ? segs[i].len : 9; return Math.min(1, 0.45 * lo / Math.max(1e-6, sp.pre), 0.45 * li / Math.max(1e-6, sp.post)); };
     if (nx < segs.length) { const s0 = spec(trans[nx]); if (s0) { const f = fit(nx, s0), sp = spec(trans[nx], f); if (t >= segs[nx].start - sp.pre) return params(trans[nx], t - segs[nx].start, f, nx, fps); } }
     if (cur > 0) { const s0 = spec(trans[cur]); if (s0) { const f = fit(cur, s0), sp = spec(trans[cur], f); if (t - segs[cur].start < sp.post) return params(trans[cur], t - segs[cur].start, f, cur, fps); } }
     return ZERO();
   }
+  // Reverse may use most of the old shot; if that shot itself comes in with a transition, a little less
+  function revFit(segs, trans, i, sp) { const b = trans[i - 1], calm = i < 2 || !b || b === 'cut' || b === 'none' || b === 'white' || b === 'rev'; return Math.min(1, (calm ? 0.9 : 0.55) * (segs[i - 1] ? segs[i - 1].len : 9) / Math.max(1e-6, sp.pre)); }
   // time window [t0,t1] of the transition into shot ci
   function win(segs, trans, ci) {
     if (!(ci > 0 && ci < segs.length)) return null;
     const s0 = spec(trans[ci]); if (!s0) return null;
     const lo = segs[ci - 1].len, li = segs[ci].len;
-    const f = Math.min(1, 0.45 * lo / Math.max(1e-6, s0.pre), 0.45 * li / Math.max(1e-6, s0.post));
+    const f = trans[ci] === 'rev' ? revFit(segs, trans, ci, s0) : Math.min(1, 0.45 * lo / Math.max(1e-6, s0.pre), 0.45 * li / Math.max(1e-6, s0.post));
     const sp = spec(trans[ci], f); return { t0: segs[ci].start - sp.pre, t1: segs[ci].start + sp.post };
   }
   // CSS fallbacks (only used when a transition does not need the compositor canvas)
   function filter(p, H) { return 'none'; }
   function css(p, H) { return 'filter: none; transform: none;'; }
-  return { at, win, srcShift, speedCurve, params, filter, css, paint, passList, spec, setCfg, cfg, cfgs, RAMP_DEF, DEF, SPEC: {} };
+  return { at, win, srcShift, revAt, revSpan, revWin, speedCurve, params, filter, css, paint, passList, spec, setCfg, cfg, cfgs, RAMP_DEF, DEF, SPEC: {} };
 })();

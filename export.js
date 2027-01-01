@@ -267,6 +267,56 @@ window.CutlineExport = (function () {
       } catch (e) { bmp = null; }
       if (bmp) edges[ci] = Object.assign(edges[ci] || {}, { in: { bmp, dw, dh, rot, oy: oyOf(ci) } });
     };
+    // Reverse: each picture is the average of up to 5 moments of the clip (motion blur). The clip is decoded forwards a few pictures at a time, whichever way the picture moves.
+    const reversePart = async (si, g, from, to, eff) => {
+      const STEP = 8; let c = opts.forceSeek ? null : await getClip(g.clip); curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · reverse'; stage(curStage);
+      for (let j0 = from; j0 < to; j0 += STEP) {
+        const pics = [], want = [];
+        for (let j = j0; j < Math.min(to, j0 + STEP); j++) {
+          const sp = CutlineFX.revSpan(segs, opts.trans, si, Math.min(j / FP, segs[si + 1].start - 1e-4)), n = Math.max(1, Math.min(5, Math.round((sp[1] - sp[0]) * 30) + 1)), pc = document.createElement('canvas'); pc.width = W; pc.height = H;
+          pics.push({ j, x: pc.getContext('2d', { alpha: false }), cv: pc, n: 0 }); for (let q = 0; q < n; q++) want.push({ p: pics[pics.length - 1], t: Math.max(0, n > 1 ? sp[0] + (sp[1] - sp[0]) * q / (n - 1) : sp[0]) });
+        }
+        want.sort((a, b) => a.t - b.t);
+        const put = (p, src, w, h, rot) => { const s1 = mkSrc((c2, x, y, ww, hh) => c2.drawImage(src, x, y, ww, hh), w, h, rot, curOy); p.x.save(); p.x.globalAlpha = 1 / (++p.n); p.x.translate(W / 2, H / 2); s1.draw(p.x); p.x.restore(); };
+        let done = false;
+        for (let a = 0; a < 2 && c && !done; a++) {
+          let prev = null; const q = want.slice(); pics.forEach(p => { p.n = 0; });
+          const flush = async lim => { if (!q.length || q[0].t >= lim) return; const w = prev.displayWidth, h = prev.displayHeight, b = await still(prev, w, h); while (q.length && q[0].t < lim) put(q.shift().p, b, w, h, c.rot); if (b.close) b.close(); };
+          try {
+            await decodeRange(c, q[0].t, q[q.length - 1].t, async (f, ts) => { if (prev) { try { await flush(ts - 5e-4); } finally { prev.close(); prev = null; } } prev = f; });
+            if (prev) { await flush(Infinity); prev.close(); prev = null; } done = !q.length && pics.every(p => p.n);
+          } catch (e) { try { if (prev) prev.close(); } catch (e2) {} if (e && e.message === 'cancelled') throw e; stats.decErr = (stats.decErr || 0) + 1; stats.lastErr = (e && e.message) || String(e); await nap(150); }
+          if (!done && a === 1 && opts.alt && opts.alt[g.clip] && !useAlt[g.clip]) { useAlt[g.clip] = true; delete clips[g.clip]; c = await getClip(g.clip); a = -1; }
+        }
+        if (!done) {
+          if (opts.strict && !opts.forceSeek) throw new Error(stats.lastErr || 'reverse part');
+          if (!vids[g.clip]) vids[g.clip] = await loadVideo(opts.srcs[g.clip]); const v = vids[g.clip]; pics.forEach(p => { p.n = 0; });
+          for (const k of want) { await seek(v, Math.min((v.duration || 8) - 0.04, k.t)); put(k.p, v, v.videoWidth || 1, v.videoHeight || 1, 0); }
+        }
+        const oy = curOy; for (const p of pics) { curOy = 0; paintSrc((c2, x, y, w, h) => c2.drawImage(p.cv, x, y, w, h), W, H, 0, eff(p.j), p.cv, p.j); curOy = oy; await encodeNow(p.j); stats.decoded++; }
+      }
+    };
+    // Boxes: the old shot plays on after its end while the next one fills the boxes. Its pictures are decoded a few at a time and put where the two-clip transitions look for the old picture
+    let tail = { si: -1, pics: {} }, tailV = {};
+    const tailDrop = () => { Object.values(tail.pics).forEach(b => { if (b.bmp.close) b.bmp.close(); }); tail.pics = {}; };
+    const boxTail = async (si, j, w) => {
+      if (tail.si !== si) { tailDrop(); tail = { si, pics: {} }; }
+      const end = Math.ceil(w.t1 * FP - 1e-6); if (j >= end) { if (Object.keys(tail.pics).length) { tailDrop(); delete (edges[si] || {}).out; } return; }
+      const o = segs[si - 1], sp = o.slow > 1 ? o.slow : 1, at = q => Math.max(0, o.off + (Math.max(q / FP, segs[si].start) - o.start) * sp);
+      if (!tail.pics[j]) {
+        tailDrop(); const want = []; for (let q = j; q < Math.min(end, j + 6); q++) want.push(q);
+        const c = opts.forceSeek ? null : await getClip(o.clip), keep = (b, dw, dh, rot) => ({ bmp: b, dw, dh, rot, oy: oyOf(si - 1) });
+        if (c) {
+          const lim = c.dur - 1.5 / FP, tt = q => Math.min(lim, at(q)); let prev = null; const q = want.slice();
+          const flush = async to => { while (q.length && tt(q[0]) < to) { tail.pics[q.shift()] = keep(await still(prev, prev.displayWidth, prev.displayHeight), prev.displayWidth, prev.displayHeight, c.rot); } };
+          try { await decodeRange(c, tt(want[0]), tt(want[want.length - 1]), async (f, ts) => { if (prev) { try { await flush(ts - 5e-4); } finally { prev.close(); prev = null; } } prev = f; }); if (prev) await flush(Infinity); }
+          catch (e) { if (e && e.message === 'cancelled') throw e; stats.decErr = (stats.decErr || 0) + 1; stats.lastErr = (e && e.message) || String(e); }
+          finally { try { if (prev) prev.close(); } catch (e2) {} }
+        }
+        if (!tail.pics[j]) { const v = tailV[o.clip] || (tailV[o.clip] = await loadVideo(opts.srcs[o.clip])); await seek(v, Math.min((v.duration || 8) - 0.04, at(j))); tail.pics[j] = keep(await still(v, v.videoWidth || 1, v.videoHeight || 1), v.videoWidth || 1, v.videoHeight || 1, 0); }
+      }
+      edges[si] = Object.assign(edges[si] || {}, { out: tail.pics[j] });
+    };
     for (let si = 0; si < segs.length; si++) {
       const g = segs[si]; curOy = oyOf(si);
       let fa = Math.round(g.start * FP), fb = si === segs.length - 1 ? frames : Math.min(frames, Math.round((g.start + g.len) * FP));
@@ -282,19 +332,24 @@ window.CutlineExport = (function () {
         const q = CutlineCutout.apply(p, opts.cutAt(p.ci, j / FP)); q.L.forEach(l => { if (l.cut) l.oy = oyOf(l.w === 'out' ? p.ci - 1 : p.ci); }); return q;
       };
       // White Flash is one film frame long: it is counted from the first frame of the shot, which can lie up to half a frame before or after the cut
-      const eff0 = j => { const p = eff1(j); if (!window.CutlineFX || (opts.trans[si] !== 'white' && p.ty !== 'white')) return p; const q = CutlineFX.at(segs, opts.trans, (j + 0.5) / FP + 1e-6, FP); return p.ty === 'white' || q.ty === 'white' ? q : p; };
-      const eff1 = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, j / FP, FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
+      const eff0 = j => { const p = eff1(j); if (p.ty === 'rev' && p.ci === si + 1) return Object.assign({}, p, { flash: 0, expo: 0 }); if (!window.CutlineFX || (['white', 'rev'].indexOf(opts.trans[si]) < 0 && p.ty !== 'white')) return p; const q = CutlineFX.at(segs, opts.trans, (j + 0.5) / FP + 1e-6, FP); return p.ty === 'white' || q.ty === 'white' || (opts.trans[si] === 'rev' && (p.ty === 'rev' && p.ci === si || q.ty === 'rev' && q.ci === si)) ? q : p; };
+      const eff1 = j => (window.CutlineFX ? CutlineFX.at(segs, opts.trans, opts.trans[si] === 'box' || opts.trans[si] === 'one' ? Math.max(j / FP, g.start) : j / FP, FP) : { k: 1, tx: 0, blur: 0, br: 1, sep: 0, inv: 0, hue: 0, sat: 1, zb: 0 });
       curStage = 'shot ' + (si + 1) + '/' + segs.length + ' · opening'; stage(curStage);
       let c = await getClip(g.clip);
       curStage = 'shot ' + (si + 1) + '/' + segs.length + (c && !opts.forceSeek ? ' · decoding' : ' · slow seek');
       stats.srcInfo = (stats.srcInfo ? stats.srcInfo + ', ' : '') + (si + 1) + ':' + (c ? (useAlt[g.clip] ? 'copy ' : 'orig ') + c.w + 'x' + c.h + '@' + Math.round(c.fps) : 'seek');
+      // Reverse: the end of the shot runs forwards and backwards. Those pictures are made separately, below; the normal path does the part before
+      const rw = window.CutlineFX && CutlineFX.revWin && si + 1 < segs.length ? CutlineFX.revWin(segs, opts.trans, si + 1) : null, fEnd = fb; let revC = null;
+      if (rw) fb = Math.max(fa, Math.min(fb, Math.ceil(rw.t0 * FP - 1e-3)));
+      const boxW = si > 0 && (opts.trans[si] === 'box' || opts.trans[si] === 'one') && window.CutlineFX ? CutlineFX.win(segs, opts.trans, si) : null;
       let j = fa, useSeek = !c || !!opts.forceSeek;
-      if (c) {
+      if (c && fb > fa) {
         const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start) * spd + shiftOf(j)));
         let prev = null, prev0 = null;
         let blendCv = null;
         const emitTo = async (lim, nf) => {
           while (j < fb && (lim === Infinity || sj(j) < lim)) {
+            if (boxW) await boxTail(si, j, boxW);
             let f = prev, bw = 0, bsrc = null;
             // slow motion: the source has fewer frames than the output needs, so blend the two neighbouring source frames
             if (nf && lim !== Infinity && (sj(j + 1) - sj(j)) * Math.min(FP, c.fps || FP) < 0.95) { const t0p = prev.timestamp / 1e6, span = lim - t0p; if (span > 1e-4) bw = Math.max(0, Math.min(1, (sj(j) - t0p) / span)); }
@@ -349,12 +404,14 @@ window.CutlineExport = (function () {
           }
         }
       }
+      if (rw) { revC = { from: fb, to: fEnd }; if (fb <= fa) useSeek = false; }
       if (useSeek) {
         // fallback: per-frame seeking on a <video> element (slow, used only if WebCodecs cannot decode this file)
         if (!vids[g.clip]) vids[g.clip] = await loadVideo(opts.srcs[g.clip]);
         const v = vids[g.clip]; let prevPx = null, prevSrc = -1;
         for (; j < fb; j++) {
           const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start) * spd + shiftOf(j)));
+          if (boxW) await boxTail(si, j, boxW);
           await seek(v, srcT);
           const paint = () => { paintSrc((c2, x, y, w, h) => c2.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j), v, j); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
           let px = paint();
@@ -368,7 +425,9 @@ window.CutlineExport = (function () {
           await encodeNow(j);
         }
       }
+      if (revC) await reversePart(si, g, revC.from, revC.to, eff);
     }
+    tailDrop(); Object.values(tailV).forEach(v => { v.removeAttribute('src'); v.load(); });
     if (SINK) { Object.values(vids).forEach(v => { v.removeAttribute('src'); v.load(); }); return { stats }; }
     await within(enc.flush(), 60000, 'encoder'); enc.close();
     if (aud && pcm) {
