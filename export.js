@@ -54,6 +54,7 @@ window.CutlineExport = (function () {
   const rd = async (blob, a, b) => new Uint8Array(await blob.slice(a, b).arrayBuffer());
   async function openClip(blob) {
     if (!window.MP4Box || !window.VideoDecoder) throw new Error('no demux');
+    if (blob.remote) blob = await rangeBlob(blob.url);   // a clip that stays in the app and is read piece by piece
     const size = blob.size; let pos = 0, ftyp = null, moov = null;
     while (pos < size && !(ftyp && moov)) {
       const h = await rd(blob, pos, pos + 16); const dv = new DataView(h.buffer);
