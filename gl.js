@@ -209,3 +209,70 @@ void main(){
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
   return { create, supported, still, TYPES: { box: 1, one: 1, rev: 1, pop: 1, flick: 1, dirf: 1, white: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
 })();
+// Film filters. Each one is our own recipe as numbers (no bought or copied table); the table for the graphics chip is worked out here, when it is first used.
+// A new filter = one more entry in FILTERS. The iPhone app gets the finished table from this page, so new filters need no new app build.
+window.CutlineLook = (() => {
+  const FILTERS = [
+    { id: 'f1', name: 'Martini',   // ids are saved in projects: never change them, names are free to change
+      hue: [[0, 14, .95, .10], [28, 30, 1.2, .14], [55, 53, 1.2, .07], [80, 72, 1.0, .03], [108, 95, .78, .08], [142, 124, .74, .16], [165, 178, .75, .12], [195, 202, .95, .10], [225, 214, 1.1, .12], [260, 222, 1.05, .16], [290, 236, .55, .12], [325, 360, .6, .08], [360, 374, .95, .10]],   // hue in, hue out, colour strength, density
+      black: .06, white: .85, piv: .43, con: 1.42 }
+  ];
+  const N = 33, W = [.2126, .7152, .0722], get = id => FILTERS.find(f => f.id === id) || null;
+  const M1 = [[.4122214708, .5363325363, .0514459929], [.2119034982, .6806995451, .1073969566], [.0883024619, .2817188376, .6299787005]], M2 = [[.2104542553, .7936177850, -.0040720468], [1.9779984951, -2.4285922050, .4505937099], [.0259040371, .7827717662, -.8086757660]];
+  const inv = m => { const [a, b, c] = m, x = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], r0 = x(b, c), r1 = x(c, a), r2 = x(a, b), d = a[0] * r0[0] + a[1] * r0[1] + a[2] * r0[2]; return [0, 1, 2].map(i => [r0[i] / d, r1[i] / d, r2[i] / d]); };
+  const I1 = inv(M1), I2 = inv(M2), mul = (m, v) => m.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]), dot = v => v[0] * W[0] + v[1] * W[1] + v[2] * W[2], cl = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lin = c => c <= .04045 ? c / 12.92 : Math.pow((Math.max(c, 0) + .055) / 1.055, 2.4), enc = c => c <= .0031308 ? c * 12.92 : 1.055 * Math.pow(Math.max(c, 1e-9), 1 / 2.4) - .055, ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function grade(f, c) {
+    const lab = mul(M2, mul(M1, c.map(lin)).map(v => Math.cbrt(Math.max(v, 0)))), C = Math.hypot(lab[1], lab[2]), h = (Math.atan2(lab[2], lab[1]) * 180 / Math.PI + 360) % 360, H = f.hue;
+    let i = 0; while (i < H.length - 2 && h > H[i + 1][0]) i++; const u = (h - H[i][0]) / (H[i + 1][0] - H[i][0]), at = q => H[i][q] + (H[i + 1][q] - H[i][q]) * u;
+    const k = ss(.01, .05, C), skin = ss(20, 38, h) * (1 - ss(66, 84, h)) * ss(.03, .075, C), hr = (h + (at(1) - h) * k) * Math.PI / 180, L = lab[0] * (1 - at(3) * Math.min(C / .16, 1.3) * k);   // greys are left alone; skin keeps its warmth
+    let C2 = C * (1 + (at(2) - 1) * k); C2 = C2 / (1 + Math.max(C2 - .13, 0) * 2.2);   // film like limit on strong colour
+    let o = mul(I1, mul(I2, [L, C2 * Math.cos(hr), C2 * Math.sin(hr)]).map(v => v * v * v)).map(v => enc(Math.max(v, 0))), y = cl(dot(o), 0, 1);
+    const s = y < f.piv ? f.piv * Math.pow(y / f.piv, f.con) : 1 - (1 - f.piv) * Math.pow((1 - y) / (1 - f.piv), f.con), g = (s + .004) / (y + .004);
+    o = o.map(v => v * g); y = cl(dot(o), 0, 1); const mx = Math.max(o[0], o[1], o[2]); if (mx > 1) { const q = cl((1 - y) / Math.max(mx - y, 1e-6), 0, 1); o = o.map(v => y + (v - y) * q); }
+    o = o.map(v => f.black + cl(v, 0, 1) * (f.white - f.black));
+    const hi = ss(.35, .85, y), sh = 1 - ss(.05, .5, y), mid = 1 - Math.abs(2 * y - 1), A = hi * (1 - .45 * skin) * ss(.45, .95, o[2] / Math.max(y, .02)), S = skin * (.35 + .65 * mid);
+    return [o[0] + A * .014 - sh * .012 + S * .055, o[1] + A * .014 + sh * .004 + mid * .006 - S * .012, o[2] - A * .09 + sh * .014 - mid * .014 - S * .05].map(v => cl(v, 0, 1));
+  }
+  const made = {};
+  // the table: red runs fastest, 16 bits per colour
+  function table(id) {
+    if (made[id]) return made[id]; const f = get(id); if (!f) return null; const t = new Uint16Array(N * N * N * 4); let p = 0;
+    for (let b = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) { const c = grade(f, [r / (N - 1), g / (N - 1), b / (N - 1)]); t[p++] = Math.round(c[0] * 65535); t[p++] = Math.round(c[1] * 65535); t[p++] = Math.round(c[2] * 65535); t[p++] = 65535; }
+    return (made[id] = t);
+  }
+  const b64s = {};
+  function b64(id) { if (b64s[id]) return b64s[id]; const u = new Uint8Array(table(id).buffer); let s = ''; for (let i = 0; i < u.length; i += 8190) s += String.fromCharCode.apply(null, u.subarray(i, i + 8190)); return (b64s[id] = btoa(s)); }
+  // the exposure step before the filter, in stops, from the brightness of the middle pixel: bright phone clips come down a little
+  function evOf(d) { const h = new Uint32Array(1024); let n = 0; for (let i = 0; i < d.length; i += 4) { h[Math.min(1023, Math.floor((d[i] * W[0] + d[i + 1] * W[1] + d[i + 2] * W[2]) / 255 * 1023.999))]++; n++; } let q = 0, k = 0; while (k < 1023 && (q += h[k]) < n / 2) k++; return cl(Math.log2(Math.pow(.44 / Math.max((k + .5) / 1024, .02), 2.2)) * .35, -.42, .25); }
+  const VS = '#version 300 es\nin vec2 a; out vec2 uv; void main(){ uv = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }';
+  const FS = `#version 300 es
+precision highp float; precision highp sampler3D; in vec2 uv; out vec4 o; uniform sampler2D T; uniform sampler3D L; uniform float G, A;
+void main() {
+  vec3 c = texture(T, uv).rgb, l = mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThanEqual(c, vec3(0.04045))));
+  l = clamp(l * G, 0.0, 1.0); vec3 e = mix(1.055 * pow(max(l, vec3(1e-9)), vec3(1.0 / 2.4)) - 0.055, l * 12.92, vec3(lessThanEqual(l, vec3(0.0031308))));
+  o = vec4(mix(c, texture(L, (e * 32.0 + 0.5) / 33.0).rgb, A), 1.0);
+}`;
+  // draws pictures with a filter on a canvas
+  function create(canvas) {
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) return null;
+    const sh = (t, s) => { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { if (gl.isContextLost()) return null; throw new Error(gl.getProgramInfoLog(pr)); } gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = {}; ['T', 'L', 'G', 'A'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); }); gl.uniform1i(U.T, 0); gl.uniform1i(U.L, 1);
+    const tex = (u, k) => { gl.activeTexture(gl.TEXTURE0 + u); const t = gl.createTexture(); gl.bindTexture(k, t); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R].forEach(w => { if (w !== gl.TEXTURE_WRAP_R || k === gl.TEXTURE_3D) gl.texParameteri(k, w, gl.CLAMP_TO_EDGE); }); gl.texParameteri(k, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(k, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
+    tex(0, gl.TEXTURE_2D); tex(1, gl.TEXTURE_3D); let on = '';
+    return { canvas, gl, draw(id, src, w, h, ev, a) {
+      const t = table(id); if (!t || gl.isContextLost()) return false; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      if (on !== id) { const f = new Float32Array(t.length); for (let i = 0; i < t.length; i++) f[i] = t[i] / 65535; gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, N, N, N, 0, gl.RGBA, gl.FLOAT, f); on = id; }
+      gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.viewport(0, 0, w, h); gl.uniform1f(U.G, Math.pow(2, ev)); gl.uniform1f(U.A, a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true;
+    } };
+  }
+  let off = null;
+  // the same on a canvas out of sight, for the export and for still pictures. The result has to be copied at once
+  function pass(id, src, w, h, ev, a) { if (!off || off.gl.isContextLost()) off = create(document.createElement('canvas')); return off && off.draw(id, src, w, h, ev, a) ? off.canvas : null; }
+  // exposure over the film: points [second, stops] with straight lines between them; two points at the same second = a jump
+  function evAt(K, t) { let i = K.length - 1; while (i > 0 && K[i][0] > t) i--; const a = K[i], b = K[i + 1]; return !b || b[0] <= a[0] || t <= a[0] ? a[1] : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); }
+  return { FILTERS, N, get, grade, table, b64, evOf, evAt, create, pass };
+})();
