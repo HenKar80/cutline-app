@@ -242,7 +242,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 [data-track] .snap{background-color:#2A2A2D}
 html.stl [data-frame]::after{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;background:#000 var(--stl) center/cover no-repeat;background-position:50% var(--stly,50%)}
 html.np body,html.np .root{background:transparent!important}html.np [data-frame]{background:transparent!important}html.np [data-frame] video,html.np [data-frame] canvas:not(.txo){visibility:hidden}
-html.np .pl.fs{background:transparent!important;animation:none!important}html.np .pl.fs [data-frame]{box-shadow:0 0 0 3000px #000!important;clip-path:none!important}html.np .root:has(.pl.fs) *{visibility:hidden}html.np .pl.fs .lgo,html.np .pl.fs .txo,html.np .pl.fs [data-frame],html.np .pl.fs .fsx,html.np .pl.fs .fsx *{visibility:visible!important}
+html.np .pl.fs{background:transparent!important;animation:none!important}html.np .pl.fs [data-frame]{box-shadow:0 0 0 3000px #000!important;clip-path:none!important}html.np .root:has(.pl.fs) *{visibility:hidden}html.np .pl.fs .lgo,html.np .pl.fs .nzl,html.np .pl.fs .nzl *,html.np .pl.fs .txo,html.np .pl.fs [data-frame],html.np .pl.fs .fsx,html.np .pl.fs .fsx *{visibility:visible!important}
 @keyframes pvd { from { opacity: 1 } to { opacity: .25 } }
 @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -287,6 +287,27 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 }
 .binx{display:none}
 @media (min-width:901px){.bintab{display:none}}
+
+.gr{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:1}.gr i{position:absolute;left:0;top:0;width:calc(100% + var(--ng,200px));height:calc(100% + var(--ng,200px));background-size:var(--ng,200px);will-change:transform}.gr.run i{animation:gr 1s steps(1,end) infinite}
+@keyframes gr{0.000%{transform:translate3d(calc(var(--ng,200px)*-0),calc(var(--ng,200px)*-0),0)}4.167%{transform:translate3d(calc(var(--ng,200px)*-0.37),calc(var(--ng,200px)*-0.61),0)}8.333%{transform:translate3d(calc(var(--ng,200px)*-0.82),calc(var(--ng,200px)*-0.19),0)}12.500%{transform:translate3d(calc(var(--ng,200px)*-0.14),calc(var(--ng,200px)*-0.88),0)}16.667%{transform:translate3d(calc(var(--ng,200px)*-0.56),calc(var(--ng,200px)*-0.33),0)}20.833%{transform:translate3d(calc(var(--ng,200px)*-0.93),calc(var(--ng,200px)*-0.72),0)}25.000%{transform:translate3d(calc(var(--ng,200px)*-0.28),calc(var(--ng,200px)*-0.05),0)}29.167%{transform:translate3d(calc(var(--ng,200px)*-0.67),calc(var(--ng,200px)*-0.94),0)}33.333%{transform:translate3d(calc(var(--ng,200px)*-0.09),calc(var(--ng,200px)*-0.47),0)}37.500%{transform:translate3d(calc(var(--ng,200px)*-0.74),calc(var(--ng,200px)*-0.58),0)}41.667%{transform:translate3d(calc(var(--ng,200px)*-0.41),calc(var(--ng,200px)*-0.81),0)}45.833%{transform:translate3d(calc(var(--ng,200px)*-0.98),calc(var(--ng,200px)*-0.26),0)}50.000%{transform:translate3d(calc(var(--ng,200px)*-0.2),calc(var(--ng,200px)*-0.69),0)}54.167%{transform:translate3d(calc(var(--ng,200px)*-0.61),calc(var(--ng,200px)*-0.11),0)}58.333%{transform:translate3d(calc(var(--ng,200px)*-0.87),calc(var(--ng,200px)*-0.9),0)}62.500%{transform:translate3d(calc(var(--ng,200px)*-0.33),calc(var(--ng,200px)*-0.4),0)}66.667%{transform:translate3d(calc(var(--ng,200px)*-0.05),calc(var(--ng,200px)*-0.77),0)}70.833%{transform:translate3d(calc(var(--ng,200px)*-0.52),calc(var(--ng,200px)*-0.22),0)}75.000%{transform:translate3d(calc(var(--ng,200px)*-0.79),calc(var(--ng,200px)*-0.97),0)}79.167%{transform:translate3d(calc(var(--ng,200px)*-0.17),calc(var(--ng,200px)*-0.3),0)}83.333%{transform:translate3d(calc(var(--ng,200px)*-0.7),calc(var(--ng,200px)*-0.64),0)}87.500%{transform:translate3d(calc(var(--ng,200px)*-0.45),calc(var(--ng,200px)*-0.08),0)}91.667%{transform:translate3d(calc(var(--ng,200px)*-0.95),calc(var(--ng,200px)*-0.51),0)}95.833%{transform:translate3d(calc(var(--ng,200px)*-0.25),calc(var(--ng,200px)*-0.85),0)}100%{transform:none}}
+.lkp{box-sizing:border-box;flex-direction:column;gap:12px}.lkp input[type=range]{width:100%;height:30px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}.lkp input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#3A3A3C}.lkp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#F5F5F7;margin-top:-9.5px;box-shadow:0 2px 8px rgba(0,0,0,.5)}.lkp input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#3A3A3C}.lkp input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#F5F5F7}
+.lkhd{display:flex;align-items:center;justify-content:space-between;height:36px;flex-shrink:0;font-size:19px;font-weight:600;color:#F5F5F7}.lkseg{display:flex;background:#1C1C1E;border-radius:18px;padding:3px;gap:2px;flex-shrink:0}.lkseg button{flex:1 1 auto;height:30px;padding:0;border:0;border-radius:15px;font-size:13px;font-weight:600;white-space:nowrap;background:transparent;color:#8E8E93}.lkseg button.on{background:#3A3A3C;color:#F5F5F7}
+.lkbody{display:flex;flex-direction:column;gap:18px;flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}.lkbody::-webkit-scrollbar{width:0;height:0}.lkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;flex-shrink:0}
+.lkt{padding:0;border:0;background:none;color:#8E8E93;font-size:12px;font-weight:600;text-align:center}.lkt .th{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;margin-bottom:6px;background-size:cover;background-position:center}.lkt .th::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.lkt.on{color:#F5F5F7}.lkt.on .th::after{box-shadow:inset 0 0 0 2px #F5F5F7}.lkt .gr{--ng:170px}
+.lkr{transition:opacity .25s}.lkr.off{opacity:.35;pointer-events:none}.lkr .rcl{margin-bottom:2px}.lkno{font-size:13px;line-height:1.4;color:#8E8E93;text-align:center;padding:2px 4px}.lke{aspect-ratio:16/9;border-radius:10px;background:rgba(255,255,255,.045)}
+.lkp{display:none}.lkx{display:none}
+@media (max-width:900px){
+.dseg{display:none!important}
+.root.lkr0 .lkp{display:flex;position:fixed;right:0;top:var(--bt,90px);height:var(--bh,300px);width:var(--bw,130px);padding:0 14px 0 8px;overflow:hidden;z-index:6;transform:translate3d(105%,0,0);opacity:0;will-change:transform,opacity;transition:transform var(--bm),opacity .4s linear .06s}
+.root.lkr0.lko .lkp{transform:none;opacity:1}.root.lkr0 .pl:not(.fs) [data-frame]{will-change:transform}.lkp .lkseg button{font-size:12px}.lkp .lkbody{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent)}
+.root.lko .pl:not(.fs) [data-frame]{transform:translate3d(calc(var(--bx,0px)*-1),0,0) scale(var(--bk,1))}
+.lktab{left:auto;right:0}.lktab i{left:auto;right:0;padding:0 0 0 2px;border-radius:20px 0 0 20px}
+.root.lko .lktab,.root.bino .lktab{transform:translate3d(110%,0,0);pointer-events:none}.root.lko .bintab:not(.lktab){transform:translate3d(-110%,0,0);pointer-events:none}
+.root.lkr0 .toastc{top:calc(var(--bt,90px) + var(--bh,300px) - 52px)!important;pointer-events:none}
+.lkx{display:flex;position:relative;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#1C1C1E;color:#8E8E93;align-items:center;justify-content:center}.lkx::after{content:"";position:absolute;inset:-6px}.lkx:active{color:#F5F5F7}
+}
+@media (min-width:901px){.lktab{display:none}.lkhd{height:24px;font-size:15px}.dlook .rpanel{display:none!important}.dlook .lkp{display:flex;width:320px;flex-shrink:0;padding-bottom:20px}.lkp,.rpanel{min-height:0}.rpanel{gap:16px!important}.rpanel .agent{min-height:160px!important;padding:18px 12px 10px 22px!important}.rpanel .agent>div:nth-child(3){padding:12px 12px 8px 0!important}.trblock{gap:10px!important}.trblock .mi{aspect-ratio:1.32!important}.lkp .lkg{grid-template-columns:repeat(3,minmax(0,1fr))}.lkseg button:not(.on):hover{color:#F5F5F7}.lkt:hover{color:#F5F5F7}}
+@media (prefers-reduced-motion:reduce){.root .gr.run i{animation-duration:3s}}
 .tlsec.tmany .tmk{display:none!important}.snap:has(.mkdz) .stype{visibility:hidden}.tlside{display:none}@media (max-width:900px){.tlside{position:absolute;right:calc(100% + 22px);top:0;bottom:0;width:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;z-index:8}.tlside button{flex:0 1 48px;min-height:44px;width:52px;padding:0;border:0;background:none;color:#6E6E73;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:500;letter-spacing:.02em}.tlside button svg{width:22px;height:22px;stroke-width:1.4}.tlside button.on{color:#A1A1A6}.tlside button:active{opacity:.5}.tlside button *,.tladd *{pointer-events:none}.tladd{display:none}@media (max-width:900px){.tlsec:not(.cmode) [data-track],.tlsec:not(.cmode) [data-track] *{touch-action:none}.tlsec:not(.cmode) .phd{pointer-events:none!important}.tlsec:not(.cmode) .phd>span:first-child{top:-4px!important;bottom:-12px!important;background:#fff!important}.tlsec{--mfb:none}.tladd{position:absolute;left:calc(100% + 8px);top:28px;width:60px;height:72px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.045);color:#8E8E93;display:flex;align-items:center;justify-content:center;z-index:8;transition:background .2s,color .2s}.tladd:active{background:rgba(255,255,255,.1);color:#F5F5F7}.tladd.busy svg{visibility:hidden}.tlsec:not(.tzon) .tladd{width:36px;height:84px;left:calc(100% + 5px)}.tlsec:not(.tzon) .tladd svg{width:20px;height:20px}.tlsec.side.hasadd:not(.tzon) .tlin{margin-right:50px!important;min-width:calc(100vw - 116px)!important}}.tlside{--a:64px;--b:calc(118px + env(safe-area-inset-bottom)/2)}.tlsec:not(.tzon) .tlside{--a:70px;--b:calc(124px + env(safe-area-inset-bottom)/2)}.tlsec.hasmus .tlside{--b:134px}.tlsec.hasmus:not(.tzon) .tlside{--b:146px}.tlside button{position:absolute;left:0;top:var(--a);height:46px;min-height:0;transform:translateY(-50%)}.tlside button[aria-label=Music]{top:var(--b)}@media (max-height:700px){.tlside button{gap:1px}.tlside button svg{width:20px;height:20px}.tlsec:not(.tzon):not(.hasmus) .tlside{--a:36px;--b:88px}}.tlsec.side:not(.tzon) .tlin{margin-left:66px;min-width:calc(100vw - 80px)}.tlsec.side:not(.tzon) .tlside{right:calc(100% + 7px)}}
 .mkfill.mkline{left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.mkpl{position:relative;display:block;width:120px;height:84px;cursor:pointer}.mksay{position:absolute;left:24px;right:24px;bottom:28px;text-align:center;font-size:14px;color:#8E8E93;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .4s}.mkdz{position:absolute;inset:0;border-radius:12px;background:rgba(18,18,20,.6)}.ctl{transition:opacity .2s}.mk-asm .ctl,.mk-mus .ctl{opacity:0;pointer-events:none}.mret [data-track] button.snap:nth-of-type(2),.mret .tmk:nth-of-type(2){transition-delay:0.07s}.mret [data-track] button.snap:nth-of-type(3),.mret .tmk:nth-of-type(3){transition-delay:0.14s}.mret [data-track] button.snap:nth-of-type(4),.mret .tmk:nth-of-type(4){transition-delay:0.21s}.mret [data-track] button.snap:nth-of-type(5),.mret .tmk:nth-of-type(5){transition-delay:0.28s}.mret [data-track] button.snap:nth-of-type(n+6),.mret .tmk:nth-of-type(n+6){transition-delay:.3s}
 @media (max-width:900px){.mkcut{bottom:calc(62px + env(safe-area-inset-bottom))}.asmbar{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))!important}.mk-asm .toastc{top:calc(126px + env(safe-area-inset-top))!important;pointer-events:none}.mkask{display:block;position:fixed;left:50%;top:0;width:150px;height:120px;z-index:41;pointer-events:none;transform:translate(-50%,-200px)}}
@@ -423,6 +444,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <sc-for list="{{vids}}" as="v" hint-placeholder-count="8"><video data-v="{{v.i}}" class="fill" data-src="{{v.src}}" preload="auto" muted loop playsinline style="{{v.style}}"></video></sc-for>
 <video class="flm fill" playsinline preload="auto" style="display: none; pointer-events: none"></video><canvas class="scb fill" style="display: none; pointer-events: none"></canvas><canvas class="zbc" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas><canvas class="zbg" style="position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none"></canvas>
 </div>
+<sc-if value="{{nzOn}}" hint-placeholder-val="{{false}}"><div class="gr nzl {{nzRun}}" aria-hidden="true" style="{{nzSt}}"><i></i></div></sc-if>
 <sc-if value="{{lgShow}}" hint-placeholder-val="{{false}}"><img class="lgo" src="{{lgUrl}}" alt="" draggable="false" style="{{lgStyle}}"></sc-if>
 <sc-if value="{{txOn}}" hint-placeholder-val="{{false}}"><canvas class="txo" aria-hidden="true"></canvas><i class="txhl" aria-hidden="true"></i><i class="txg v"></i><i class="txg h"></i><textarea class="txin" rows="1" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Text on the film" onInput="{{txInput}}" onBlur="{{txBlur}}" onClick="{{txStop}}"></textarea>
 <sc-for list="{{txBoxes}}" as="b" hint-placeholder-count="0"><div class="txb {{b.cls}}" data-tx="{{b.id}}" role="button" aria-label="{{b.aria}}" onPointerDown="{{b.down}}" onMouseDown="{{txKeep}}" onClick="{{b.tap}}" style="{{b.style}}"></div></sc-for></sc-if>
@@ -486,8 +508,19 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 <div class="swsh rcsh {{lvOnC}}" role="dialog" aria-label="Sound levels"><div class="swhd"><div><div class="swt">Sound</div><div class="swsub">Balance the music, the sound in your clips and the effects.</div></div><button class="swx" onClick="{{lvClose}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
 <div class="rcbody"><sc-for list="{{lvRows}}" as="r" hint-placeholder-count="3"><div class="rcrow"><div class="rcl"><span>{{r.label}}</span><b>{{r.valTxt}}</b></div><input type="range" min="0" max="100" step="1" value="{{r.val}}" onInput="{{r.set}}" aria-label="{{r.label}}"></div></sc-for></div></div>
 <canvas data-mk="ask" class="mkask" aria-hidden="true"></canvas>
+<sc-if value="{{lkTabOn}}" hint-placeholder-val="{{false}}"><button class="bintab lktab" onPointerDown="{{lkTabDown}}" onClick="{{lkTap}}" aria-label="{{lkAria}}" aria-expanded="{{lkOpen}}"><i><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5.3999999999999995C10.858 10.547999999999998 12.652000000000001 12.341999999999999 17.8 13.2C12.652000000000001 14.058 10.858 15.852 10 21C9.142 15.852 7.348 14.058 2.2 13.2C7.348 12.341999999999999 9.142 10.547999999999998 10 5.3999999999999995z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><path d="M18.8 2.2C19.152 4.312 19.888 5.048 22 5.4C19.888 5.752000000000001 19.152 6.488 18.8 8.600000000000001C18.448 6.488 17.712 5.752000000000001 15.600000000000001 5.4C17.712 5.048 18.448 4.312 18.8 2.2z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></i></button></sc-if>
+<aside class="lkp" aria-label="Look">
+<div class="lkseg dseg"><sc-for list="{{lkSide}}" as="b" hint-placeholder-count="2"><button class="{{b.cls}}" onClick="{{b.pick}}">{{b.t}}</button></sc-for></div>
+<div class="lkhd"><span>{{lkTitle}}</span><button class="lkx" onClick="{{lkTap}}" aria-label="Close look"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+<sc-if value="{{lkMany}}" hint-placeholder-val="{{false}}"><div class="lkseg"><sc-for list="{{lkSecs}}" as="b" hint-placeholder-count="3"><button class="{{b.cls}}" onClick="{{b.pick}}">{{b.t}}</button></sc-for></div></sc-if>
+<div class="lkbody">
+<sc-if value="{{lkNoise}}" hint-placeholder-val="{{true}}"><div class="lkg"><sc-for list="{{nzTiles}}" as="n" hint-placeholder-count="6"><button class="lkt {{n.cls}}" onClick="{{n.pick}}" aria-label="{{n.aria}}"><span class="th {{n.th}}"><span class="gr" style="{{n.st}}"><i></i></span></span>{{n.t}}</button></sc-for></div>
+<sc-for list="{{nzRows}}" as="r" hint-placeholder-count="2"><div class="lkr {{r.cls}}"><div class="rcl"><span>{{r.label}}</span><b>{{r.valTxt}}</b></div><input type="range" min="{{r.min}}" max="100" step="1" value="{{r.val}}" onInput="{{r.set}}" aria-label="{{r.label}}"></div></sc-for></sc-if>
+<sc-if value="{{lkEmpty}}" hint-placeholder-val="{{false}}"><div class="lkg"><sc-for list="{{lkBlank}}" as="e" hint-placeholder-count="6"><div class="lke"></div></sc-for></div><div class="lkno">{{lkNote}}</div></sc-if>
+</div></aside>
 <aside class="scroll rpanel {{panelCls}}" style="width: 320px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding-bottom: 40px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent)">
 <button class="rx" onClick="{{closePanel}}" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="lkseg dseg"><sc-for list="{{lkSide}}" as="b" hint-placeholder-count="2"><button class="{{b.cls}}" onClick="{{b.pick}}">{{b.t}}</button></sc-for></div>
 
 
 
@@ -784,7 +817,7 @@ const HINTS = ['Tell Cutline: “open on an outside shot”', 'Tell Cutline: “
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { vm: 50, vc: 0, vf: 80, mfade: 4, mst: 0, msel: false, tx: [], txo: null, txT: false, lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, all: false, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
+    this.state = { vm: 50, vc: 0, vf: 80, mfade: 4, mst: 0, msel: false, tx: [], txo: null, txT: false, nz: null, lkO: false, lkT: 'nz', lkD: '', lg: null, lgOpen: false, sfx: {}, lvOpen: false, ready: null, exp: -1, bias: 0, step: 'name', name: '', added: 0, importing: false, aspect: 'h', tl: true, phase: 'empty', prog: 0, dur: 30, all: false, vibe: 'Hype', look: null, scope: 'all', trans: null, sel: -1, playing: true, t: 0, toast: '', prev: 0, swaps: {}, drops: [], plan: null, zones: [], mus: null, musBusy: false, mw: 0, adding: 0, dropK: -1, flash: -1, mix: true, k: 0, p: 0, speed: 1, hold: false, ask: '', tab: 'shot', log: [], n: 0, user: [], over: false };
     this.init0 = JSON.parse(JSON.stringify(this.state));
   }
   // the clip library is only rebuilt when the clips themselves change (it is read thousands of times a second during playback)
@@ -921,7 +954,7 @@ class Component extends DCLogic {
     if (this._opn) return;   // still opening: what is saved stays as it is
     const s = this.state; if (s.phase !== 'cut' || s.step !== 'edit' || !(s.user && s.user.length) || s.exp >= 0) return;
     if (!s.pid) { this.setState({ pid: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36) }); return; }
-    this.picsKeep(s.pid); const th = this.projThumb(s.pid), dk = [s.pid, s.name, s.user, this.build(), s.fz, s.trans, s.trims, s.swaps, s.drops, s.lens, s.plan, s.zones, s.sfx, s.tc, s.rc, s.look, s.vibe, s.dur, s.all, s.aspect, s.bias, s.vm, s.vc, s.vf, s.mfade, s.mst, s.lg, s.tx, this.logo, this.music, this.needSong, th ? 1 : 0];
+    this.picsKeep(s.pid); const th = this.projThumb(s.pid), dk = [s.pid, s.name, s.user, this.build(), s.fz, s.trans, s.trims, s.swaps, s.drops, s.lens, s.plan, s.zones, s.sfx, s.tc, s.rc, s.look, s.vibe, s.dur, s.all, s.aspect, s.bias, s.vm, s.vc, s.vf, s.mfade, s.mst, s.lg, s.nz, s.tx, this.logo, this.music, this.needSong, th ? 1 : 0];
     if (!force && this._sK && dk.every((x, i) => x === this._sK[i])) return;   // nothing changed since the last save
     this._sK = dk; if (this.needSong && !this.needSong.fz && !(this.hist || []).length) return;   // an older save waiting for its song: do not touch it
     this.audioKeep(s.pid);
@@ -1291,7 +1324,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z34 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._opMs ? ' · project opened in ' + (this._opMs.all / 1000).toFixed(1) + ' s (on screen ' + ((this._opMs.show || 0) / 1000).toFixed(1) + ', Photos ' + ((this._opMs.photos || 0) / 1000).toFixed(1) + ', clips ' + ((this._opMs.clips || 0) / 1000).toFixed(1) + ', song ' + ((this._opMs.song || 0) / 1000).toFixed(1) + ')' : '') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z35 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._opMs ? ' · project opened in ' + (this._opMs.all / 1000).toFixed(1) + ' s (on screen ' + ((this._opMs.show || 0) / 1000).toFixed(1) + ', Photos ' + ((this._opMs.photos || 0) / 1000).toFixed(1) + ', clips ' + ((this._opMs.clips || 0) / 1000).toFixed(1) + ', song ' + ((this._opMs.song || 0) / 1000).toFixed(1) + ')' : '') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -1933,7 +1966,7 @@ class Component extends DCLogic {
     this.expLive = false; this._lastFile = null; this.expStage = ''; this.expBeat = Date.now(); if (opts0.mode === 0) this.lastExpErr = ''; this.setState({ exp: 0, playing: false });
     const t0 = Date.now(); const tag = ['', 'copies', 'slow'][opts0.mode];
     const lgB = this.logoBox(), lgS = this.logoSpans(), lgo = lgB && lgS.length ? Object.assign({ img: this.logo.img, alpha: t => this.logoAlpha(t, lgS) }, lgB) : null;
-    const txX = this.txOver();
+    const txX = this.filmOver();
     const mixP = this.renderFx(segs.length ? segs[segs.length - 1].start + segs[segs.length - 1].len : 0, segs, true).catch(() => null);
     const trX = this.transList(segs.length); Promise.all([mixP, this.cutAll(segs, trX), this.txFontsReady()]).then(([mixBuf]) => window.CutlineExport.render({ cutAt: (k, t) => this.cutShape(segs, trX, k, t), logo: lgo, over: txX, oy: lib.map(c => this.cropY(c)), alt: fromOrig ? lib.map(c => (c.orig && c.file) || null) : null, forceSeek: opts0.mode === 2, strict: opts0.mode === 0 && lib.some(c => c.orig), onStage: t => { this.expStage = (tag ? tag + ' · ' : '') + t; this.expBeat = Date.now(); if (!this._expIv) this._expIv = setInterval(() => { if (this.state.exp >= 0 && !this.expLive) this.setState({ expTick: Date.now() }); }, 1000); },  segs, trans: this.transList(segs.length), srcs, blobs, fps, maxEdge: s.res === '4k' ? 3840 : 1920, vertical: s.aspect === 'v', audio: mixBuf ? { buffer: mixBuf, offset: 0 } : null, isCancelled: () => this.expCancel, onProgress: p => this.setState({ exp: Math.min(99, p * 100) }) })).then(async r => {
       this.keepAwake(false);
@@ -1971,6 +2004,7 @@ class Component extends DCLogic {
       if (segs.some(g => this.fast(g) > 1) && !window.CutlineNative.speedRamp) return 'speed needs the newest rebuild';
       if (tl.some(x => x && x !== 'cut' && x !== 'none') && !(window.CutlineNative.transitions && window.CutlineFX && window.CutlineFX.at && window.CutlineFX.win)) return 'app build has no native transitions';
       const k = segs.findIndex(g => !(lib[g.clip] && /^cutline:\/\/app\/clip\/[^/]+$/.test(lib[g.clip].orig || ''))); if (k >= 0) return 'shot ' + (k + 1) + ' is not a Photos original';
+      if (this.state.nz && !window.CutlineNative.noise) return 'noise needs the newest rebuild';
       return '';
     } catch (e) { return 'check failed'; }
   }
@@ -2067,7 +2101,7 @@ class Component extends DCLogic {
     this.expCancel = false; this.expLive = false; this.expStage = 'full quality'; this.expBeat = Date.now(); this.lastExpErr = '';
     let left = document.hidden; const onHide = () => { if (document.hidden) left = true; }; document.addEventListener('visibilitychange', onHide);
     this.keepAwake(true); this.setState({ exp: 0, playing: false });
-    const song = this.music && this.music.file ? this.songFor() : null; if (song) job.music = { offset: song.offset, fade: this.fadeLen() }; { const l = this.logoJob(); if (l) job.logo = l; }
+    const song = this.music && this.music.file ? this.songFor() : null; if (song) job.music = { offset: song.offset, fade: this.fadeLen() }; { const l = this.logoJob(); if (l) job.logo = l; const z = this.nzJob(job.w, job.h); if (z) job.noise = z; }
     const totalT = segs.length ? segs[segs.length - 1].start + segs[segs.length - 1].len : 0;
     Promise.resolve().then(async () => {
       await this.pvStop(); if (this.npOn() && this.pv) this.pvDrop();   // the export gets the phone's video chips to itself
@@ -2087,7 +2121,7 @@ class Component extends DCLogic {
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
       await full; if (this.expCancel) { this.expCancelled(); return; }
-      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.some(c => c.ci) ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z34 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.some(c => c.ci) ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z35 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -2155,7 +2189,7 @@ class Component extends DCLogic {
       else if (hit === 'ramp') { f = 'blur(2px)'; k = 1.08; }
       cx.filter = f; cx.translate(W / 2, H / 2); cx.scale(k, k); cx.translate(-W / 2, -H / 2);
       if (v && v.videoWidth) { const sc = Math.max(W / v.videoWidth, H / v.videoHeight); const w = v.videoWidth * sc, h = v.videoHeight * sc; try { cx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); } catch (e) {} }
-      cx.restore(); { const x = this.txOver(); if (x && x.has(st.t)) x.draw(cx, W, H, st.t); } { const b = this.logoBox(), a = b ? this.logoAlpha(st.t) : 0; if (a > 0) { cx.globalAlpha = a; cx.drawImage(this.logo.img, (b.x - b.w / 2) * W, (b.y - b.h / 2) * H, b.w * W, b.h * H); cx.globalAlpha = 1; } }
+      cx.restore(); { const x = this.filmOver(); if (x && x.has(st.t)) x.draw(cx, W, H, st.t); } { const b = this.logoBox(), a = b ? this.logoAlpha(st.t) : 0; if (a > 0) { cx.globalAlpha = a; cx.drawImage(this.logo.img, (b.x - b.w / 2) * W, (b.y - b.h / 2) * H, b.w * W, b.h * H); cx.globalAlpha = 1; } }
       if (((st.t < prevT - 0.5 || st.t >= st.dur - 0.08) && prevT > 1) || Date.now() - t0 > (st.dur + 8) * 1000) { rec.stop(); clearInterval(this.eiv); return; }
       prevT = st.t;
       this.setState({ exp: Math.min(99, (st.t / st.dur) * 100) });
@@ -2453,7 +2487,7 @@ class Component extends DCLogic {
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
     ['pointerdown', 'touchend', 'click'].forEach(t => window.addEventListener(t, this.unlock, true));
-    try { if (localStorage.getItem('cutline-build') !== 'Z34') { localStorage.setItem('cutline-build', 'Z34'); setTimeout(() => this.say('Cutline updated: build Z34. Tap the time to check playback', 6000), 900); } } catch (e) {}
+    try { if (localStorage.getItem('cutline-build') !== 'Z35') { localStorage.setItem('cutline-build', 'Z35'); setTimeout(() => this.say('Cutline updated: build Z35. Tap the time to check playback', 6000), 900); } } catch (e) {}
     this.lastTickAt = performance.now();
     this.iv = setInterval(() => this.tick(), 24);
     this.onDrag = e => {
@@ -2494,7 +2528,7 @@ class Component extends DCLogic {
     });
   }
   tick() {
-    this.noteTick(); this.binTick(); const s = this.state; if (window.CutlineMark) window.CutlineMark.sync(this);
+    this.noteTick(); this.binTick(); this.lkTick(); const s = this.state; if (window.CutlineMark) window.CutlineMark.sync(this);
     if (s.tpop >= 0) this.placePicker();
     { const hl = (this.hist || []).length; if (this.hl !== undefined && hl > this.hl) this.redoS = []; this.hl = hl; }
     const n = s.n + 1;
@@ -3301,6 +3335,61 @@ class Component extends DCLogic {
     fz.splice(k, 0, { slot, clip, off: 0, len: this.clipLen(this.beat()) }); this.putClip(fz, k, clip); old.splice(j, 0, all[j]); old[0] = 'none';
     const at = fz.slice(0, k).reduce((a, g) => a + g.len, 0); this.histPush(before); this.lastCur = -1; this.mvFeel('cut'); this.setState({ fz, trans: old, sel: -1, tpop: -1, playing: false, t: at + Math.min(0.5, fz[k].len / 2) }); this.say('Clip added');
   }
+  // The Look panel on the right: a tab on the phone that slides it in the way the clip list does, and a second page of the right column on the computer.
+  // Noise is film grain over the whole film: nz = { lv, amt 1..100, size 0..100 }, nothing = no noise.
+  nzLv() { return [['Off', 0, 0], ['Subtle', 14, 10], ['Light', 26, 15], ['Medium', 42, 25], ['Strong', 62, 40], ['Heavy', 88, 60]]; }
+  nzA(amt) { return +(amt / 100 * 0.44).toFixed(3); }
+  nzPx(size, short) { return 384 * (1 + size / 100 * 1.3) * short / 1080; }   // one repeat of the pattern, for a film whose short side is `short` pixels
+  // the pattern: black and white specks that are only more or less see-through, so it also lies over the iPhone's own player
+  nzTile() {
+    if (this._nzC) return this._nzC; const N = 384, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N); let sd = 7;
+    const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return (sd + 0.5) / 4294967296; }, raw = new Float32Array(N * N), g = new Float32Array(N * N);
+    for (let i = 0; i < raw.length; i++) raw[i] = Math.sqrt(-2 * Math.log(r())) * Math.cos(6.28318 * r());
+    const K = [[0, 0, 1], [1, 0, .55], [-1, 0, .55], [0, 1, .55], [0, -1, .55], [1, 1, .25], [-1, 1, .25], [1, -1, .25], [-1, -1, .25]], n = Math.sqrt(K.reduce((a, k) => a + k[2] * k[2], 0));
+    for (let y = 0; y < N; y++) for (let q = 0; q < N; q++) { let v = 0; for (const k of K) v += raw[((y + k[1] + N) % N) * N + (q + k[0] + N) % N] * k[2]; g[y * N + q] = v / n; }
+    for (let i = 0; i < g.length; i++) { const w = g[i] > 0 ? 255 : 0; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = w; im.data[i * 4 + 3] = Math.round(Math.min(1, Math.min(1.6, Math.abs(g[i])) * (w ? 0.34 : 0.42)) * 15) * 17; }
+    x.putImageData(im, 0, 0); return (this._nzC = c);
+  }
+  nzCss() { if (this._nzS) return; this._nzS = true; const e = document.createElement('style'); e.textContent = '.gr i{background-image:url(' + this.nzTile().toDataURL('image/png') + ')}'; document.head.appendChild(e); }
+  nzPaint(x, W, H, t) {
+    const z = this.state.nz; if (!z) return; const O = this.nzOff(), o = O[Math.floor(t * 24 + 1e-4) % O.length], p = this.nzPx(z.size, Math.min(W, H)), k = p / 384;
+    x.save(); x.globalAlpha = this.nzA(z.amt); x.imageSmoothingEnabled = true; const pt = x.createPattern(this.nzTile(), 'repeat'); pt.setTransform(new DOMMatrix([k, 0, 0, k, -o[0] * p, -o[1] * p])); x.fillStyle = pt; x.fillRect(0, 0, W, H); x.restore();
+  }
+  // what lies over the picture in a film made in the browser: the noise, then the text
+  filmOver() { const tx = this.txOver(); if (!this.state.nz) return tx; return { has: () => true, draw: (x, W, H, t) => { this.nzPaint(x, W, H, t); if (tx && tx.has(t)) tx.draw(x, W, H, t); } }; }
+  nzOff() { return [[0,0],[0.37,0.61],[0.82,0.19],[0.14,0.88],[0.56,0.33],[0.93,0.72],[0.28,0.05],[0.67,0.94],[0.09,0.47],[0.74,0.58],[0.41,0.81],[0.98,0.26],[0.2,0.69],[0.61,0.11],[0.87,0.9],[0.33,0.4],[0.05,0.77],[0.52,0.22],[0.79,0.97],[0.17,0.3],[0.7,0.64],[0.45,0.08],[0.95,0.51],[0.25,0.85]]; }
+  nzJob(w, h) { const z = this.state.nz; return z ? { b64: this.nzTile().toDataURL('image/png').split(',')[1], a: this.nzA(z.amt), p: +this.nzPx(z.size, Math.min(w, h)).toFixed(3), off: this.nzOff() } : null; }   // for the iPhone's own export
+  lkCan() { return !window.CutlineNative || !!window.CutlineNative.noise; }   // older apps export without the noise, so they do not offer it
+  nzSet(z, tag) { this.histPush(null, tag); this.setState({ nz: z }); }
+  lkSet(on) {
+    const R = this.rootEl; if (!R || !!this.state.lkO === !!on || (on && (!this.lkCan() || !this.binCan() || this.state.binO))) return; clearTimeout(this._lkT); this._binK = ''; this.binFit(); this.mvFeel('cut');
+    if (!on) { R.classList.remove('lko'); this._lkT = setTimeout(() => R.classList.remove('lkr0'), 700); this.setState({ lkO: false }); return; }
+    this.nzCss(); R.classList.add('lkr0'); requestAnimationFrame(() => requestAnimationFrame(() => { if (this.state.lkO) R.classList.add('lko'); })); this.setState({ lkO: true });
+  }
+  lkSwipe(e) {
+    const id = e.pointerId, x0 = e.clientX; const off = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    const move = ev => { if (ev.pointerId !== id || Math.abs(ev.clientX - x0) < 12) return; off(); this._lkSw = Date.now(); this.lkSet(ev.clientX < x0); }, up = ev => { if (ev.pointerId === id) off(); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+  lkTick() {
+    const R = this.rootEl, s = this.state; if (!R) return; const cl = R.classList;
+    if (!s.lkO && cl.contains('lko')) { clearTimeout(this._lkT); cl.remove('lko', 'lkr0'); this._binK = ''; }
+    if (s.lkO && !this.binCan()) this.lkSet(false);
+    if (s.nz) { this.nzCss(); const l = R.querySelector('.nzl'), f = l && l.parentNode, now = performance.now(); if (l && (this._nzL !== l || this._nzZ !== s.nz.size || now - (this._nzT || 0) > 400)) { this._nzL = l; this._nzZ = s.nz.size; this._nzT = now; const v = this.nzPx(s.nz.size, Math.min(f.offsetWidth, f.offsetHeight)).toFixed(1) + 'px'; if (l.style.getPropertyValue('--ng') !== v) l.style.setProperty('--ng', v); } }
+  }
+  lkVals(segs) {
+    const s = this.state, z = s.nz, cut = s.phase === 'cut', look = s.lkD === 'look' && cut && !this.isMobile(), sec = s.lkT || 'nz', L = this.nzLv(); if (this.rootEl) this.rootEl.classList.toggle('dlook', look); if (look) this.nzCss();
+    let g = segs && segs[0]; (segs || []).forEach(q => { if (s.t >= q.start) g = q; }); const th = g ? this.th(g.clip) : '';
+    const row = (label, k) => ({ label, min: k === 'amt' ? 1 : 0, val: z ? z[k] : 0, valTxt: z ? String(z[k]) : '', cls: z ? '' : 'off', set: e => { const v = Math.round(+e.target.value); if (this.state.nz) this.nzSet(Object.assign({}, this.state.nz, { [k]: v }), 'nz' + k); } });
+    return {
+      lkTabOn: this.lkCan() && this.binCan(), lkOpen: s.lkO ? 'true' : 'false', lkAria: s.lkO ? 'Hide look' : 'Show look', lkTabDown: e => this.lkSwipe(e), lkTap: () => { if (Date.now() - (this._lkSw || 0) > 500) this.lkSet(!this.state.lkO); },
+      lkSide: [['', 'Edit'], ['look', 'Look']].map(b => ({ t: b[1], cls: (look ? 'look' : '') === b[0] ? 'on' : '', pick: () => { if (b[0] && !cut) { this.say('Your film first, then the look'); return; } this.setState({ lkD: b[0] }); } })),
+      lkMany: [['nz', 'Noise']].length > 1, lkOne: [['nz', 'Noise']].length < 2, lkSecs: [['nz', 'Noise']].map(b => ({ t: b[1], cls: sec === b[0] ? 'on' : '', pick: () => this.setState({ lkT: b[0] }) })),
+      lkTitle: [['nz', 'Noise']].length > 1 ? 'Look' : 'Noise', lkNoise: sec === 'nz', lkEmpty: sec !== 'nz', lkBlank: [1, 2, 3, 4, 5, 6], lkNote: sec === 'fl' ? 'No filters yet' : 'No effects yet',
+      nzTiles: L.map((l, i) => ({ t: l[0], th, aria: i ? l[0] + ' noise' : 'No noise', cls: (z ? z.lv : 0) === i ? 'on' : '', st: 'opacity: ' + (i ? Math.min(1, this.nzA(l[1]) * 2) : 0) + '; --ng: ' + Math.round(150 + l[2] * 2) + 'px', pick: () => { const c = this.state.nz; if ((c ? c.lv : 0) === i && (!c || (c.amt === l[1] && c.size === l[2]))) return; this.nzSet(i ? { lv: i, amt: l[1], size: l[2] } : null); } })),
+      nzRows: [row('Amount', 'amt'), row('Size', 'size')], nzOn: !!z && cut, nzRun: s.playing ? 'run' : '', nzSt: z ? 'opacity: ' + this.nzA(z.amt) : ''
+    };
+  }
   cutDragStart(e, i1, segs) {
     if (!e || e.button > 0 || this.state.phase !== 'cut') return;
     const track = this.rootEl && this.rootEl.querySelector('[data-track]'); if (!track) return;
@@ -3987,7 +4076,7 @@ class Component extends DCLogic {
     const end = o.fz && o.fz.length ? o.fz.reduce((a, g) => a + g.len, 0) : o.dur || 0; this.setState(Object.assign(o, { t: Math.max(0, Math.min(this.state.t, end - 0.05)), sel: -1, tpop: -1, txo: null, txT: false }));
     if (held) { this.build(); if (this._bK[0] && held.every(g => this._bK[0][g.clip])) this._bV = held; }   // exactly the cut that was on screen then
   }
-  snap() { const s = this.state; return JSON.parse(JSON.stringify({ fz: s.fz || null, sfx: s.sfx || {}, rc: s.rc || null, tc: s.tc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, all: !!s.all, aspect: s.aspect, bias: s.bias || 0, mfade: s.mfade, mst: s.mst || 0, lg: s.lg || null, tx: (s.tx || []).filter(o => (o.str || '').trim()) })); }
+  snap() { const s = this.state; return JSON.parse(JSON.stringify({ fz: s.fz || null, sfx: s.sfx || {}, rc: s.rc || null, tc: s.tc || null, swaps: s.swaps, drops: s.drops, trims: s.trims || {}, lens: s.lens || {}, plan: s.plan || null, zones: s.zones || [], trans: s.trans, look: s.look || null, vibe: s.vibe, dur: s.dur, all: !!s.all, aspect: s.aspect, bias: s.bias || 0, mfade: s.mfade, mst: s.mst || 0, lg: s.lg || null, nz: s.nz || null, tx: (s.tx || []).filter(o => (o.str || '').trim()) })); }
   async agent(raw) {
     const text = (raw || '').trim();
     if (!text || this.state.thinking) return;
@@ -4250,7 +4339,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z34 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z35 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
@@ -4344,6 +4433,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       readyBox: s.aspect === 'v' ? 'v' : 'h',
       readyName: s.ready ? (s.ready.name || nm) : '', readyNote: (s.ready && s.ready.note) || '', rdRows: (s.ready && s.ready.rows) || [], rdTips: ((s.ready && s.ready.tips) || []).map(t => ({ t })), rdHas: !!(s.ready && s.ready.rows), rdNo: !(s.ready && s.ready.rows), rdOn: s.ready && s.ready.info ? 'on' : '', rdDot: s.ready && s.ready.tips && s.ready.tips.length ? 'dot' : '', rdInfo: e => { if (e && e.stopPropagation) e.stopPropagation(); this.rdy({ info: !this.state.ready.info, copied: false }); }, rdOff: () => { if (this.state.ready && this.state.ready.info) this.rdy({ info: false }); }, rdStop: e => { if (e && e.stopPropagation) e.stopPropagation(); }, rdCopy: () => this.copyRep(), rdCopyL: s.ready && s.ready.copied ? 'Copied' : 'Copy full report',
       clipCount: lib.length + ' · ' + (cut ? Object.keys(used).length + ' used' : lib.length * 5 + ' moments'),
+      ...this.lkVals(segs),
       binTabOn: this.binCan(), binOpen: s.binO ? 'true' : 'false', binTabAria: s.binO ? 'Hide clips' : 'Show clips', binTab: () => { if (Date.now() - (this._binSw || 0) > 500) this.binSet(!this.state.binO); }, binTabDown: e => this.binSwipe(e),
       showBinFilter: cut, binEmpty: cut && s.binF === 'unused' && Object.keys(used).length >= lib.length,
       binFilterBtns: [['all', 'All'], ['unused', 'Unused ' + Math.max(0, lib.length - Object.keys(used).length)]].map(b => ({ label: b[1], style: 'flex: 1; height: 30px; border-radius: 15px; border: 0; font-size: 13px; font-weight: 600; ' + ((s.binF || 'all') === b[0] ? 'background: #3A3A3C; color: #F5F5F7;' : 'background: transparent; color: #8E8E93;'), pick: () => this.setState({ binF: b[0] }) })),
@@ -4435,7 +4525,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       newOn: s.newAsk ? 'on' : '', newOpen: !!s.newAsk, newCancel: () => this.setState({ newAsk: false }), newGo: () => this.newProject(), stopEv: e => { if (e && e.stopPropagation) e.stopPropagation(); },
       panelOpen: !!s.panel, tpopOpen: s.tpop >= 0, closePanel: () => this.setState({ panel: false }), closeTpop: () => this.setState({ tpop: -1 }),
       fsOn: !!s.fs, fsCls: s.fs ? 'fs' + (s.fsOut ? ' out' : '') : '', fsClose: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); },
-      frameTap: e => { if (this.txFrame(e)) return; if (s.binO) { this.binSet(false); return; } if (!this.isMobile() || s.trim || s.exp >= 0) return; if (!s.fs) this.fsFlip(); if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); } else this.setState({ fs: true }); },
+      frameTap: e => { if (this.txFrame(e)) return; if (s.binO) { this.binSet(false); return; } if (s.lkO) { this.lkSet(false); return; } if (!this.isMobile() || s.trim || s.exp >= 0) return; if (!s.fs) this.fsFlip(); if (s.fs) { this.setState({ fsOut: true }); setTimeout(() => this.setState({ fs: false, fsOut: false }), 520); } else this.setState({ fs: true }); },
       tmTap: () => this.pvReport(), prepDot: s.prep ? 'block' : 'none',
       timeLabel: this.timeTxt(s.t, total),
       mascotCls: this.mood(),
