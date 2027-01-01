@@ -121,6 +121,22 @@ void main(){
   o = vec4(clamp(col, 0.0, 1.0), A);
 }`;
   function sh(gl, type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  // An iPhone HDR clip that goes straight into the GPU comes out too bright, with the highlights burnt to white: the picture flashed at every transition.
+  // A 2D canvas turns HDR into normal colours exactly like the player does, so HDR frames take that way. Normal clips go straight in as before.
+  const SDR = { bt709: 1, smpte170m: 1, 'iec61966-2-1': 1 }, known = new WeakMap();
+  const isSdr = s => {
+    if (window.VideoFrame && s instanceof VideoFrame) { const t = s.colorSpace && s.colorSpace.transfer; return t !== 'hlg' && t !== 'pq'; }
+    if (window.CutlineNative || !(s instanceof HTMLVideoElement)) return true;   // the iPhone app's editing copies are normal colour already
+    const k = known.get(s); if (k && k.src === s.currentSrc) return k.sdr;
+    let sdr = false; try { const f = new VideoFrame(s); sdr = !!SDR[f.colorSpace && f.colorSpace.transfer]; f.close(); } catch (e) {}
+    known.set(s, { src: s.currentSrc, sdr }); return sdr;
+  };
+  const normal = (flat, i, s, w, h) => {
+    if (isSdr(s)) return s; const k = s instanceof HTMLVideoElement ? Math.min(1, 2560 / Math.max(w, h)) : 1, W = Math.round(w * k), H = Math.round(h * k), c = flat[i] || (flat[i] = document.createElement('canvas'));
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } c.getContext('2d', { alpha: false }).drawImage(s, 0, 0, W, H); return c;
+  };
+  // a frame that is kept for later (the edges of a cut in the export), in normal colours too
+  const still = (s, w, h) => isSdr(s) ? createImageBitmap(s) : Promise.resolve(normal([], 0, s, w, h));
   function create(canvas) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     if (!gl) return null;
@@ -133,12 +149,13 @@ void main(){
     const mk = unit => { gl.activeTexture(gl.TEXTURE0 + unit); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     const tex = [mk(0), mk(1)], tcut = mk(2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); let cutOn = null;
     const IDX = { out: 0, in: 1 }, info = [null, null];
+    const flat = [null, null];
     gl.uniform1i(U.T0, 0); gl.uniform1i(U.T1, 1); gl.uniform1i(U.CUT, 2);
     return {
       gl, canvas,
       // upload a frame (video element, VideoFrame, ImageBitmap or canvas) of size w x h, stored rotated by rot degrees
       set(which, source, w, h, rot, oy) {
-        const i = IDX[which]; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+        const i = IDX[which]; source = normal(flat, i, source, w, h); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
         info[i] = { w, h, rot: rot || 0, oy: oy || 0 };
       },
@@ -183,5 +200,5 @@ void main(){
   }
   let ok = null;
   function supported() { if (ok === null) { try { const c = document.createElement('canvas'); ok = !!c.getContext('webgl2'); } catch (e) { ok = false; } } return ok; }
-  return { create, supported, TYPES: { pop: 1, flick: 1, dirf: 1, white: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
+  return { create, supported, still, TYPES: { pop: 1, flick: 1, dirf: 1, white: 1, ramp: 1, whip: 1, slide: 1, mask: 1, flash: 1, leak: 1, speed: 1 } };
 })();

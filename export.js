@@ -219,6 +219,7 @@ window.CutlineExport = (function () {
     const edges = {};
     let curOy = 0; const oyOf = si => (opts.oy && segs[si] && opts.oy[segs[si].clip]) || 0;   // which part of a clip taller than the film is shown
     const mkSrc = (draw, dw, dh, rot, oy) => { const q = rot === 90 || rot === 270; const rw = q ? dh : dw, rh = q ? dw : dh; const sc = Math.max(W / rw, H / rh); return { draw: c2 => { c2.save(); c2.translate(0, -(oy || 0) * (rh * sc - H) / 2); c2.rotate(rot * Math.PI / 180); draw(c2, -dw * sc / 2, -dh * sc / 2, dw * sc, dh * sc); c2.restore(); } }; };
+    const still = (s, w, h) => window.CutlineGL && CutlineGL.still ? CutlineGL.still(s, w, h) : createImageBitmap(s);   // HDR clips in normal colours, see gl.js
     const edgeSrc = ed => ed && mkSrc((c2, x, y, w, h) => c2.drawImage(ed.bmp, x, y, w, h), ed.dw, ed.dh, ed.rot, ed.oy);
     // GPU path for Zoom Flow and Whip Pan: multi-tap blur on the GPU with sub-frame accumulation (a 180 degree shutter), drawn into the export canvas
     let glx;
@@ -257,10 +258,10 @@ window.CutlineExport = (function () {
         if (c2) {
           const t0 = Math.max(0, Math.min(c2.dur - 1.5 / FP, g2.off)); let keep = null;
           await decodeRange(c2, t0, t0, async (f, ts) => { if (ts <= t0 + 0.0005 || !keep) { if (keep) keep.close(); keep = f; } else f.close(); });
-          if (keep) { bmp = await createImageBitmap(keep); dw = keep.displayWidth; dh = keep.displayHeight; rot = c2.rot; keep.close(); }
+          if (keep) { bmp = await still(keep, keep.displayWidth, keep.displayHeight); dw = keep.displayWidth; dh = keep.displayHeight; rot = c2.rot; keep.close(); }
         } else {
           if (!vids[g2.clip]) vids[g2.clip] = await loadVideo(opts.srcs[g2.clip]);
-          const v = vids[g2.clip]; await seek(v, Math.max(0, g2.off)); bmp = await createImageBitmap(v); dw = v.videoWidth || 1; dh = v.videoHeight || 1;
+          const v = vids[g2.clip]; await seek(v, Math.max(0, g2.off)); bmp = await still(v, v.videoWidth || 1, v.videoHeight || 1); dw = v.videoWidth || 1; dh = v.videoHeight || 1;
         }
       } catch (e) { bmp = null; }
       if (bmp) edges[ci] = Object.assign(edges[ci] || {}, { in: { bmp, dw, dh, rot, oy: oyOf(ci) } });
@@ -310,7 +311,7 @@ window.CutlineExport = (function () {
               dr(prev, 1); dr(nf, bw);
               paintSrc((c2, x, y, w, h) => c2.drawImage(blendCv, -W / 2, -H / 2, W, H), W, H, 0, eff(j), blendCv, j);
             } else paintSrc((c2, x, y, w, h) => c2.drawImage(f, x, y, w, h), f.displayWidth, f.displayHeight, c.rot, eff(j), f, j);
-            if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(f), dw: f.displayWidth, dh: f.displayHeight, rot: c.rot, oy: oyOf(si) } }); } catch (e3) {} }
+            if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await still(f, f.displayWidth, f.displayHeight), dw: f.displayWidth, dh: f.displayHeight, rot: c.rot, oy: oyOf(si) } }); } catch (e3) {} }
             await encodeNow(j); j++; stats.decoded++;
           }
         };
@@ -361,7 +362,7 @@ window.CutlineExport = (function () {
             if (tries) { stats.stale++; if (same()) stats.stuck++; }
           }
           prevPx = new Uint8ClampedArray(px); prevSrc = srcT; stats.seeked++;
-          if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await createImageBitmap(v), dw: v.videoWidth || 1, dh: v.videoHeight || 1, rot: 0, oy: oyOf(si) } }); } catch (e3) {} }
+          if (needOut && j === fb - 1) { try { edges[si + 1] = Object.assign(edges[si + 1] || {}, { out: { bmp: await still(v, v.videoWidth || 1, v.videoHeight || 1), dw: v.videoWidth || 1, dh: v.videoHeight || 1, rot: 0, oy: oyOf(si) } }); } catch (e3) {} }
           await encodeNow(j);
         }
       }
