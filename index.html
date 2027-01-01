@@ -1291,7 +1291,7 @@ class Component extends DCLogic {
   pvReport() {
     const D = this._pd || {}, why = this.pvWhy(), F = this.pv, sec = ((D.end || 0) - (D.t0 || 0)) / 1000;
     const how = this.pvOn && F ? (F.np ? 'iPhone player' : 'preview film') : why ? 'separate clips, because ' + why : 'separate clips, preview is being prepared';
-    const txt = 'Build Z33 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._opMs ? ' · project opened in ' + (this._opMs.all / 1000).toFixed(1) + ' s (on screen ' + ((this._opMs.show || 0) / 1000).toFixed(1) + ', Photos ' + ((this._opMs.photos || 0) / 1000).toFixed(1) + ', clips ' + ((this._opMs.clips || 0) / 1000).toFixed(1) + ', song ' + ((this._opMs.song || 0) / 1000).toFixed(1) + ')' : '') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
+    const txt = 'Build Z34 · ' + how + (sec > 1 ? ' · picture ' + (D.pic ? (D.pic / sec).toFixed(0) + '/s' : '?') + ' · screen ' + (D.n / sec).toFixed(0) + '/s · longest pause ' + Math.round(D.worst) + ' ms' + (F && F.np && this.pvOn ? ' · picture late ' + Math.round((this._pdLate || 0) * 1000) + ' ms' : '') : ' · play for a few seconds, then tap again') + (this._goMs ? ' · started after ' + this._goMs + ' ms' : '') + (F && this._pvMs ? ' · ready in ' + (this._pvMs / 1000).toFixed(1) + ' s' : '') + ['quick', 'final'].map(n => { const m = (this._slMs || {})[n]; return m ? ' · slow motion' + ((this._slMs || {}).quick ? ' ' + n : '') + ': ' + m.made + ' new frames, ' + m.ms + ' ms each' + (m.all ? ', ' + (m.all / 1000).toFixed(1) + ' s in all' : '') : ''; }).join('') + (this._opMs ? ' · project opened in ' + (this._opMs.all / 1000).toFixed(1) + ' s (on screen ' + ((this._opMs.show || 0) / 1000).toFixed(1) + ', Photos ' + ((this._opMs.photos || 0) / 1000).toFixed(1) + ', clips ' + ((this._opMs.clips || 0) / 1000).toFixed(1) + ', song ' + ((this._opMs.song || 0) / 1000).toFixed(1) + ')' : '') + (this._perMs ? ' · subject: ' + this.txReport() : '') + ' · open videos ' + this.rootEl.querySelectorAll('video[src]').length;
     this.say(txt, 12000); this.npTest(m => this.say(txt + ' · player test: ' + m, 20000));
   }
   // running, but not one picture arrived: never leave the player black, go back to the way that worked before
@@ -2087,7 +2087,7 @@ class Component extends DCLogic {
       if (this.file && this.file.url) { try { URL.revokeObjectURL(this.file.url); } catch (e) {} }
       this.file = { blob, name: base + '.mp4', url: URL.createObjectURL(blob) };
       await full; if (this.expCancel) { this.expCancelled(); return; }
-      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.some(c => c.ci) ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z33 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
+      this.setState({ exp: -1, ready: { name: base, rows, tips: low ? ['4K wasn’t available for this film.'] : [], rep: info + ' · ' + (blob.size / 1048576).toFixed(0) + ' MB · made natively from the originals' + (job.cuts && job.cuts.some(c => c.ci) ? ' · ' + job.cuts.length + ' transitions' : '') + (this._nativeNote ? ' · ' + this._nativeNote : '') + ' · build Z34 · took ' + Math.round((Date.now() - t0) / 1000) + 's' }, readyUrl: this.file.url });
     }).catch(async e => {
       document.removeEventListener('visibilitychange', onHide); if (this.expCancel) { this.expCancelled(); return; }
       if (left && (again || 0) < 3) {   // the app was in the background: start the same full-quality export again instead of dropping to the lesser one
@@ -2453,7 +2453,7 @@ class Component extends DCLogic {
       window.addEventListener('touchstart', this.tS, { passive: true }); window.addEventListener('touchmove', this.tM, { passive: true }); window.addEventListener('touchend', this.tE, { passive: true }); }
     this.unlock = () => { try { const c = this.ensureCtx(); if (c) { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } } catch (e) {} ['pointerdown', 'touchend', 'click'].forEach(t => window.removeEventListener(t, this.unlock, true)); };
     ['pointerdown', 'touchend', 'click'].forEach(t => window.addEventListener(t, this.unlock, true));
-    try { if (localStorage.getItem('cutline-build') !== 'Z33') { localStorage.setItem('cutline-build', 'Z33'); setTimeout(() => this.say('Cutline updated: build Z33. Tap the time to check playback', 6000), 900); } } catch (e) {}
+    try { if (localStorage.getItem('cutline-build') !== 'Z34') { localStorage.setItem('cutline-build', 'Z34'); setTimeout(() => this.say('Cutline updated: build Z34. Tap the time to check playback', 6000), 900); } } catch (e) {}
     this.lastTickAt = performance.now();
     this.iv = setInterval(() => this.tick(), 24);
     this.onDrag = e => {
@@ -3772,9 +3772,9 @@ class Component extends DCLogic {
       rec.urls = u;
     };
     try {
-      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = job.src;
+      const v = this.keepV('_fwV'); v.src = job.src;
       const once = (ev, ms) => new Promise(r => { let done = false; const f = e => { if (!done) { done = true; v.removeEventListener(ev, f); v.removeEventListener('error', f); r(!!e && e.type === ev); } }; v.addEventListener(ev, f); v.addEventListener('error', f); setTimeout(f, ms); }); let slow = 0;
-      await once('loadeddata', 9000);
+      if (!(await once('loadeddata', 6000)) && v.readyState < 2) throw new Error('no answer');
       const d = isFinite(v.duration) && v.duration > 0 ? v.duration : job.d; rec.d = d;
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       let k = 0;
@@ -3797,8 +3797,7 @@ class Component extends DCLogic {
         if (k === 0) this.fmap[job.key] = rec;
         if (++k === 1 || k % 6 === 0) this.setState({ fv: (this.state.fv || 0) + 1 });
       }
-      v.removeAttribute('src'); v.load();
-    } catch (e) {}
+    } catch (e) { this.dropV('_fwV'); }
     this._fwAct = false; if (old()) return;
     rec.done = true; this.fmap[job.key] = rec.urls.length ? rec : { d: rec.d, urls: [], done: true };
     if (!rec.urls.length) { const n = this._ftry = this._ftry || {}; n[job.key] = (n[job.key] || 0) + 1; if (n[job.key] < 4) setTimeout(() => { const F = this.fmap && this.fmap[job.key]; if (!old() && F && F.done && !F.urls.length) delete this.fmap[job.key]; }, 4000 * n[job.key]); }   // the phone was too busy: try again later
@@ -3811,14 +3810,17 @@ class Component extends DCLogic {
     const rec = this.smap[key] = { aspect: 0, d: l.dur || 8, arr: [], N: 48, done: false }; this.sq = (this.sq || []).concat([{ rec, src: l.src, key }]); this.pumpStrip();
   }
   stripOf(i) { const l = this.lib()[i]; return l && this.smap ? this.smap[i + '|' + l.src] || null : null; }
+  // A hidden video for reading pictures, kept and given one clip after the other. A new one for every clip stopped answering after the first.
+  keepV(k) { let v = this[k]; if (!v) { v = this[k] = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; } return v; }
+  dropV(k) { const v = this[k]; this[k] = null; if (v) { v.removeAttribute('src'); v.load(); } }
   async pumpStrip() {
     if (this.sbusy) return; this.sbusy = true;
     while (this.sq && this.sq.length) {
-      const job = this.sq.shift(), rec = job.rec; let v = null;
+      const job = this.sq.shift(), rec = job.rec; let v = null; if (!this.smap || this.smap[job.key] !== rec) continue;
       try {
-        v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = job.src;
-        const once = (ev, ms) => new Promise(r => { let done = false; const f = e => { if (!done) { done = true; v.removeEventListener(ev, f); r(!!e); } }; v.addEventListener(ev, f); v.addEventListener('error', () => f(), { once: true }); setTimeout(f, ms); }); let slow = 0;
-        await once('loadeddata', 3000);
+        v = this.keepV('_stV'); v.src = job.src;
+        const once = (ev, ms) => new Promise(r => { let done = false; const f = e => { if (!done) { done = true; v.removeEventListener(ev, f); v.removeEventListener('error', x); r(!!e); } }, x = () => f(); v.addEventListener(ev, f); v.addEventListener('error', x); setTimeout(f, ms); }); let slow = 0;
+        if (!(await once('loadeddata', 1500)) && v.readyState < 2) throw new Error('no answer');
         const d = isFinite(v.duration) && v.duration > 0 ? v.duration : rec.d; rec.d = d;
         if (!v.videoWidth) throw new Error('no video');
         const asp = Math.max(0.4, Math.min(2.2, v.videoWidth / v.videoHeight)); rec.aspect = asp;
@@ -3831,7 +3833,7 @@ class Component extends DCLogic {
           x.drawImage(v, 0, 0, W, H); rec.arr[j] = c.toDataURL('image/jpeg', 0.84);
           if (++k % 6 === 0 || k === order.length) this.setState({ fv: (this.state.fv || 0) + 1 });
         }
-      } catch (e) {} if (v) { v.removeAttribute('src'); v.load(); }
+      } catch (e) { this.dropV('_stV'); }
       if (rec.arr.filter(Boolean).length < 12) { try { await this.stripRead(job, rec); } catch (e) {} }
       rec.done = true; if (!rec.arr.length && (this._sTry = this._sTry || {}, this._sTry[job.key] = (this._sTry[job.key] || 0) + 1) < 5) setTimeout(() => { if (this.smap && this.smap[job.key] === rec) delete this.smap[job.key]; }, 1500);
       this.setState({ fv: (this.state.fv || 0) + 1 });
@@ -4247,7 +4249,7 @@ Rules: use at most 6 actions; prefer minimal edits that fully satisfy the reques
       name: s.name, nameShow: nm,
       typeName: e => this.setState({ name: e.target.value }),
       keyName: e => { if (e.key === 'Enter' && (s.name || '').trim()) go('clips'); },
-      verLabel: window.__nativeInfo ? ('Build Z33 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
+      verLabel: window.__nativeInfo ? ('Build Z34 · app ' + window.__nativeInfo.build + ' · web ' + window.__nativeInfo.web + ' · update: ' + window.__nativeInfo.status) : '',
       contStyle: (s.name || '').trim() ? '' : 'opacity: .3; pointer-events: none',
       ideas: IDEAS.map(t => ({ text: t, pick: () => this.setState({ name: t }) })),
       toClips: () => { if ((s.name || '').trim()) go('clips'); },
