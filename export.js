@@ -273,6 +273,7 @@ window.CutlineExport = (function () {
       if (fb <= fa) continue;
       if (isDual(si + 1) && (!opts.range || Math.round(opts.range[1] * FP) > fb - 1)) await grabFirst(si + 1);
       const needOut = isDual(si + 1);
+      const spd = g.slow > 1 ? g.slow : 1;   // a fast shot (200%)
       const shiftOf = j => (window.CutlineFX && CutlineFX.srcShift ? CutlineFX.srcShift(segs, opts.trans, si, j / FP) : 0);
       const eff = j => {
         const p = eff0(j); if (!p.pop || !opts.cutAt || !window.CutlineCutout) return p;
@@ -288,7 +289,7 @@ window.CutlineExport = (function () {
       stats.srcInfo = (stats.srcInfo ? stats.srcInfo + ', ' : '') + (si + 1) + ':' + (c ? (useAlt[g.clip] ? 'copy ' : 'orig ') + c.w + 'x' + c.h + '@' + Math.round(c.fps) : 'seek');
       let j = fa, useSeek = !c || !!opts.forceSeek;
       if (c) {
-        const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start) + shiftOf(j)));
+        const sj = j => Math.max(0, Math.min(c.dur - 1.5 / FP, g.off + (j / FP - g.start) * spd + shiftOf(j)));
         let prev = null, prev0 = null;
         let blendCv = null;
         const emitTo = async (lim, nf) => {
@@ -296,7 +297,7 @@ window.CutlineExport = (function () {
             let f = prev, bw = 0, bsrc = null;
             // slow motion: the source has fewer frames than the output needs, so blend the two neighbouring source frames
             if (nf && lim !== Infinity && (sj(j + 1) - sj(j)) * Math.min(FP, c.fps || FP) < 0.95) { const t0p = prev.timestamp / 1e6, span = lim - t0p; if (span > 1e-4) bw = Math.max(0, Math.min(1, (sj(j) - t0p) / span)); }
-            const fastGap = (sj(j + 1) - sj(j)) * FP;
+            const fastGap = (sj(j + 1) - sj(j)) * FP / spd;
             if (!(bw > 0.04 && nf) && prev0 && fastGap > 1.2) {
               // fast part of a ramp: source frames are skipped, so smear in the frame before (a motion-blur trail) instead of strobing
               if (!blendCv) { blendCv = document.createElement('canvas'); blendCv.width = W; blendCv.height = H; }
@@ -352,7 +353,7 @@ window.CutlineExport = (function () {
         if (!vids[g.clip]) vids[g.clip] = await loadVideo(opts.srcs[g.clip]);
         const v = vids[g.clip]; let prevPx = null, prevSrc = -1;
         for (; j < fb; j++) {
-          const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start) + shiftOf(j)));
+          const srcT = Math.max(0, Math.min((v.duration || 8) - 0.04, g.off + (j / FP - g.start) * spd + shiftOf(j)));
           await seek(v, srcT);
           const paint = () => { paintSrc((c2, x, y, w, h) => c2.drawImage(v, x, y, w, h), v.videoWidth || 1, v.videoHeight || 1, 0, eff(j), v, j); sm.drawImage(cv, 0, 0, 48, 27); return sm.getImageData(0, 0, 48, 27).data; };
           let px = paint();
