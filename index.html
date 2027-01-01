@@ -271,7 +271,7 @@ html.np .pl.fs{background:transparent!important;animation:none!important}html.np
 .root.bino .bintab{transform:translate3d(-110%,0,0);pointer-events:none}
 .root.binr .binf{margin-right:42px}.root.binr .toastc{top:calc(var(--bt,90px) + var(--bh,300px) - 52px)!important;pointer-events:none}.root.binr .binx{display:flex;position:absolute;right:8px;top:0;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#1C1C1E;color:#8E8E93;align-items:center;justify-content:center}.binx::after{content:"";position:absolute;inset:-6px}.binx:active{color:#F5F5F7}
 .binx svg{transform:rotate(-90deg);transition:transform .5s var(--ease-fs) .16s}.binx path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .34s var(--ease-fs) .2s}.binx path+path{transition-delay:.32s}.root.bino .binx svg{transform:none}.root.bino .binx path{stroke-dashoffset:0}
-.binpk{position:fixed;z-index:8;overflow:hidden;border-radius:18px;pointer-events:none;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1);animation:binpk .2s var(--ease-fs) both}@keyframes binpk{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.binpk{position:fixed;z-index:8;overflow:hidden;pointer-events:none;background-color:#000;opacity:0;transition:opacity .2s ease-out}.binpk.on{opacity:1}.binpk.out{opacity:0}.binpk video{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover;opacity:0}.binpk.vid video{opacity:1}
 }
 .binx{display:none}
 @media (min-width:901px){.bintab{display:none}}
@@ -3119,7 +3119,7 @@ class Component extends DCLogic {
     sc.raf = requestAnimationFrame(loop);
   }
   scrubEnd() {
-    const sc = this.sc; if (!sc) return; this.sc = null; if (sc.peek) { sc.peek.remove(); sc.card.classList.remove('pk'); }
+    const sc = this.sc; if (!sc) return; this.sc = null; if (sc.peek) { const q = sc.peek, gone = () => { const v = q.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } q.remove(); }; sc.card.classList.remove('pk'); if (this.state.binO) { q.classList.add('out'); setTimeout(gone, 220); } else gone(); }
     cancelAnimationFrame(sc.raf); try { sc.box.remove(); } catch (e) {}
   }
   // The clip list on the phone. A tab on the left edge slides it in, and the film moves over to make room (only a transform, so the iPhone's
@@ -3146,15 +3146,27 @@ class Component extends DCLogic {
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
   binTick() { if (this.state.binO && !this.binCan()) this.binSet(false); else if ((!this.state.playing || !this._binK) && performance.now() - (this._binA || 0) > 250 && this.binCan()) { this._binA = performance.now(); this.binFit(); } }   // measuring costs a layout: not while the film runs
-  // the preview: a larger picture beside the list, because the finger covers the clip itself
+  // the preview fills the film's own window, cut to the film's shape: so it looks the way it will look in the film
   binPeek(i) {
-    const card = this.rootEl.querySelector('.bincard[data-clip="' + i + '"]'), pl = this.rootEl.querySelector('.pl'); if (!card || !pl) return null; this.scrubEnd();
-    const F = this.framesOf(i); if (this.state.playing && !(F && F.done)) this.setState({ playing: false });   // pictures of a clip are only made while the film rests
-    const a = card.getBoundingClientRect(), b = pl.getBoundingClientRect(), vw = document.documentElement.clientWidth, x = pl.parentNode.parentNode.querySelector('.lbin').getBoundingClientRect().right + 8, w = Math.min(360, vw - x - 10), h = w * 0.625, pk = document.createElement('div');
-    pk.className = 'binpk th ' + this.th(i); pk.style.cssText = 'left:' + x + 'px;width:' + w + 'px;height:' + h + 'px;top:' + Math.max(b.top, Math.min(b.bottom - h, a.top + a.height / 2 - h / 2)) + 'px'; this.rootEl.appendChild(pk);
-    this.scrubStart(card, pk, i, { clientX: a.left }); const sc = this.sc; sc.peek = pk; sc.cur = sc.target = 0; card.classList.add('pk'); return sc;
+    const card = this.rootEl.querySelector('.bincard[data-clip="' + i + '"]'), fr = this.rootEl.querySelector('[data-frame]'); if (!card || !fr) return null; this.scrubEnd();
+    this.setState({ playing: false, toast: '' });
+    const a = card.getBoundingClientRect(), b = fr.getBoundingClientRect(), pk = document.createElement('div');
+    pk.className = 'binpk th ' + this.th(i); pk.style.cssText = 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;border-radius:' + (parseFloat(getComputedStyle(fr).borderTopLeftRadius) || 0) * b.width / (fr.offsetWidth || b.width) + 'px'; this.rootEl.appendChild(pk);
+    this.scrubStart(card, pk, i, { clientX: a.left }); const sc = this.sc; sc.peek = pk; sc.cur = sc.target = 0; card.classList.add('pk');
+    // the clip itself, sharp; the small ready pictures only stand in when it takes long to open
+    const u = (this.state.user || [])[i], bar = sc.fill.parentNode; bar.style.zIndex = 4; pk.appendChild(bar);
+    if (u && u.src) { const v = sc.v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.style.cssText = this.cropCss(this.lib()[i]); v.addEventListener('loadeddata', () => { if (this.sc === sc) pk.classList.add('vid', 'on'); }); v.src = u.src; pk.appendChild(v); }
+    const go = now => {
+      if (this.sc !== sc) return; const v = sc.v, ok = v && v.readyState >= 2 && v.duration > 0;
+      if (!pk.classList.contains('on') && now - sc.t00 > 600 && sc.box.style.display !== 'none') pk.classList.add('on');
+      if (sc.auto) {
+        if (ok) { if (v.paused && !v.ended && !sc.started) { sc.started = true; v.play().catch(() => {}); } sc.cur = sc.target = Math.min(1, v.currentTime / v.duration); if (v.ended || v.currentTime >= 6) { this.scrubEnd(); return; } }
+        if (!sc.started && now - sc.t00 > 6000 || now - sc.t00 > 14000) { this.scrubEnd(); return; }
+      } else if (ok && !v.seeking) { const t = Math.min(v.duration - 0.05, sc.cur * v.duration); if (Math.abs(v.currentTime - t) > 0.03) v.currentTime = t; }
+      sc.fill.style.width = (sc.cur * 100).toFixed(1) + '%'; requestAnimationFrame(go);
+    }; requestAnimationFrame(go); return sc;
   }
-  binShow(i) { const sc = this.binPeek(i); if (!sc) return; let t0 = 0; const go = now => { if (this.sc !== sc) return; if (sc.box.style.display === 'none') { if (now - sc.t00 > 6000) { this.scrubEnd(); return; } } else { if (!t0) t0 = now; sc.target = Math.min(1, (now - t0) / 3000); if (now - t0 > 3600) { this.scrubEnd(); return; } } requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  binShow(i) { const sc = this.binPeek(i); if (sc) sc.auto = true; }   // a tap plays the clip by itself, 6 seconds at most
   // one finger on a clip: up or down scrolls the list, sideways previews the clip, holding it picks it up
   binDown(e, i) {
     if (this.bd || !e.isPrimary || e.button > 0) return; const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, card = e.currentTarget && e.currentTarget.closest ? e.currentTarget : e.target.closest('.bincard'), mouse = e.pointerType === 'mouse'; if (!card) return;
