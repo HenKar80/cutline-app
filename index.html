@@ -3200,7 +3200,7 @@ class Component extends DCLogic {
     sc.raf = requestAnimationFrame(loop);
   }
   scrubEnd() {
-    const sc = this.sc; if (!sc) return; this.sc = null; if (sc.peek) { const q = sc.peek, gone = () => { const v = q.querySelector('video'); if (v) { v.pause(); if (v.readyState < 2) { v.removeAttribute('src'); v.load(); if (this._pkV === v) this._pkV = null; } } q.remove(); }; sc.card.classList.remove('pk'); if (this.state.binO) { q.classList.add('out'); setTimeout(gone, 220); } else gone(); }
+    const sc = this.sc; if (!sc) return; this.sc = null; if (sc.peek) { const q = sc.peek, gone = () => { const v = q.querySelector('video'); if (v) { v.pause(); if (v.readyState < 2) { v.removeAttribute('src'); v.load(); if (this._bpV === v) this._bpV = null; } } q.remove(); }; sc.card.classList.remove('pk'); if (this.state.binO) { q.classList.add('out'); setTimeout(gone, 220); } else gone(); }
     cancelAnimationFrame(sc.raf); try { sc.box.remove(); } catch (e) {}
   }
   // The clip list on the phone. A tab on the left edge slides it in, and the film moves over to make room (only a transform, so the iPhone's
@@ -3239,7 +3239,7 @@ class Component extends DCLogic {
     this.scrubStart(card, pk, i, { clientX: a.left }); const sc = this.sc; sc.peek = pk; sc.cur = sc.target = 0; card.classList.add('pk');
     // the clip itself, sharp; the small ready pictures only stand in when it takes long to open
     const u = (this.state.user || [])[i], bar = sc.fill.parentNode; bar.style.zIndex = 4; pk.appendChild(bar);
-    if (u && u.src) { const v = sc.v = this.keepV('_pkV'); v.style.cssText = this.cropCss(this.lib()[i]); v.onloadeddata = () => { if (this.sc === sc) pk.classList.add('vid', 'on'); }; v.src = u.src; pk.appendChild(v); }
+    if (u && u.src) { const v = sc.v = this.keepV('_bpV'); v.style.cssText = this.cropCss(this.lib()[i]); v.onloadeddata = () => { if (this.sc === sc) pk.classList.add('vid', 'on'); }; v.src = u.src; pk.appendChild(v); }
     const go = now => {
       if (this.sc !== sc) return; const v = sc.v, ok = v && v.readyState >= 2 && v.duration > 0;
       if (!pk.classList.contains('on') && now - sc.t00 > 600) pk.classList.add('on');   // at least the clip's own still picture, should the video not open
